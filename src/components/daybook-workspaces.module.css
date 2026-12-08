@@ -1,89 +1,12 @@
 .daybook {
-  --db-page: oklch(0.978 0.018 88);
-  --db-paper: oklch(0.995 0.008 90);
-  --db-paper-raised: oklch(0.958 0.027 86);
-  --db-paper-soft: oklch(0.94 0.038 83);
-  --db-ink: oklch(0.245 0.038 215);
-  --db-muted: oklch(0.46 0.034 214);
-  --db-rule: oklch(0.79 0.036 86);
-  --db-rule-strong: oklch(0.68 0.047 82);
-  --db-green: oklch(0.49 0.115 161);
-  --db-green-ink: oklch(0.99 0.008 90);
-  --db-apricot: oklch(0.88 0.1 68);
-  --db-sky: oklch(0.91 0.048 221);
-  --db-shadow: 0 1.7rem 5rem oklch(0.37 0.045 72 / 0.09);
-  --db-shadow-soft: 0 0.9rem 2.8rem oklch(0.37 0.045 72 / 0.06);
-  --background: var(--db-page);
-  --foreground: var(--db-ink);
-  --surface: var(--db-paper);
-  --surface-raised: var(--db-paper-raised);
-  --surface-overlay: var(--db-paper-soft);
-  --muted: var(--db-muted);
-  --line: var(--db-rule);
-  --line-strong: var(--db-rule-strong);
-  --primary: var(--db-green);
-  --primary-ink: var(--db-green-ink);
-  --accent: oklch(0.61 0.13 66);
-  --success: oklch(0.46 0.115 151);
-  --warning: oklch(0.58 0.13 70);
-  --danger: oklch(0.52 0.17 28);
-  --info: oklch(0.48 0.1 234);
+  --db-shadow: none;
+  --db-shadow-soft: none;
   position: relative;
-  isolation: isolate;
   width: 100%;
   min-height: calc(100svh - 4rem);
   overflow: clip;
   color: var(--foreground);
-  background:
-    radial-gradient(circle at 92% 4%, oklch(0.91 0.085 70 / 0.42), transparent 25rem),
-    radial-gradient(circle at 8% 48%, oklch(0.91 0.045 220 / 0.3), transparent 30rem),
-    var(--background);
-  color-scheme: light;
-  transition: background-color 180ms ease, color 180ms ease;
-}
-
-:global(:root[data-theme="dark"]) .daybook {
-  --db-page: oklch(0.145 0.018 225);
-  --db-paper: oklch(0.19 0.022 222);
-  --db-paper-raised: oklch(0.23 0.025 220);
-  --db-paper-soft: oklch(0.275 0.027 218);
-  --db-ink: oklch(0.91 0.018 86);
-  --db-muted: oklch(0.7 0.025 220);
-  --db-rule: oklch(0.32 0.028 217);
-  --db-rule-strong: oklch(0.43 0.035 211);
-  --db-green: oklch(0.69 0.105 158);
-  --db-green-ink: oklch(0.15 0.025 168);
-  --db-apricot: oklch(0.55 0.09 65);
-  --db-sky: oklch(0.27 0.045 225);
-  --db-shadow: 0 0 0 1px oklch(0.91 0.018 86 / 0.018);
-  --db-shadow-soft: none;
-  --accent: oklch(0.73 0.105 69);
-  --success: oklch(0.69 0.1 151);
-  --warning: oklch(0.76 0.115 73);
-  --danger: oklch(0.7 0.14 29);
-  --info: oklch(0.71 0.085 234);
-  background:
-    radial-gradient(circle at 92% 4%, oklch(0.42 0.075 67 / 0.22), transparent 24rem),
-    radial-gradient(circle at 8% 48%, oklch(0.31 0.055 226 / 0.18), transparent 30rem),
-    var(--background);
-  color-scheme: dark;
-}
-
-.daybook::before {
-  position: absolute;
-  z-index: -1;
-  top: 2.5rem;
-  right: clamp(1rem, 5vw, 6rem);
-  width: clamp(7rem, 13vw, 12rem);
-  aspect-ratio: 1;
-  border: 1px solid oklch(from var(--accent) l c h / 0.18);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 clamp(1rem, 2vw, 2rem) oklch(from var(--accent) l c h / 0.055),
-    0 0 0 clamp(2.2rem, 4vw, 4.6rem) oklch(from var(--accent) l c h / 0.028);
-  pointer-events: none;
-  content: "";
-  animation: daybookBreathe 9s ease-in-out infinite;
+  background: var(--background);
 }
 
 .capture.capture,
@@ -98,9 +21,7 @@
 
 .daybook :global(h1),
 .daybook :global(h2) {
-  font-family: Iowan Old Style, Baskerville, Georgia, ui-serif, serif;
   font-weight: 500;
-  letter-spacing: -0.035em;
 }
 
 .daybook :global(h3),
@@ -114,30 +35,25 @@
 .daybook :global(.action-link),
 .daybook :global(.primary-button) {
   min-height: 2.75rem;
-  border-radius: 999px;
+  border-radius: 0.625rem;
   padding-inline: 0.95rem;
 }
 
 .daybook :global(.action-button),
 .daybook :global(.action-link) {
   border-color: var(--line);
-  background: oklch(from var(--surface) l c h / 0.72);
+  background: var(--surface);
 }
 
 .daybook :global(.primary-button) {
   border-color: transparent;
-  box-shadow: 0 0.5rem 1.6rem oklch(from var(--primary) l c h / 0.14);
-}
-
-:global(:root[data-theme="dark"]) .daybook :global(.primary-button) {
-  box-shadow: none;
 }
 
 .daybook :global(input:not([type="checkbox"])),
 .daybook :global(textarea),
 .daybook :global(select) {
   border-color: var(--line);
-  border-radius: 0.9rem;
+  border-radius: 0.75rem;
   color: var(--foreground);
   background: var(--surface);
 }
@@ -151,10 +67,9 @@
 
 .daybook [data-daybook="hero"] {
   position: relative;
-  min-height: 11rem;
   overflow: visible;
   border: 0;
-  border-bottom: 1px dashed var(--line);
+  border-bottom: 1px solid var(--line);
   border-radius: 0;
   padding: clamp(1.2rem, 2.8vw, 2.7rem) clamp(0.15rem, 1vw, 0.8rem) clamp(1.8rem, 3vw, 2.8rem);
   background: transparent;
@@ -164,9 +79,9 @@
 .daybook [data-daybook="hero"] :global(h1) {
   max-width: 54rem;
   margin-top: 0.35rem;
-  font-size: clamp(2.7rem, 5.2vw, 5.3rem);
-  line-height: 0.96;
-  letter-spacing: -0.055em;
+  font-size: clamp(1.5rem, 2.4vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
 .daybook [data-daybook="hero"] > :global(div) {
@@ -183,14 +98,12 @@
 
 .daybook [data-daybook="hero"] :global(.text-primary) {
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .daybook [data-daybook="metrics"] {
   overflow: visible;
   border: 0;
-  border-block: 1px dashed var(--line);
+  border-block: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
 }
@@ -201,7 +114,6 @@
 }
 
 .daybook [data-daybook="metrics"] :global(.font-mono) {
-  font-family: Iowan Old Style, Baskerville, Georgia, ui-serif, serif;
   font-variant-numeric: tabular-nums;
 }
 
@@ -212,15 +124,14 @@
 
 .daybook [data-daybook="panel"] {
   border-color: oklch(from var(--line) l c h / 0.72);
-  border-radius: 1.7rem 1.7rem 3.25rem 1.7rem;
+  border-radius: 0.75rem;
   padding: clamp(1rem, 1.7vw, 1.45rem);
-  background: oklch(from var(--surface) l c h / 0.84);
+  background: var(--surface);
   box-shadow: var(--db-shadow-soft);
-  backdrop-filter: blur(16px);
 }
 
 .daybook [data-daybook="panel"]:nth-child(even) {
-  border-radius: 3.25rem 1.7rem 1.7rem 1.7rem;
+  border-radius: 0.75rem;
 }
 
 .daybook [data-daybook="panel"] > :first-child :global(h2) {
@@ -230,7 +141,7 @@
 .daybook [data-daybook="list"] {
   overflow: hidden;
   border: 0;
-  border-block: 1px dashed var(--line);
+  border-block: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
 }
@@ -242,12 +153,12 @@
 .daybook [data-daybook="status"] {
   min-height: 2rem;
   border-radius: 999px;
-  background: oklch(from var(--surface) l c h / 0.64);
+  background: var(--surface);
 }
 
 .daybook [data-daybook="flow-step"] {
   border: 0;
-  border-bottom: 1px dashed var(--line);
+  border-bottom: 1px solid var(--line);
   border-radius: 0;
   padding: 0.85rem 0.25rem;
   background: transparent;
@@ -259,7 +170,6 @@
 
 /* Capture is a writing studio: one generous sheet with processing in the margin. */
 .capture [data-daybook="hero"] {
-  min-height: 14rem;
   align-items: end;
 }
 
@@ -270,10 +180,9 @@
 .capture [data-daybook="hero"] [data-daybook="metrics"] {
   min-width: min(100%, 25rem);
   border: 1px solid var(--line);
-  border-radius: 999px;
-  background: oklch(from var(--surface) l c h / 0.7);
+  border-radius: 0.75rem;
+  background: var(--surface);
   box-shadow: var(--db-shadow-soft);
-  backdrop-filter: blur(14px);
 }
 
 .capture [data-daybook="hero"] [data-daybook="metrics"] > * {
@@ -283,28 +192,24 @@
 .capture [data-daybook="spread"] {
   align-items: start;
   padding-block: clamp(1.6rem, 3vw, 3rem);
-  border-bottom: 1px dashed var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .capture [data-daybook="editor"] {
   border-color: oklch(from var(--line) l c h / 0.72);
-  border-radius: 1.8rem 1.8rem 4.5rem 1.8rem;
-  background: oklch(from var(--surface) l c h / 0.88);
+  border-radius: 0.75rem;
+  background: var(--surface);
   box-shadow: var(--db-shadow);
-  backdrop-filter: blur(18px);
 }
 
 .capture [data-daybook="editor"] :global(textarea#capture-content) {
   min-height: 17rem;
-  font-family: Iowan Old Style, Baskerville, Georgia, ui-serif, serif;
-  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+  font-size: 1rem;
   line-height: 1.65;
 }
 
 .capture [data-daybook="batch-dropzone"] {
-  background:
-    radial-gradient(circle at 50% 12%, color-mix(in oklch, var(--primary) 10%, transparent), transparent 42%),
-    var(--background);
+  background: var(--background);
 }
 
 .capture [data-daybook="batch-queue"] {
@@ -363,7 +268,6 @@
 
 .capture [data-daybook="rail"] {
   border-color: var(--line);
-  border-style: dashed;
 }
 
 .capture [data-daybook="rail"] :global(ol) {
@@ -386,29 +290,28 @@
 
 .capture > :global(section:not(:first-of-type)) {
   padding-block: clamp(2rem, 3.5vw, 3.6rem);
-  border-top: 1px dashed var(--line);
+  border-top: 1px solid var(--line);
 }
 
 .capture > :global(section:not(:first-of-type)) :global(h2),
 .capture [data-daybook="section"] :global(h2) {
-  font-size: clamp(1.55rem, 2.6vw, 2.25rem);
+  font-size: 1.25rem;
 }
 
 .capture > :global(section:not(:first-of-type)) :global(.rounded-xl.border.border-line.bg-surface),
 .capture [data-daybook="panel"] {
   border-color: oklch(from var(--line) l c h / 0.74);
-  border-radius: 1.7rem 1.7rem 3.4rem 1.7rem;
-  background: oklch(from var(--surface) l c h / 0.82);
+  border-radius: 0.75rem;
+  background: var(--surface);
   box-shadow: var(--db-shadow-soft);
 }
 
 .capture [data-daybook="panel"]:nth-child(2) {
-  border-radius: 3.4rem 1.7rem 1.7rem 1.7rem;
+  border-radius: 0.75rem;
 }
 
 /* Approvals reads as a consequential decision ledger, not a dashboard. */
 .approvals [data-daybook="hero"] {
-  min-height: 12rem;
   display: flex;
   align-items: center;
 }
@@ -418,7 +321,7 @@
 }
 
 .approvals [data-daybook="hero"] :global(h1) {
-  font-size: clamp(2.6rem, 4.8vw, 4.7rem);
+  font-size: clamp(1.5rem, 2.4vw, 1.75rem);
 }
 
 .approvals [data-daybook="section"] {
@@ -427,46 +330,31 @@
 
 .approvals [data-daybook="section"] > :first-child {
   padding-bottom: 1rem;
-  border-bottom: 1px dashed var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .approvals [data-daybook="section"] > :first-child :global(h2) {
-  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-size: 1.25rem;
 }
 
 .approvals [data-daybook="approval-item"] {
   position: relative;
   overflow: hidden;
   border-color: oklch(from var(--line) l c h / 0.72);
-  border-radius: 1.8rem 1.8rem 4rem 1.8rem;
+  border-radius: 0.75rem;
   padding: clamp(1.15rem, 2.2vw, 2rem);
-  background: oklch(from var(--surface) l c h / 0.84);
+  background: var(--surface);
   box-shadow: var(--db-shadow-soft);
-  backdrop-filter: blur(16px);
-}
-
-.approvals [data-daybook="approval-item"]::after {
-  position: absolute;
-  top: -3.2rem;
-  right: -3.2rem;
-  width: 7.5rem;
-  height: 7.5rem;
-  border: 1px solid oklch(from var(--warning) l c h / 0.18);
-  border-radius: 50%;
-  pointer-events: none;
-  content: "";
 }
 
 .approvals [data-daybook="approval-item"] :global(h2),
 .approvals [data-daybook="approval-item"] :global(h3) {
-  font-family: Iowan Old Style, Baskerville, Georgia, ui-serif, serif;
-  font-size: clamp(1.2rem, 2vw, 1.55rem);
-  letter-spacing: -0.025em;
+  font-size: 1rem;
 }
 
 .approvals [data-daybook="track"] {
   border: 0;
-  border-radius: 1.25rem;
+  border-radius: 0.75rem;
   background: var(--surface-raised);
 }
 
@@ -479,22 +367,19 @@
 }
 
 .approvals [data-daybook="approval-item"] :global(details) {
-  border-style: dashed;
-  border-radius: 1.1rem;
+  border-radius: 0.75rem;
   background: oklch(from var(--background) l c h / 0.68);
 }
 
 /* Projects is a bound portfolio with a durable rail and an open working page. */
 .projects :global(.projects-header) {
-  min-height: 13rem;
   padding-inline: 0.5rem;
 }
 
 .projects :global(.projects-header h1) {
-  font-family: Iowan Old Style, Baskerville, Georgia, ui-serif, serif;
-  font-size: clamp(3.4rem, 7vw, 7rem);
+  font-size: clamp(1.5rem, 2.4vw, 1.75rem);
   font-weight: 500;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.01em;
 }
 
 .projects :global(.projects-header > div > p:last-child) {
@@ -505,9 +390,8 @@
 
 .projects :global(.projects-create-button) {
   min-height: 2.85rem;
-  border-radius: 999px;
+  border-radius: 0.625rem;
   padding-inline: 1rem;
-  box-shadow: 0 0.6rem 1.8rem oklch(from var(--primary) l c h / 0.14);
 }
 
 .projects :global(.projects-header-actions) {
@@ -522,7 +406,7 @@
   align-items: center;
   gap: 0.4rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 0.625rem;
   padding-inline: 1rem;
   color: var(--foreground);
   background: var(--surface);
@@ -536,8 +420,7 @@
 }
 
 .projects :global(.projects-stats strong) {
-  font-family: Iowan Old Style, Baskerville, Georgia, ui-serif, serif;
-  font-size: 1.35rem;
+  font-size: 1rem;
 }
 
 .projects :global(.projects-view-tabs) {
@@ -545,7 +428,7 @@
   align-items: stretch;
   gap: 0.5rem;
   margin-top: 1rem;
-  border-bottom: 1px dashed var(--line);
+  border-bottom: 1px solid var(--line);
   padding: 0 0.5rem 1rem;
 }
 
@@ -557,12 +440,12 @@
   align-items: center;
   gap: 0.6rem;
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: 0.75rem;
   padding: 0.55rem 0.8rem;
   color: var(--muted);
-  background: oklch(from var(--surface) l c h / 0.72);
+  background: var(--surface);
   text-align: left;
-  transition: border-color 160ms ease, color 160ms ease, background 160ms ease, transform 160ms ease;
+  transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
 }
 
 .projects :global(.projects-view-tabs button:hover),
@@ -571,7 +454,6 @@
   border-color: oklch(from var(--primary) l c h / 0.34);
   color: var(--foreground);
   background: oklch(from var(--primary) l c h / 0.08);
-  transform: translateY(-1px);
 }
 
 .projects :global(.projects-view-tabs button.is-selected) {
@@ -603,7 +485,7 @@
 .projects :global(.projects-create-form) {
   margin-block: 1rem;
   border: 1px solid var(--line);
-  border-radius: 1.6rem 1.6rem 3rem 1.6rem;
+  border-radius: 0.75rem;
   padding: 1rem;
   background: var(--surface);
   box-shadow: var(--db-shadow-soft);
@@ -612,15 +494,15 @@
 .projects :global(.projects-create-form input),
 .projects :global(.projects-create-form textarea),
 .projects :global(.projects-create-form button) {
-  border-radius: 0.85rem;
+  border-radius: 0.75rem;
 }
 
 .projects :global(.projects-template-deck) {
   margin-top: 1rem;
   border: 1px solid var(--line);
-  border-radius: 1.8rem 1.8rem 3.6rem 1.8rem;
+  border-radius: 0.75rem;
   padding: clamp(1rem, 2vw, 1.5rem);
-  background: oklch(from var(--surface) l c h / 0.82);
+  background: var(--surface);
   box-shadow: var(--db-shadow-soft);
   animation: workspace-enter 220ms ease both;
 }
@@ -634,10 +516,9 @@
 
 .projects :global(.projects-template-heading h2) {
   margin-top: 0.25rem;
-  font-family: Iowan Old Style, Baskerville, Georgia, ui-serif, serif;
-  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-size: 1.25rem;
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
 }
 
 .projects :global(.projects-template-heading p:last-child) {
@@ -667,7 +548,7 @@
   align-items: end;
   gap: 0.7rem;
   margin-top: 1.2rem;
-  border-block: 1px dashed var(--line);
+  border-block: 1px solid var(--line);
   padding-block: 1rem;
 }
 
@@ -695,15 +576,13 @@
 .projects :global(.projects-template-publish label > span) {
   margin: 0 0 0.35rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .projects :global(.projects-template-publish input),
 .projects :global(.projects-template-publish button) {
   min-height: 2.5rem;
   border: 1px solid var(--line);
-  border-radius: 0.8rem;
+  border-radius: 0.75rem;
   padding-inline: 0.7rem;
   color: var(--foreground);
   background: var(--background);
@@ -736,7 +615,7 @@
   min-height: 15rem;
   flex-direction: column;
   border: 1px solid var(--line);
-  border-radius: 1.3rem 1.3rem 2.4rem 1.3rem;
+  border-radius: 0.75rem;
   padding: 1rem;
   background: var(--surface-raised);
 }
@@ -762,8 +641,6 @@
   font-size: 0.75rem;
   font-style: normal;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .projects :global(.projects-template-card-head em:first-of-type) {
@@ -772,8 +649,7 @@
 
 .projects :global(.projects-template-card h3) {
   margin-top: 1rem;
-  font-family: Iowan Old Style, Baskerville, Georgia, ui-serif, serif;
-  font-size: 1.35rem;
+  font-size: 1rem;
   font-weight: 500;
 }
 
@@ -803,8 +679,6 @@
 .projects :global(.projects-template-card dt) {
   color: var(--muted);
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .projects :global(.projects-template-card dd) {
@@ -866,22 +740,21 @@
   margin-top: 1.2rem;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 2.4rem 2.4rem 5rem 2.4rem;
-  background: oklch(from var(--surface) l c h / 0.78);
+  border-radius: 0.75rem;
+  background: var(--surface);
   box-shadow: var(--db-shadow);
-  backdrop-filter: blur(18px);
 }
 
 .projects :global(.projects-rail) {
   padding: 1.5rem 1rem;
-  border-right: 1px dashed var(--line);
-  background: oklch(from var(--surface-raised) l c h / 0.55);
+  border-right: 1px solid var(--line);
+  background: var(--surface-raised);
 }
 
 .projects :global(.projects-rail-item) {
   margin-top: 0.2rem;
   border: 0;
-  border-radius: 1.15rem;
+  border-radius: 0.75rem;
   padding: 0.8rem 0.65rem;
 }
 
@@ -895,24 +768,14 @@
   padding: clamp(1.4rem, 2.5vw, 2.5rem);
 }
 
-.projects :global(.project-canvas-head) {
-  min-height: 11.5rem;
-  border-bottom-style: dashed;
-}
-
 .projects :global(.project-title-block h2) {
-  font-family: Iowan Old Style, Baskerville, Georgia, ui-serif, serif;
-  font-size: clamp(2.2rem, 4vw, 4.1rem);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
   font-weight: 500;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.01em;
 }
 
 .projects :global(.project-progress-orbit::before) {
   background: var(--surface);
-}
-
-.projects :global(.project-toolbar) {
-  border-bottom-style: dashed;
 }
 
 .projects :global(.project-toolbar button),
@@ -920,13 +783,13 @@
 .projects :global(.project-add-task),
 .projects :global(.project-reflection-verdict button),
 .projects :global(.project-reflection-save) {
-  border-radius: 999px;
+  border-radius: 0.625rem;
 }
 
 .projects :global(.project-execution-deck) {
   border-color: oklch(from var(--primary) l c h / 0.23);
-  border-radius: 1.6rem 1.6rem 3.4rem 1.6rem;
-  background: oklch(from var(--surface-raised) l c h / 0.5);
+  border-radius: 0.75rem;
+  background: var(--surface-raised);
   box-shadow: none;
 }
 
@@ -935,23 +798,18 @@
 }
 
 .projects :global(.project-execution-metrics) {
-  border-block-style: dashed;
   background: transparent;
 }
 
 .projects :global(.project-execution-controls select),
 .projects :global(.project-execution-controls input[type="number"]) {
-  border-radius: 0.8rem;
+  border-radius: 0.75rem;
   background: var(--surface);
 }
 
 .projects :global(.project-task-heading),
 .projects :global(.project-artifact-ledger) {
   border-color: var(--line);
-}
-
-.projects :global(.project-task) {
-  border-bottom-style: dashed;
 }
 
 .projects :global(.project-task:hover) {
@@ -972,10 +830,9 @@
 
 .projects :global(.project-board-heading h3) {
   margin-top: 0.16rem;
-  font-family: Iowan Old Style, Baskerville, Georgia, ui-serif, serif;
-  font-size: 1.55rem;
+  font-size: 1.25rem;
   font-weight: 500;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.01em;
 }
 
 .projects :global(.project-board-heading p:last-child) {
@@ -990,8 +847,6 @@
   gap: 0.4rem;
   color: var(--muted);
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .projects :global(.project-board-heading > span i) {
@@ -999,7 +854,6 @@
   height: 0.42rem;
   border-radius: 50%;
   background: var(--success);
-  box-shadow: 0 0 0 4px oklch(from var(--success) l c h / 0.09);
 }
 
 .projects :global(.project-board-columns) {
@@ -1015,9 +869,9 @@
   min-width: 0;
   min-height: 22rem;
   border: 1px solid var(--line);
-  border-radius: 1.25rem 1.25rem 2rem 1.25rem;
+  border-radius: 0.75rem;
   padding: 0.7rem;
-  background: oklch(from var(--surface-raised) l c h / 0.48);
+  background: var(--surface-raised);
   scroll-snap-align: start;
 }
 
@@ -1027,7 +881,7 @@
   justify-content: space-between;
   gap: 0.5rem;
   min-height: 3.4rem;
-  border-bottom: 1px dashed var(--line);
+  border-bottom: 1px solid var(--line);
   padding: 0.2rem 0.2rem 0.65rem;
 }
 
@@ -1061,10 +915,10 @@
 .projects :global(.project-board-card) {
   min-width: 0;
   border: 1px solid var(--line);
-  border-radius: 1rem 1rem 1.5rem 1rem;
+  border-radius: 0.75rem;
   padding: 0.75rem;
   background: var(--surface);
-  box-shadow: 0 0.45rem 1.2rem oklch(0 0 0 / 0.035);
+  box-shadow: none;
 }
 
 .projects :global(.project-board-card-meta),
@@ -1113,15 +967,13 @@
   grid-template-columns: 1.2fr 0.7fr 0.9fr;
   gap: 0.35rem;
   margin-top: 0.7rem;
-  border-block: 1px dashed var(--line);
+  border-block: 1px solid var(--line);
   padding-block: 0.55rem;
 }
 
 .projects :global(.project-board-card dt) {
   color: var(--muted);
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .projects :global(.project-board-card dd) {
@@ -1146,7 +998,7 @@
   justify-content: center;
   gap: 0.25rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 0.625rem;
   padding-inline: 0.55rem;
   color: var(--muted);
   font-size: 0.75rem;
@@ -1214,18 +1066,13 @@
 .projects :global(.project-artifact-detail footer),
 .projects :global(.project-artifact-reflection) {
   border-color: var(--line);
-  border-style: dashed;
 }
 
 /* Results and domain consoles are evidence tables on calm editorial sheets. */
 .results [data-daybook="hero"],
-.domain [data-daybook="hero"] {
-  min-height: 13rem;
-}
-
 .results [data-daybook="hero"] :global(h1),
 .domain [data-daybook="hero"] :global(h1) {
-  font-size: clamp(2.8rem, 5vw, 5.2rem);
+  font-size: clamp(1.5rem, 2.4vw, 1.75rem);
 }
 
 .results [data-daybook="metrics"],
@@ -1245,14 +1092,14 @@
 
 .results [data-daybook="panel"] :global(.min-h-56) {
   border: 0;
-  border-block: 1px dashed var(--line);
+  border-block: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
 }
 
 .results [data-daybook="result-step"] {
   border: 0;
-  border-bottom: 1px dashed var(--line);
+  border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
 }
@@ -1273,11 +1120,11 @@
 }
 
 .domain [data-daybook="spread"] > :first-child [data-daybook="panel"] {
-  background: oklch(from var(--surface-raised) l c h / 0.58);
+  background: var(--surface-raised);
 }
 
 .domain [data-daybook="spread"] > :last-child [data-daybook="panel"] {
-  background: oklch(from var(--db-sky) l c h / 0.55);
+  background: var(--surface);
 }
 
 .domain [data-daybook="panel"] :global(.rounded-md.border.border-line.bg-background),
@@ -1287,21 +1134,12 @@
 
 .domain [data-daybook="panel"] :global(button.rounded-md),
 .domain [data-daybook="panel"] :global(a.rounded-md) {
-  border-radius: 999px;
-}
-
-@keyframes daybookBreathe {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(-0.35rem, 0.25rem, 0) scale(1.025); }
+  border-radius: 0.625rem;
 }
 
 @media (max-width: 78rem) {
-  .daybook [data-daybook="hero"] {
-    min-height: 10rem;
-  }
-
   .daybook [data-daybook="hero"] :global(h1) {
-    font-size: clamp(2.7rem, 7vw, 4.6rem);
+    font-size: clamp(1.5rem, 2.4vw, 1.75rem);
   }
 
   .projects :global(.projects-workspace) {
@@ -1314,17 +1152,13 @@
 }
 
 @media (max-width: 64rem) {
-  .daybook::before {
-    opacity: 0.58;
-  }
-
   .capture [data-daybook="hero"],
   .approvals [data-daybook="hero"] {
     align-items: flex-start;
   }
 
   .capture [data-daybook="rail"] {
-    border-top: 1px dashed var(--line);
+    border-top: 1px solid var(--line);
     border-left: 0;
     padding-top: 1.5rem;
     padding-left: 0;
@@ -1339,7 +1173,7 @@
     gap: 0.45rem;
     overflow-x: auto;
     border-right: 0;
-    border-bottom: 1px dashed var(--line);
+    border-bottom: 1px solid var(--line);
     scrollbar-width: none;
   }
 
@@ -1353,10 +1187,6 @@
 
   .projects :global(.projects-rail-item) {
     min-width: 14rem;
-  }
-
-  .projects :global(.project-canvas-head) {
-    min-height: 9.5rem;
   }
 
   .projects :global(.projects-template-publish) {
@@ -1377,20 +1207,13 @@
     padding: 0.85rem 0.85rem 2rem;
   }
 
-  .daybook::before {
-    top: 3rem;
-    right: -2rem;
-    width: 8rem;
-  }
-
   .daybook [data-daybook="hero"] {
-    min-height: 12rem;
     padding-block: 1.7rem 2rem;
   }
 
   .daybook [data-daybook="hero"] :global(h1) {
     max-width: 24rem;
-    font-size: clamp(2.7rem, 13vw, 4rem);
+    font-size: 1.5rem;
   }
 
   .daybook [data-daybook="metrics"] {
@@ -1407,18 +1230,18 @@
   }
 
   .daybook [data-daybook="panel"] {
-    border-radius: 1.35rem 1.35rem 2.5rem 1.35rem;
+    border-radius: 0.75rem;
     padding: 1rem;
   }
 
   .capture [data-daybook="hero"] [data-daybook="metrics"] {
     width: 100%;
     min-width: 0;
-    border-radius: 1.3rem;
+    border-radius: 0.75rem;
   }
 
   .capture [data-daybook="editor"] {
-    border-radius: 1.4rem 1.4rem 2.8rem 1.4rem;
+    border-radius: 0.75rem;
   }
 
   .capture > :global(section:not(:first-of-type)) {
@@ -1427,27 +1250,26 @@
 
   .capture > :global(section:not(:first-of-type)) :global(.rounded-xl.border.border-line.bg-surface),
   .capture [data-daybook="panel"] {
-    border-radius: 1.35rem 1.35rem 2.6rem 1.35rem;
+    border-radius: 0.75rem;
   }
 
   .approvals [data-daybook="approval-item"] {
-    border-radius: 1.4rem 1.4rem 2.8rem 1.4rem;
+    border-radius: 0.75rem;
     padding: 1rem;
   }
 
   .approvals [data-daybook="fact"] {
     border-left: 0;
-    border-top: 1px dashed var(--line);
+    border-top: 1px solid var(--line);
     padding: 0.75rem 0.2rem 0;
   }
 
   .projects :global(.projects-header) {
-    min-height: 13rem;
     align-items: flex-start;
   }
 
   .projects :global(.projects-header h1) {
-    font-size: clamp(3.4rem, 17vw, 5.4rem);
+    font-size: 1.5rem;
   }
 
   .projects :global(.projects-header-actions),
@@ -1489,7 +1311,7 @@
   }
 
   .projects :global(.projects-workspace) {
-    border-radius: 1.6rem 1.6rem 3rem 1.6rem;
+    border-radius: 0.75rem;
   }
 
   .projects :global(.project-canvas) {
@@ -1497,27 +1319,21 @@
   }
 
   .projects :global(.project-title-block h2) {
-    font-size: 2.45rem;
+    font-size: 1.25rem;
   }
 
   .projects :global(.project-execution-deck) {
-    border-radius: 1.2rem 1.2rem 2.4rem 1.2rem;
+    border-radius: 0.75rem;
   }
 
   .results [data-daybook="evidence"] {
-    border-top: 1px dashed var(--line);
+    border-top: 1px solid var(--line);
     border-left: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .capture [data-daybook="batch-item"] {
-    animation: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .daybook::before {
     animation: none;
   }
 }

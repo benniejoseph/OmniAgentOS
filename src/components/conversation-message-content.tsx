@@ -350,7 +350,7 @@ function CommandFileArtifactCard({ artifact }: { artifact: CommandFileArtifact }
     >
       <div className="grid min-h-52 bg-[radial-gradient(circle_at_72%_18%,color-mix(in_srgb,var(--color-primary)_18%,transparent),transparent_38%),linear-gradient(135deg,var(--color-foreground),color-mix(in_srgb,var(--color-foreground)_88%,var(--color-primary)))] px-5 py-6 text-background sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-center sm:gap-8 sm:px-7">
         <div className="min-w-0">
-          <span className="inline-flex items-center gap-2 rounded-full border border-background/15 bg-background/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-background/75 backdrop-blur">
+          <span className="inline-flex items-center gap-2 rounded-full border border-background/15 bg-background/10 px-3 py-1 text-xs font-semibold text-background/75">
             <FileText size={13} aria-hidden="true" />
             Created by Asael
           </span>
@@ -423,7 +423,7 @@ function CommandWorkspaceArtifactCard({
           <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-primary/15 bg-primary/10 text-primary shadow-sm">
             <FileText size={20} aria-hidden="true" />
           </span>
-          <span className="rounded-full border border-line bg-background/80 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-muted backdrop-blur">
+          <span className="rounded-full border border-line bg-background/80 px-2.5 py-1 text-xs font-semibold text-muted">
             Google Workspace
           </span>
         </div>
@@ -483,7 +483,7 @@ function CommandMediaArtifactCard({ artifact }: { artifact: CommandMediaArtifact
             </p>
           </div>
         </div>
-        <span className="rounded-full border border-line bg-background px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.1em] text-muted">
+        <span className="rounded-full border border-line bg-background px-2.5 py-1 text-xs font-semibold text-muted">
           {artifact.kind}
         </span>
       </header>
@@ -640,7 +640,7 @@ export function ClaimEvidencePanel({
               <div className="flex items-start justify-between gap-3">
                 <p className="min-w-0 leading-5 text-foreground"><MessageInline text={claimText} citations={citations} /></p>
                 <span className={clsx(
-                  "shrink-0 rounded-full px-2 py-1 text-xs font-semibold uppercase tracking-wide",
+                  "shrink-0 rounded-full px-2 py-1 text-xs font-semibold",
                   claimSupportTone(claim.supportState),
                 )}>
                   {claimSupportLabel(claim.supportState)}

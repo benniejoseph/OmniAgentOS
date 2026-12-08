@@ -319,7 +319,7 @@ function GrantEditor({ agentId, agentName, compact = false }: { agentId: string;
     <section className={styles.panel} aria-label={`${agentName} grants`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Authority</p>
+          <p className="text-xs font-semibold text-primary">Authority</p>
           <h3 className="mt-1 text-base font-semibold">What {agentName} can see and do</h3>
           <p className="mt-1 text-xs leading-5 text-muted">
             Default-deny. Each grant is exact, budgeted, expiring, revocable, and pinned to one Agent identity generation.

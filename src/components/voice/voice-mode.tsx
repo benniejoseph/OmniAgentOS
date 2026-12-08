@@ -1155,7 +1155,7 @@ export function VoiceMode({
                     </dl>
                     <p className="mt-3 text-xs leading-5 text-muted">{pendingApproval.reason}</p>
                     <div className="mt-3">
-                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Exact reviewed input</p>
+                      <p className="text-xs font-semibold text-muted">Exact reviewed input</p>
                       <pre className={styles.exactInput}>{JSON.stringify(pendingApproval.input, null, 2)}</pre>
                     </div>
                     <label className={styles.field}>

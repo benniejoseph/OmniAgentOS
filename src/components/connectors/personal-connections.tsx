@@ -119,7 +119,7 @@ export function PersonalConnections({
               <Cloud size={20} aria-hidden="true" />
             </span>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+              <p className="text-xs font-semibold text-primary">
                 Workspace connection
               </p>
               <h2 id="personal-sources-title" className="mt-1 text-xl font-semibold">

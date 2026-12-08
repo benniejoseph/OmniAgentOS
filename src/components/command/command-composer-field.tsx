@@ -536,7 +536,7 @@ export function CommandComposerField({
                 <Fragment key={presentation.key}>
                   {startsGroup ? (
                     <div className={clsx("flex items-center gap-2 px-3 pb-1 pt-2", index ? "mt-1 border-t border-line/55" : "")} role="presentation">
-                      <span className="text-xs font-bold uppercase tracking-[.16em] text-muted">{group.label}</span>
+                      <span className="text-xs font-semibold text-muted">{group.label}</span>
                       <span className="rounded-full bg-surface-raised px-1.5 py-0.5 text-xs font-semibold text-muted" aria-hidden="true">{groupSize}</span>
                       <span className="h-px min-w-4 flex-1 bg-line/60" aria-hidden="true" />
                     </div>
@@ -557,7 +557,7 @@ export function CommandComposerField({
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
                         <strong className="truncate text-xs">{presentation.label}</strong>
-                        {presentation.kind ? <small className="shrink-0 uppercase tracking-[.12em] text-muted">{presentation.kind}</small> : null}
+                        {presentation.kind ? <small className="shrink-0 text-muted">{presentation.kind}</small> : null}
                       </span>
                       <span className="mt-0.5 block truncate text-xs text-muted">{presentation.description}</span>
                     </span>

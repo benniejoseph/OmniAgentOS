@@ -283,7 +283,7 @@ export function ConversationProgressPanel({
                       <p className="text-sm font-semibold">{item.title}</p>
                       <p className="mt-1 text-xs leading-5 text-muted">{item.summary}</p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-surface-raised px-2 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+                    <span className="shrink-0 rounded-full bg-surface-raised px-2 py-1 text-xs font-semibold text-muted">
                       {item.category}
                     </span>
                   </div>
@@ -341,7 +341,7 @@ function ProgressFact({
 }) {
   return (
     <div className="min-w-0 bg-background px-3 py-3 sm:px-4">
-      <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted"><Icon size={13} aria-hidden="true" /> {label}</p>
+      <p className="flex items-center gap-2 text-xs font-semibold text-muted"><Icon size={13} aria-hidden="true" /> {label}</p>
       <p className="mt-2 truncate text-xs font-semibold capitalize">{value}</p>
       <p className="mt-1 truncate text-xs text-muted">{detail}</p>
     </div>
@@ -357,7 +357,7 @@ function ProgressStatePill({ state }: { state: string }) {
       : state.includes("waiting")
         ? "bg-warning/10 text-warning"
         : "bg-primary/10 text-primary";
-  return <span className={clsx("rounded-full px-2 py-1 text-xs font-semibold uppercase tracking-[0.1em]", tone)}>{normalized}</span>;
+  return <span className={clsx("rounded-full px-2 py-1 text-xs font-semibold", tone)}>{normalized}</span>;
 }
 
 export function parseConversationProgress(value: unknown): ConversationProgress | undefined {

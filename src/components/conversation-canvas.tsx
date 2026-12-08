@@ -164,7 +164,7 @@ export function ConversationCanvas({
           </button>
         </div>
         {projection ? (
-          <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-black/45 dark:text-white/45">
+          <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold text-black/45 dark:text-white/45">
             <span>{projection.nodes.length} nodes</span>
             <span aria-hidden="true">·</span>
             <span>{projection.edges.length} canonical links</span>
@@ -310,7 +310,7 @@ function CanvasNodeCard({
     <>
       <span className="flex items-start justify-between gap-3">
         <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-black/[0.045] text-[#9a762c] dark:bg-white/[0.07] dark:text-[#d9b86e]">{nodeIcon(node.kind)}</span>
-        <span className={clsx("rounded-full px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.1em]", active ? "bg-white/10 text-white/70 dark:bg-black/10 dark:text-black/60" : "bg-black/[0.045] text-black/50 dark:bg-white/[0.07] dark:text-white/55")}>{node.status.replaceAll("_", " ")}</span>
+        <span className={clsx("rounded-full px-2 py-0.5 text-xs font-semibold", active ? "bg-white/10 text-white/70 dark:bg-black/10 dark:text-black/60" : "bg-black/[0.045] text-black/50 dark:bg-white/[0.07] dark:text-white/55")}>{node.status.replaceAll("_", " ")}</span>
       </span>
       <span className="mt-3 block line-clamp-2 text-sm font-semibold leading-5">{node.title}</span>
       <span className={clsx("mt-1 block line-clamp-2 text-xs leading-4", active ? "text-white/60 dark:text-black/55" : "text-black/50 dark:text-white/50")}>{node.detail}</span>
