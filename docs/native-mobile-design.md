@@ -46,7 +46,7 @@ The installed mobile boundary is `usesMobilePresentation()`, independent of the 
 
 ## Navigation
 
-Four labeled destinations stay in a stable order: Today, Assistant, My work and Library. Capture and Listen are direct entries in Library. The current destination remains obvious through icon, text and gold selection treatment. The existing lazy StatefulShellRoute retains branch state. Re-selecting a destination does not discard a draft or reset a nested page. Hide the dock while the keyboard is open. On wide tablets the same four destinations use a rail.
+Three labeled destinations stay in a stable order: Today, Assistant and Library. Capture and Listen are direct entries in Library. The current destination remains obvious through icon, text and gold selection treatment. The existing lazy StatefulShellRoute retains branch state. Re-selecting a destination does not discard a draft or reset a nested page. Hide the dock while the keyboard is open. On wide tablets the same three destinations use a rail.
 
 Library is a lightweight grouped index of Capture, Listen, Memory, saved files, History, Markets, Inbox, Meetings, Follow-ups, Agents, Capabilities, Settings and Security. Its search filters this index locally. It does not fetch every workspace or start their controllers. Search your content is a separate explicit action. Connections stay inside Capabilities. Quality Checks and Monitoring stay inside Settings. Payments retains its direct route and history without a general navigation entry.
 
@@ -82,7 +82,7 @@ Gold identifies selected navigation, useful actions and ATLAS details. Lists use
 | Settings / Security | Grouped preferences with selected detail; clear access, data, device and decision information |
 | Search / Authentication | Focused search and keyboard-aware sign-in/recovery; existing scope and session protection |
 
-Native contract v55 adds CSM client briefs, role notes, exact Library source links and a scoped Assistant draft handoff. Mobile Work now separates Clients, My role and Projects. Client creation reuses the created project if saving its initial brief is interrupted. The Assistant handoff selects Client Success Partner, confirms replacement of any existing draft, and never sends automatically. The server adds the latest role and client context when the selected client is used. Existing v54, v53 and v52 clients remain supported; the installed Mac is not forced into an incompatible upgrade.
+Native contract v55 added CSM client briefs, role notes and exact Library source links. Native contract v65 retires them together with the My work, Projects plan/task/execution/artifact-feedback and Work search operations (`csm.*`, `workspaces.plan`, `workspaces.tasks.*`, `workspaces.execute`, `workspaces.artifacts.feedback`, `content.search.work.get`). The phone and Mac clients no longer present those screens; v52 to v64 publications stay byte-frozen for older installed clients, and the retired routes now return 404. Companion default destinations no longer include Work (a stored value is shown as Today), and work-item push links open Today.
 
 The completion pass also adds phone-sized nested forms, readers and reviews across Voice, Work, Memory, Meetings, Follow-ups, Results, Capabilities, Agents and Settings. `MobileFlowScaffold` provides keyboard-aware scrolling and a reachable action footer without owning feature authorization. Voice Options unifies model/context information, appearance, personality and behaviour; changes that affect a new call are labelled accordingly.
 
@@ -124,8 +124,7 @@ data, recording, authentication or the complete installed application.
 
 | Area | Implemented phone flows |
 | --- | --- |
-| Work / CSM | Clients, role notes, briefs, source linking and removal, new client recovery, dedicated partner setup and owner-bound Assistant drafts |
-| Projects | Creation, tasks, plans, deliverables, artifact feedback, archive and active native Build workspace with persistent code actions, focused confirmations and grouped delivery controls |
+| Coding | Per-project Build workspace with persistent code actions, focused confirmations and grouped delivery controls, opened from the Assistant Coding mode (the My work and CSM screens were retired in v65) |
 | Assistant / Voice | History, progress, results, prompt queue, draft editing, context search and selection, approvals, unified Voice Options |
 | Capture / Listen | Recording stage, named person/project selection, processing receipt, conversation and cited-source reader |
 | Memory | Editing, provenance, source selection, Map filters, recall, promotion, maintenance and deletion-impact reviews |

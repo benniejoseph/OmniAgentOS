@@ -332,12 +332,6 @@ function CanvasNodeCard({
   if (node.kind === "run" && node.runId) {
     return <button type="button" className={className} style={style} onClick={() => onSelectRun(node.runId!)} aria-label={`Open activity for ${node.title}`}>{content}</button>;
   }
-  if (node.kind === "project" && node.projectId) {
-    return <a className={className} style={style} href={`/app/projects?project=${encodeURIComponent(node.projectId)}`}>{content}</a>;
-  }
-  if (node.kind === "artifact" && node.projectId) {
-    return <a className={className} style={style} href={`/app/projects?project=${encodeURIComponent(node.projectId)}&artifact=${encodeURIComponent(node.entityId)}`}>{content}</a>;
-  }
   return <div className={className} style={style}>{content}</div>;
 }
 

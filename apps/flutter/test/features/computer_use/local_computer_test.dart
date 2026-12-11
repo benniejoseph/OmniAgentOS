@@ -134,7 +134,7 @@ void main() {
     final repository = _FakeRepository(
       command: _claim(
         action: 'open_asael',
-        input: const {'destination': 'work'},
+        input: const {'destination': 'watches'},
       ),
       failFirstCompletion: true,
     );
@@ -157,15 +157,15 @@ void main() {
     );
     addTearDown(coordinator.dispose);
     await repository.completed.future.timeout(const Duration(seconds: 2));
-    expect(opened, [LocalAsaelDestination.work]);
-    expect(opened.single.route, '/projects');
+    expect(opened, [LocalAsaelDestination.watches]);
+    expect(opened.single.route, '/watches');
     expect(host.executedIds, isEmpty);
     expect(host.stopCalls, 0);
     expect(repository.completionAttempts, 2);
     expect(repository.acceptedCompletions.single.payload['result'], {
-      'summary': 'Opened Work in a separate Asael window. Its content and work outcomes were not verified.',
+      'summary': 'Opened Watches in a separate Asael window. Its content and work outcomes were not verified.',
       'data': {
-        'destination': 'work',
+        'destination': 'watches',
         'opened': true,
         'presentation': 'separate_workspace',
         'contentVerified': false,
@@ -261,8 +261,8 @@ void main() {
       {'destination': 'settings'},
       {'destination': 'approvals'},
       {'destination': '/talk'},
-      {'destination': 'work', 'route': '/inbox'},
-      {'destination': 'work', 'approve': true},
+      {'destination': 'watches', 'route': '/inbox'},
+      {'destination': 'watches', 'approve': true},
     ]) {
       expect(
         () => _claim(action: 'open_asael', input: input),
@@ -272,7 +272,7 @@ void main() {
     expect(
       () => _claim(
         action: 'open_asael',
-        input: const {'destination': 'work'},
+        input: const {'destination': 'watches'},
         presentScreenshot: true,
       ),
       throwsFormatException,
@@ -280,7 +280,6 @@ void main() {
     expect(LocalAsaelDestination.values.map((item) => item.route), [
       '/today',
       '/talk',
-      '/projects',
       '/knowledge',
       '/activity',
       '/watches',

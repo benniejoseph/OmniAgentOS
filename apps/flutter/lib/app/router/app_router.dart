@@ -28,7 +28,6 @@ import '../../features/auth/presentation/session_bootstrap_screen.dart';
 import '../../features/capture/capture.dart';
 import '../../features/capture/capture_providers.dart';
 import '../../features/capture/library_view.dart';
-import '../../features/csm/csm_workspace.dart';
 import '../../features/listen/capture_listen_workspace.dart';
 import '../../features/computer_use/local_computer.dart';
 import '../../features/computer_use/android_phone.dart';
@@ -46,10 +45,6 @@ import '../../features/markets/markets_workspace.dart';
 import '../../features/payments/macos_payments_view.dart';
 import '../../features/payments/payments_view.dart';
 import '../../features/meetings/meetings_page.dart';
-import '../../features/projects/macos_project_detail_view.dart';
-import '../../features/projects/projects_providers.dart';
-import '../../features/projects/macos_projects_view.dart';
-import '../../features/projects/projects_view.dart';
 import '../../features/results/macos_result_detail_view.dart';
 import '../../features/results/results_providers.dart';
 import '../../features/results/macos_results_view.dart';
@@ -273,29 +268,6 @@ class ProviderBoundCaptureRoute extends ConsumerWidget {
   );
 }
 
-class ProviderBoundProjectsRoute extends ConsumerWidget {
-  const ProviderBoundProjectsRoute({super.key});
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final controller = ref.watch(
-      projectsControllerProvider.select((value) => value),
-    );
-    return usesMacosPresentation()
-        ? MacosProjectsView(
-            controller: controller,
-            onOpenResponsibilities: () => context.go('/responsibilities'),
-            onOpen: (project) =>
-                context.push('/projects/${Uri.encodeComponent(project.id)}'),
-          )
-        : ProjectsView(
-            controller: controller,
-            onOpenResponsibilities: () => context.go('/responsibilities'),
-            onOpen: (project) =>
-                context.push('/projects/${Uri.encodeComponent(project.id)}'),
-          );
-  }
-}
-
 class ProviderBoundResultsRoute extends ConsumerWidget {
   const ProviderBoundResultsRoute({super.key});
   @override
@@ -343,71 +315,14 @@ class ProviderBoundResultRoute extends ConsumerWidget {
             approvalKind: approvalKind,
             repository: repository,
             onOpenInbox: () => context.go('/inbox'),
-            onReturnToWork: () => context.go('/projects'),
+            onReturnToWork: () => context.go('/today'),
           )
         : ResultDetailView(
             keyValue: keyValue,
             approvalKind: approvalKind,
             repository: repository,
             onOpenInbox: () => context.go('/inbox'),
-            onReturnToWork: () => context.go('/projects'),
-          );
-  }
-}
-
-class ProviderBoundProjectRoute extends ConsumerWidget {
-  const ProviderBoundProjectRoute({
-    super.key,
-    required this.id,
-    this.focusWorkItemId,
-    this.initiallyBuild = false,
-    this.focusArtifactId,
-  });
-  final String id;
-  final String? focusWorkItemId, focusArtifactId;
-  final bool initiallyBuild;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final repository = ref.watch(projectsRepositoryProvider);
-    final api = ref.watch(apiClientProvider);
-    void inspectResult(String key) =>
-        context.push('/results/${Uri.encodeComponent(key)}');
-    void updateBuilderLocation(bool visible, String? artifact) {
-      final query = <String, String>{
-        if (visible) 'view': 'build',
-        if (visible && artifact != null) 'artifact': artifact,
-        'workItemId': ?focusWorkItemId,
-      };
-      final location =
-          '/projects/${Uri.encodeComponent(id)}${query.isEmpty ? '' : '?${Uri(queryParameters: query).query}'}';
-      if (GoRouterState.of(context).uri.toString() != location) {
-        // A tab selection is a declarative location update. Imperative replace
-        // keeps the old URL with GoRouter's default URL reflection setting.
-        Router.neglect(context, () => context.go(location));
-      }
-    }
-
-    return usesMacosPresentation()
-        ? MacosProjectDetailView(
-            id: id,
-            repository: repository,
-            api: api,
-            focusWorkItemId: focusWorkItemId,
-            initiallyBuild: initiallyBuild,
-            focusArtifactId: focusArtifactId,
-            onBuilderLocationChanged: updateBuilderLocation,
-            onInspectResult: inspectResult,
-          )
-        : ProjectDetailView(
-            id: id,
-            repository: repository,
-            api: api,
-            focusWorkItemId: focusWorkItemId,
-            initiallyBuild: initiallyBuild,
-            focusArtifactId: focusArtifactId,
-            onBuilderLocationChanged: updateBuilderLocation,
-            onInspectResult: inspectResult,
+            onReturnToWork: () => context.go('/today'),
           );
   }
 }
@@ -513,11 +428,6 @@ class ProviderBoundTalkRoute extends ConsumerWidget {
     companionController: ref.watch(
       companionControllerProvider.select((value) => value),
     ),
-    draftHandoff: quickEntry || ambientVoice
-        ? null
-        : ref.watch(csmDraftProvider),
-    onDraftHandoffHandled: (id) =>
-        ref.read(csmDraftProvider.notifier).handled(id),
     requestedThreadId: companionThreadId(requestedThreadId),
     onThreadAdopted: (id) {
       // Same mounted Conversation, retained composer; only adopt confirmed ID.
@@ -680,8 +590,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           },
         ),
       ),
-      GoRoute(path: '/missions', redirect: (_, _) => '/projects'),
-      GoRoute(path: '/missions/:id', redirect: (_, _) => '/projects'),
+      GoRoute(path: '/projects', redirect: (_, _) => '/today'),
+      GoRoute(path: '/projects/:id', redirect: (_, _) => '/today'),
+      GoRoute(path: '/missions', redirect: (_, _) => '/today'),
+      GoRoute(path: '/missions/:id', redirect: (_, _) => '/today'),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AdaptiveShell(navigationShell: shell),
         branches: [
@@ -762,7 +674,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                                         'listen',
                                     capture: const ProviderBoundCaptureRoute(),
                                   ),
-                          '/projects' => const ProviderBoundProjectsRoute(),
                           '/meetings' => const ProviderBoundMeetingsRoute(),
                           '/results' => const ProviderBoundResultsRoute(),
                           '/inbox' =>
@@ -846,45 +757,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                           ),
                           _ => DestinationPlaceholder(destination: destination),
                         },
-                  routes: destination.path == '/projects'
-                      ? [
-                          GoRoute(
-                            path: ':id',
-                            builder: (_, state) =>
-                                !nativeRouteQueryDecodes(state.uri)
-                                ? const Center(
-                                    child: Text('This Work link is invalid.'),
-                                  )
-                                : state.uri.queryParameters.containsKey(
-                                    'fromSearch',
-                                  )
-                                ? isNativeContentSearchLocation(
-                                        state.uri.toString(),
-                                      )
-                                      ? NativeSearchWorkPage(
-                                          id: state.pathParameters['id']!,
-                                          taskId: state
-                                              .uri
-                                              .queryParameters['workItemId'],
-                                        )
-                                      : const Center(
-                                          child: Text(
-                                            'This Work search link is invalid.',
-                                          ),
-                                        )
-                                : ProviderBoundProjectRoute(
-                                    id: state.pathParameters['id']!,
-                                    focusWorkItemId:
-                                        state.uri.queryParameters['workItemId'],
-                                    initiallyBuild:
-                                        state.uri.queryParameters['view'] ==
-                                        'build',
-                                    focusArtifactId:
-                                        state.uri.queryParameters['artifact'],
-                                  ),
-                          ),
-                        ]
-                      : destination.path == '/results'
+                  routes: destination.path == '/results'
                       ? [
                           GoRoute(
                             path: ':key',

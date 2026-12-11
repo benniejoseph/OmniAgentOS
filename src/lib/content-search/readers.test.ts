@@ -5,7 +5,6 @@ vi.mock("@/lib/db/client", () => ({ ensureDatabaseSchema: vi.fn(), hasDatabaseUr
 vi.mock("@/lib/db/memory-access-scope", async (importOriginal) => ({ ...await importOriginal<object>(), setTransactionLocalDatabaseMemoryAccessScope: mocks.memoryScope }));
 import { searchOwnedThreadsPage } from "@/lib/threads/store";
 import { searchPrivateMemoryPage } from "@/lib/memory/store";
-import { searchOwnedWorkPage, resolveOwnedSearchWork } from "./work-reader";
 import { canonicalRequestActorBindingFromSecurityContext } from "@/lib/security/canonical-actor";
 import { requestMemoryAccessFromSecurityContext } from "@/lib/memory/request-access";
 import { searchContext, searchTimestamp, searchThreadId } from "./test-fixtures";
@@ -44,12 +43,5 @@ describe("search storage boundaries", () => {
     await expect(searchPrivateMemoryPage({ tenantId: "other", accessScope: access.databaseAccessScope, query: "report", limit: 8 })).rejects.toThrow();
     await expect(searchPrivateMemoryPage({ tenantId: owner.tenantId, accessScope: { ...access.databaseAccessScope, purposeId: "memory.write.v1" }, query: "report", limit: 8 })).rejects.toThrow();
     expect(mocks.sql).not.toHaveBeenCalled();
-  });
-  it("joins active canonical mappings and memberships to current owned original records, without repair writes", async () => {
-    await searchOwnedWorkPage({ ...owner, query: "report", limit: 8 });
-    for (const predicate of ["workspace.state = 'active'", "membership.state = 'active'", "project_membership.state = 'active'", "mapping.state = 'active'", "original.actor_id = mapping.source_owner_actor_id", "original_task.project_id = project.original_project_id", "project.lifecycle_status <> 'archived'", "source_revision_sha256 = item.source_revision_sha256"]) expect(statement()).toContain(predicate);
-    expect(statement()).toContain("::text::timestamptz");
-    expect(statement()).not.toMatch(/INSERT|UPDATE|DELETE/);
-    await expect(resolveOwnedSearchWork({ ...owner, requestActorBinding: undefined, projectId: "project" })).rejects.toThrow("canonical owner");
   });
 });

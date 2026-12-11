@@ -52,14 +52,15 @@ describe("Library current-source reads", () => {
     expect(readLibraryItem(recording, "tenant-a").sourceId).toBe("source-a");
     expect(() => readLibraryItem({ ...recording, openHref: "/app/capture?recording=other" }, "tenant-a")).toThrow();
   });
-  it("retains the legitimate legacy project route while binding the exact artifact and canonical link IDs", () => {
+  it("keeps project artifacts without a destination page and rejects the retired project route", () => {
     const project = { ...item(), id: "library:project_artifact:source-a", sourceAuthority: "project_artifact", kind: "generated_artifact",
       scope: { ...item().scope, visibility: "project_shared", projectId: "canonical-project" },
-      openHref: "/app/projects?project=legacy-project&artifact=source-a",
-      links: [{ kind: "source", id: "source-a", label: "Artifact", href: "/app/projects?project=legacy-project&artifact=source-a" },
-        { kind: "project", id: "canonical-project", label: "Project", href: "/app/projects?project=legacy-project" }] };
+      openHref: null,
+      links: [{ kind: "source", id: "source-a", label: "Artifact", href: null },
+        { kind: "project", id: "canonical-project", label: "Project", href: null }] };
     expect(readLibraryItem(project, "tenant-a").scope.projectId).toBe("canonical-project");
-    expect(() => readLibraryItem({ ...project, openHref: "/app/projects?project=legacy-project&artifact=other" }, "tenant-a")).toThrow();
+    expect(() => readLibraryItem({ ...project, openHref: "/app/projects?project=legacy-project&artifact=source-a" }, "tenant-a")).toThrow();
+    expect(() => readLibraryItem({ ...project, links: [{ kind: "project", id: "canonical-project", label: "Project", href: "/app/projects?project=legacy-project" }] }, "tenant-a")).toThrow();
   });
   it("accepts existing mission/source-item projections without inventing target IDs", () => {
     const source = { ...item(), id: "library:source_item:source-a", sourceAuthority: "source_item", openHref: "/app/capture",

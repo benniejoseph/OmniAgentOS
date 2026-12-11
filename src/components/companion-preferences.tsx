@@ -17,7 +17,7 @@ import styles from "./companion-preferences.module.css";
 
 const intensityLabels = { quiet: "Quiet", balanced: "Balanced", expressive: "Expressive" } as const;
 const motionLabels = { full: "Full", reduced: "Reduced", off: "Off" } as const;
-const destinationLabels = { assistant: "Assistant", today: "Today", activity: "Activity", work: "Work" } as const;
+const destinationLabels = { assistant: "Assistant", today: "Today", activity: "Activity" } as const;
 const sample = {
   quiet: "What would you like to work on?",
   balanced: "What are we getting done today?",

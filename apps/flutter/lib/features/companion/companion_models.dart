@@ -89,7 +89,6 @@ class CompanionPreferences {
         'assistant',
         'today',
         'activity',
-        'work',
       }),
       preferredThreadId: id as String?,
     );
@@ -260,7 +259,6 @@ class CompanionResponse {
     final expectedHref = switch (preferences.defaultDestination) {
       'today' => '/app',
       'activity' => '/app/activity',
-      'work' => '/app/projects',
       _ => href ?? '/app/command',
     };
     final fallback =
@@ -324,7 +322,6 @@ class CompanionResponse {
   String get nativeDestination => switch (preferences.defaultDestination) {
     'today' => '/today',
     'activity' => '/activity',
-    'work' => '/projects',
     _ =>
       availableThreadId == null ? '/talk' : '/talk?thread=$availableThreadId',
   };

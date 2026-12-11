@@ -13,6 +13,6 @@ export default async function MissionPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (!historyId(id)) redirect("/app/projects?view=execution");
+  if (!historyId(id)) redirect("/app/history");
   return <Suspense fallback={<MissionsLoading />}><MissionHistory /></Suspense>;
 }

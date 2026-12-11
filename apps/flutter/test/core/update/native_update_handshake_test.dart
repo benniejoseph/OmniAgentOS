@@ -27,8 +27,6 @@ class _Repository implements SelfImprovementRepositoryApi {
   @override
   Future<SelfImprovementCycle?> loadCycle(String id) async => null;
   @override
-  Future<List<SelfImprovementProject>> loadProjects() async => [];
-  @override
   Future<List<SelfImprovementRepositoryOption>> loadRepositories() async => [];
   @override
   Future<SelfImprovementMutationResult> mutate(

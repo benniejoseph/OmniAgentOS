@@ -11,9 +11,8 @@ Web and native clients do not implicitly operate another device. See
 
 - Read connections and source freshness, installed plugins, recorded AI usage,
   tasks, History, workflow status, memory and knowledge.
-- Update the owner's About me profile, CSM role notes and client fields. These
-  operations patch named fields with revision checks and preserve omitted data.
-- Link inspected Library evidence to CSM role or client context.
+- Update the owner's About me profile. This operation patches named fields with
+  revision checks and preserves omitted data.
 - Start the existing durable research pipeline from a conversation, including
   deep research, and return its report to that conversation. A typed handoff
   records acceptance; completion comes from the actual workflow state.
@@ -37,7 +36,7 @@ Returned documents, pages, screen content and tool results remain untrusted.
 
 Usage is recorded application consumption, not a provider invoice. Unknown
 pricing and incomplete coverage remain visible. Public research deliberately
-does not inherit saved private documents, mail or CSM context. It requires live
+does not inherit saved private documents or mail. It requires live
 web authority on the parent conversation and pins the executing Agent identity.
 
 ## Voice behaviour

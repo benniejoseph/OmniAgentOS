@@ -108,7 +108,6 @@ describe("frontend performance budgets", () => {
         workspaceMaxBytes: 800_000,
         routeMaxBytes: {
           "/app/agents": 1_100_000,
-          "/app/projects": 1_100_000,
           "/app/markets": 1_050_000,
           "/app/missions": 1_030_000,
           "/app/missions/[id]": 1_030_000,

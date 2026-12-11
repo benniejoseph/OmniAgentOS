@@ -50,35 +50,6 @@ export const FIRST_PARTY_APP_TOOLS = Object.freeze([
       ...text(0, PERSONAL_PROFILE_FIELD_DETAILS[field].maxLength), description: PERSONAL_PROFILE_FIELD_DETAILS[field].label,
     }]))),
   }, ["expectedRevision"]), { reversible: true }),
-  readTool("app.csm.clients.list", "List clients", "List the current user's Salesforce Customer Success clients and saved brief summaries. Resolve readable client names before requesting an exact client or changing its fields.", objectSchema({})),
-  readTool("app.csm.clients.show", "Show client brief", "Read one exact client brief, current revision, role, success plan, goals, stakeholders, next review, tasks and linked source freshness. This reads saved context and does not connect to a Salesforce org.", requiredObjectSchema({
-    projectId: opaqueId("Exact client project ID returned by app.csm.clients.list or app.projects.list."),
-  }, ["projectId"])),
-  mutationTool("app.csm.clients.update", "Update client brief", "Update only explicitly named client brief fields from the user's request. First read the exact current brief and revision. Omitted fields and linked evidence are preserved; empty strings clear text and null clears the next review date.", requiredObjectSchema({
-    projectId: opaqueId("Exact client project ID."), expectedRevision: csmRevision(),
-    profile: objectSchema({
-      role: { type: "string", enum: ["secondary", "lead"] },
-      successPlan: { type: "string", enum: ["unknown", "standard", "premier", "signature"] },
-      leadCsm: text(0, 240), customerGoals: text(0, 4_000), successPath: text(0, 4_000), stakeholders: text(0, 4_000),
-      nextReviewDate: { type: ["string", "null"], format: "date", description: "Client's next review date, or null to clear it." },
-    }),
-  }, ["projectId", "expectedRevision", "profile"]), { riskLevel: 1, approvalRequired: false, reversible: true }),
-  readTool("app.csm.role.show", "Show my CSM role context", "Read the user's saved CSM role notes, current revision and linked private role documents. Keep these general working instructions separate from each client's own context.", objectSchema({})),
-  mutationTool("app.csm.role.update", "Update my CSM role context", "Add the user's new role notes while preserving existing notes and source links. Use replace only for an explicit correction, replacement or clearing request, after reading the complete current notes. A stale revision cannot overwrite another edit.", requiredObjectSchema({
-    expectedRevision: csmRevision(), text: text(0, 20_000),
-    mode: { type: "string", enum: ["append", "replace"], default: "append" },
-  }, ["expectedRevision", "text"]), { reversible: true }),
-  mutationTool("app.csm.clients.sources.link", "Link client evidence", "Attach one exact current Library version to a saved client brief without copying content or expanding source access. Resolve the document by name, inspect it, and preserve its exact version and digest.", requiredObjectSchema({
-    projectId: opaqueId("Exact client project ID."), ...csmSourceLinkProperties(),
-  }, ["projectId", "expectedRevision", "libraryItemId", "versionId", "contentSha256"]), { riskLevel: 1, approvalRequired: false, reversible: true }),
-  mutationTool("app.csm.clients.sources.unlink", "Unlink client evidence", "Remove one source reference from the exact client brief revision. The source file itself remains saved.", requiredObjectSchema({
-    projectId: opaqueId("Exact client project ID."), expectedRevision: csmRevision(), libraryItemId: libraryId(),
-  }, ["projectId", "expectedRevision", "libraryItemId"]), { riskLevel: 1, approvalRequired: false, reversible: true }),
-  mutationTool("app.csm.role.sources.link", "Link a CSM role document", "Attach one inspected private Library document to the user's general CSM role context. Client, workspace and mission documents cannot be used as general role sources.", requiredObjectSchema(csmSourceLinkProperties(),
-    ["expectedRevision", "libraryItemId", "versionId", "contentSha256"]), { reversible: true }),
-  mutationTool("app.csm.role.sources.unlink", "Unlink a CSM role document", "Remove one document reference from the exact CSM role revision. The document itself remains saved.", requiredObjectSchema({
-    expectedRevision: csmRevision(), libraryItemId: libraryId(),
-  }, ["expectedRevision", "libraryItemId"]), { reversible: true }),
   readTool("app.library.list", "Find files and evidence", "Find readable documents, decks, recordings, transcripts, connected sources and generated files by title or text in the Library. Return bounded metadata and exact IDs for inspection; source permissions remain unchanged.", objectSchema({
     query: text(0, 240), kinds: { type: "array", maxItems: 20, items: { type: "string", enum: workspaceLibraryKindSchema.options } },
     projectId: { type: "string", minLength: 1, maxLength: 320 }, limit: integer(1, 100, 30), offset: integer(0, 10_000, 0),
@@ -283,17 +254,6 @@ export const FIRST_PARTY_APP_TOOLS = Object.freeze([
     status: { type: "string", enum: ["draft", "active", "completed", "archived"] },
     targetDate: { type: ["string", "null"], format: "date-time" },
   }, ["projectId"]), { reversible: true }),
-  mutationTool("app.projects.plan", "Plan project", "Generate and persist a bounded dependency-aware work plan for one exact active project.", requiredObjectSchema({
-    projectId: opaqueId("Exact project ID."), context: text(0, 4_000),
-  }, ["projectId"]), { reversible: true }),
-  mutationTool("app.projects.execution.control", "Control project execution", "Configure, start, pause, resume, synchronize, approve, or retry one exact project execution.", requiredObjectSchema({
-    projectId: opaqueId("Exact project ID."), action: { type: "string", enum: ["configure", "start", "pause", "resume", "sync", "approve", "retry"] },
-    autonomyMode: { type: "string", enum: ["manual", "supervised", "autonomous"] }, taskBudget: integer(1, 50),
-    maxParallelTasks: integer(1, 3), requireApproval: { type: "boolean" }, workItemId: opaqueId("Exact work-item ID for approve or retry."),
-  }, ["projectId", "action"]), { riskLevel: 2, approvalRequired: true, reversible: true }),
-  mutationTool("app.projects.artifacts.feedback", "Rate project artifact", "Record an explicit verdict and lesson for one exact project artifact and its reflection memory.", requiredObjectSchema({
-    projectId: opaqueId("Exact project ID."), artifactId: opaqueId("Exact project-artifact ID."), verdict: { type: "string", enum: ["useful", "needs_work"] }, lesson: text(3, 1_200),
-  }, ["projectId", "artifactId", "verdict", "lesson"]), { riskLevel: 2, approvalRequired: true, reversible: false }),
   readTool("app.projects.builder.show", "Show app builder", "Read the exact project-scoped app-building session, authenticated preview readiness, and typed activity history.", requiredObjectSchema({
     projectId: opaqueId("Exact owning project ID."),
   }, ["projectId"])),
@@ -857,17 +817,7 @@ function readTool(id: string, name: string, description: string, inputSchema: Re
   return { id, name, description, category: "app", status: "active", riskLevel: 0, dryRunSupported: true, approvalRequired: false, operationClass: "read_only", reversible: true, inputSchema };
 }
 
-function csmRevision() {
-  return { type: ["string", "null"], minLength: 1, maxLength: 320,
-    description: "Exact current revision from the matching CSM read; null only when no saved revision exists." };
-}
 function libraryId() { return { type: "string", minLength: 1, maxLength: 320, description: "Exact Library item ID from a readable source result." }; }
-function csmSourceLinkProperties() {
-  return { expectedRevision: csmRevision(), libraryItemId: libraryId(),
-    versionId: { type: "string", minLength: 1, maxLength: 320 },
-    contentSha256: sha256("Exact current content digest returned by app.library.show.") };
-}
-
 function mutationTool(
   id: string,
   name: string,

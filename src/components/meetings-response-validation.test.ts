@@ -136,7 +136,7 @@ describe("web Meeting reconciliation boundary", () => {
     for (const changed of [{ ...body, code: "other" }, { ...body, retry: true }, { ...body, reconciliation: { ...known(), automaticRetryAllowed: true } }, { ...body, error: "x".repeat(4001) }]) expect(() => readMeetingReconciliationError(changed)).toThrow();
   });
   it("links only known canonical local destinations, never a supplied URL or unrelated revision", () => {
-    expect(meetingResolutionReceiptHref(proposal, phase("work_completed"))).toBe(`/app/projects?project=${projectId}&task=${taskId}`);
+    expect(meetingResolutionReceiptHref(proposal, phase("work_completed"))).toBeUndefined();
     expect(meetingResolutionReceiptHref(proposal, phase("meeting_completed"))).toBe(`/app/meetings/${encodeURIComponent(proposal.meetingId)}`);
     for (const resourceId of ["javascript:alert(1)", "https://foreign.example/private", "../another", `${proposal.meetingId}:v2?external=1`, "meeting:55555555-5555-4555-8555-555555555555:v1"]) {
       expect(meetingResolutionReceiptHref(proposal, { ...phase("meeting_completed"), resourceId })).toBeUndefined();

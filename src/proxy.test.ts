@@ -32,7 +32,7 @@ describe("canonical Asael origin", () => {
 
   it("allows only the reviewed Vercel Sandbox frame family", () => {
     const response = proxy(
-      new NextRequest("https://asael.bennierichard.com/app/projects"),
+      new NextRequest("https://asael.bennierichard.com/app/command"),
     );
     const policy = response.headers.get("content-security-policy") || "";
     const frameSource = policy

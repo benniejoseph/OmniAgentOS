@@ -12,21 +12,17 @@ import {
   projectTextLengthMessage,
   WORK_ITEM_DETAIL_LIMIT,
 } from "@/lib/app-services/project-validation";
-import { decomposeProject } from "@/lib/projects/planner";
-import { reflectOnProjectArtifact } from "@/lib/projects/reflection";
 import {
   createProject,
   createProjectTasks,
-  getProject,
   getOwnedProject,
   getOwnedProjectTask,
   listProjectArtifacts,
   listProjectCollections,
   listProjects,
   listProjectTasks,
-  listOwnedProjectTasksPage,
   updateProject,
-  updateProjectExecution,
+  listOwnedProjectTasksPage,
   updateProjectTask,
 } from "@/lib/projects/store";
 import type { ProjectArtifact, ProjectTask } from "@/lib/projects/types";
@@ -115,29 +111,6 @@ export const workItemUpdateServiceInputSchema = z.object({
 }).strict().superRefine(refineProjectTaskDeadlinePatch).refine(({ projectId: _projectId, workItemId: _workItemId, ...change }) => Object.keys(change).length > 0, {
   message: "A work-item change is required.",
 });
-
-export const projectPlanServiceInputSchema = z.object({
-  projectId: z.string().trim().min(1).max(200),
-  context: z.string().trim().max(4_000).optional(),
-}).strict();
-
-const projectExecutionConfigurationFields = {
-  autonomyMode: z.enum(["manual", "supervised", "autonomous"]),
-  taskBudget: z.number().int().min(1).max(50),
-  maxParallelTasks: z.number().int().min(1).max(3),
-  requireApproval: z.boolean(),
-};
-export const projectExecutionServiceInputSchema = z.discriminatedUnion("action", [
-  z.object({ projectId: z.string().trim().min(1).max(200), action: z.literal("configure"), ...projectExecutionConfigurationFields }).strict(),
-  z.object({ projectId: z.string().trim().min(1).max(200), action: z.literal("start"), ...projectExecutionConfigurationFields, autonomyMode: z.enum(["supervised", "autonomous"]) }).strict(),
-  z.object({ projectId: z.string().trim().min(1).max(200), action: z.enum(["pause", "resume", "sync"]) }).strict(),
-  z.object({ projectId: z.string().trim().min(1).max(200), action: z.enum(["approve", "retry"]), workItemId: z.string().trim().min(1).max(200) }).strict(),
-]);
-
-export const projectArtifactFeedbackServiceInputSchema = z.object({
-  projectId: z.string().trim().min(1).max(200), artifactId: z.string().trim().min(1).max(200),
-  verdict: z.enum(["useful", "needs_work"]), lesson: z.string().trim().min(3).max(1_200),
-}).strict();
 
 export async function listProjectsService(
   caller: AppServiceCaller,
@@ -320,127 +293,6 @@ export async function updateWorkItemService(
     ? await withCanonicalProjectTasks(caller.context.tenantId, [workItem])
     : [];
   return completeAppServiceCall(authorized, { workItem: canonical || null }, { resourceCount: workItem ? 1 : 0 });
-}
-
-export async function planProjectService(
-  caller: AppServiceCaller,
-  input: z.input<typeof projectPlanServiceInputSchema>,
-) {
-  const value = redactSensitive(projectPlanServiceInputSchema.parse(input)) as z.output<typeof projectPlanServiceInputSchema>;
-  const authorized = authorizeAppServiceCall(caller, getAppServiceOperationContract("app.projects.plan"));
-  const plan = await decomposeProject({
-    projectId: value.projectId,
-    ...exactOwner(caller),
-    context: value.context,
-    mutation: mutationContext(caller),
-  });
-  const canonicalPlan = plan ? {
-    ...plan,
-    tasks: await withCanonicalProjectTasks(caller.context.tenantId, plan.tasks),
-  } : null;
-  return completeAppServiceCall(authorized, { plan: canonicalPlan }, { resourceCount: plan ? 1 : 0 });
-}
-
-export async function controlProjectExecutionService(
-  caller: AppServiceCaller,
-  input: z.input<typeof projectExecutionServiceInputSchema>,
-) {
-  const value = projectExecutionServiceInputSchema.parse(input);
-  const authorized = authorizeAppServiceCall(caller, getAppServiceOperationContract("app.projects.execution.control"));
-  const scope = { ...exactOwner(caller), executionScope: caller.executionScope!, idempotencyKey: caller.idempotencyKey! };
-  const current = await getProject(value.projectId, scope);
-  if (!current) return completeAppServiceCall(authorized, { snapshot: null }, { resourceCount: 0 });
-  if (current.status !== "active") throw new Error("Only active projects can execute.");
-
-  if (value.action === "configure") {
-    await updateProjectExecution(value.projectId, {
-      autonomyMode: value.autonomyMode,
-      taskBudget: value.taskBudget,
-      maxParallelTasks: value.maxParallelTasks,
-      requireApproval: value.autonomyMode === "supervised" ? true : value.requireApproval,
-    }, { ...exactOwner(caller), mutation: mutationContext(caller) });
-    return completeAppServiceCall(authorized, { snapshot: await projectSnapshot(value.projectId, scope) });
-  }
-  // Pages import this service for project and work item reads. Execution
-  // reaches the workflow runtime, so it loads only when a run is controlled.
-  const { signalProjectTask, signalProjectWorkflows, syncProjectExecution } = await import(
-    "@/lib/projects/execution"
-  );
-  if (value.action === "pause" || value.action === "resume") {
-    const recordStatus = () => updateProjectExecution(value.projectId, {
-      executionStatus: value.action === "pause" ? "paused" : "running",
-    }, { ...exactOwner(caller), mutation: mutationContext(caller) });
-    // A pause is recorded before any run is signaled, so no task is dispatched
-    // while its runs pause; a resume is recorded once its runs are queued.
-    if (value.action === "pause") await recordStatus();
-    const workflows = await signalProjectWorkflows({ projectId: value.projectId, signal: value.action, ...scope });
-    if (value.action === "resume") await recordStatus();
-    const snapshot = value.action === "resume"
-      ? await syncProjectExecution({ projectId: value.projectId, ...scope, drain: true })
-      : await projectSnapshot(value.projectId, scope);
-    return completeAppServiceCall(authorized, {
-      snapshot: await withCanonicalProjectSnapshot(caller.context.tenantId, snapshot),
-      workflows,
-    });
-  }
-  if (value.action === "approve" || value.action === "retry") {
-    const workflow = await signalProjectTask({ projectId: value.projectId, taskId: value.workItemId, signal: value.action, ...scope });
-    if (!workflow) return completeAppServiceCall(authorized, { snapshot: null, workItemFound: false }, { resourceCount: 0 });
-    return completeAppServiceCall(authorized, {
-      snapshot: await withCanonicalProjectSnapshot(
-        caller.context.tenantId,
-        await syncProjectExecution({ projectId: value.projectId, ...scope, drain: true }),
-      ),
-      workItemFound: true,
-    });
-  }
-  if (value.action === "start") {
-    const tasks = await listProjectTasks(value.projectId, scope);
-    if (!tasks.length) throw new Error("Create or generate a project plan before starting execution.");
-    await updateProjectExecution(value.projectId, {
-      autonomyMode: value.autonomyMode, executionStatus: "running", taskBudget: value.taskBudget,
-      maxParallelTasks: value.maxParallelTasks, requireApproval: value.autonomyMode === "supervised" ? true : value.requireApproval,
-    }, { ...exactOwner(caller), mutation: mutationContext(caller) });
-  }
-  return completeAppServiceCall(authorized, {
-    snapshot: await withCanonicalProjectSnapshot(
-      caller.context.tenantId,
-      await syncProjectExecution({ projectId: value.projectId, ...scope, drain: true }),
-    ),
-  });
-}
-
-export async function recordProjectArtifactFeedbackService(
-  caller: AppServiceCaller,
-  input: z.input<typeof projectArtifactFeedbackServiceInputSchema>,
-) {
-  const value = redactSensitive(projectArtifactFeedbackServiceInputSchema.parse(input)) as z.output<typeof projectArtifactFeedbackServiceInputSchema>;
-  const authorized = authorizeAppServiceCall(caller, getAppServiceOperationContract("app.projects.artifacts.feedback"));
-  const artifact = await reflectOnProjectArtifact({ ...value, ...exactOwner(caller), mutation: mutationContext(caller) });
-  return completeAppServiceCall(authorized, { artifact: artifact || null }, { resourceCount: artifact ? 1 : 0 });
-}
-
-async function projectSnapshot(projectId: string, scope: { tenantId: string; actorId: string }) {
-  const [project, tasks, artifacts] = await Promise.all([
-    getProject(projectId, scope), listProjectTasks(projectId, scope), listProjectArtifacts(projectId, scope),
-  ]);
-  return {
-    project,
-    tasks: await withCanonicalProjectTasks(scope.tenantId, tasks, artifacts),
-    artifacts,
-    dispatchedTaskIds: [] as string[],
-  };
-}
-
-async function withCanonicalProjectSnapshot<T extends { tasks: ProjectTask[] }>(
-  tenantId: string,
-  snapshot: T | undefined,
-) {
-  if (!snapshot) return undefined;
-  return {
-    ...snapshot,
-    tasks: await withCanonicalProjectTasks(tenantId, snapshot.tasks),
-  };
 }
 
 async function withCanonicalProjectTasks(

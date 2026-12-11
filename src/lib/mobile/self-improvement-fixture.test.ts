@@ -31,9 +31,9 @@ describe("shared server-to-native Self-improvement fixture", () => {
     const policy = createSelfImprovementPolicy({ dailyBudgetUsd: 100, maxCycleBudgetUsd: 10, notifyOutcomes: true });
     const scope = { ...owner, repository: { owner: "benniejoseph", name: "omniagentos", defaultBranch: "main" }, baseRevision: git("a") };
     const signal = sealEngineeringSignal({ version: 1, scope, kind: "code_defect", symptomSha256: sha("a"), summary: "The duplicate action can exceed the connection limit.",
-      observations: [{ sourceKind: "source_file", sourceId: "src/components/studio/state.ts", sourceSha256: sha("b"), observedAt: now, outcome: "needs_work", path: "src/components/studio/state.ts", sourceRevision: scope.baseRevision }] });
+      observations: [{ sourceKind: "source_file", sourceId: "src/components/capture/reindex-state.ts", sourceSha256: sha("b"), observedAt: now, outcome: "needs_work", path: "src/components/capture/reindex-state.ts", sourceRevision: scope.baseRevision }] });
     const candidate = sealSelfImprovementCandidate({ revision: git("b"), workspaceSha256: sha("c"), diffSha256: sha("d"),
-      changedFiles: [{ path: "src/components/studio/state.ts", beforeSha256: sha("e"), afterSha256: sha("f") }], changedLines: 8, architectureImpact: "minor" });
+      changedFiles: [{ path: "src/components/capture/reindex-state.ts", beforeSha256: sha("e"), afterSha256: sha("f") }], changedLines: 8, architectureImpact: "minor" });
     const validation = sealSelfImprovementValidation({ scope, policySha256: policy.policySha256, signalSha256: signal.signalSha256, candidateSha256: candidate.candidateSha256,
       candidateRevision: candidate.revision, workspaceSha256: candidate.workspaceSha256,
       baselineReproduction: { revision: scope.baseRevision, producerId: "baseline-fixture", evidenceSha256: sha("1"), executedCases: 1, failedCases: 1, completedAt: now },
@@ -44,7 +44,7 @@ describe("shared server-to-native Self-improvement fixture", () => {
       validationSha256: validation.validationSha256, decision: "approved", approvedAt: now, expiresAt: "2026-10-26T16:00:00.000Z" });
     const release = sealSelfImprovementReleaseBinding({ releaseId: "fixture-release", scope, previousRevision: scope.baseRevision, sourceCandidateRevision: candidate.revision, candidateRevision: git("c"), sourceTree: git("d"), mergedTree: git("d"),
       pullRequestUrl, candidateSha256: candidate.candidateSha256, policySha256: policy.policySha256, validationSha256: validation.validationSha256, runner: "asael_paired_production" });
-    const project: PersonalProject = { id: "project-native-fixture", tenantId: owner.tenantId, actorId: "owner@example.test", title: "Asael improvements", objective: "Investigate and repair the observed Studio connection limit defect.",
+    const project: PersonalProject = { id: "project-native-fixture", tenantId: owner.tenantId, actorId: "owner@example.test", title: "Asael improvements", objective: "Investigate and repair the observed capture reindex defect.",
       status: "active", autonomyMode: "supervised", executionStatus: "idle", taskBudget: 4, tasksDispatched: 0, maxParallelTasks: 1, requireApproval: true, createdAt: now, updatedAt: now };
     const configuration: SelfImprovementConfiguration = { ...owner, id: "configuration-native-fixture", projectId: project.id, repositoryId: "1260961340", repository: scope.repository,
       policy, generation: 2, nextDueAt: "2026-10-27T01:30:00.000Z", paused: false, timeZone: "Asia/Kolkata", dailyHour: 7, createdAt: now, updatedAt: now };

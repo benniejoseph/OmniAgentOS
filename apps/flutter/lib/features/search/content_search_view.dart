@@ -15,7 +15,6 @@ import '../capture/library_view.dart';
 import '../knowledge/knowledge.dart' show KnowledgeController, MemoryRecord;
 import '../knowledge/knowledge_providers.dart';
 import '../knowledge/knowledge_read_widgets.dart';
-import '../projects/projects.dart' show Project;
 import 'content_search_contracts.dart';
 import 'content_search_controller.dart';
 import 'content_search_providers.dart';
@@ -162,7 +161,7 @@ class _ContentSearchViewState extends State<ContentSearchView>
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          'Find conversations, work, private memory and saved sources.',
+                          'Find conversations, private memory and saved sources.',
                         ),
                         const SizedBox(height: 20),
                       ],
@@ -271,7 +270,7 @@ class _ContentSearchViewState extends State<ContentSearchView>
         ? MacosPageScaffold(
             title: 'Search',
             description:
-                'Find conversations, work, private memory and saved sources.',
+                'Find conversations, private memory and saved sources.',
             icon: Icons.search_rounded,
             body: body,
           )
@@ -284,7 +283,7 @@ class _ContentSearchViewState extends State<ContentSearchView>
       const SliverToBoxAdapter(
         child: MobilePageHeader(
           title: 'Search',
-          subtitle: 'Find a conversation, project or saved idea.',
+          subtitle: 'Find a conversation or saved idea.',
         ),
       ),
       SliverPadding(
@@ -566,7 +565,6 @@ class _ContentSearchViewState extends State<ContentSearchView>
 
 IconData _icon(ContentSearchProvider provider) => switch (provider) {
   ContentSearchProvider.conversations => Icons.chat_bubble_outline_rounded,
-  ContentSearchProvider.work => Icons.folder_copy_outlined,
   ContentSearchProvider.memory => Icons.account_tree_outlined,
   ContentSearchProvider.library => Icons.library_books_outlined,
 };
@@ -649,218 +647,6 @@ class _SearchMemoryInspectorState extends State<_SearchMemoryInspector> {
       onClose: () => context.canPop() ? context.pop() : context.go('/search'),
     ),
   );
-}
-
-class NativeSearchWorkPage extends StatelessWidget {
-  const NativeSearchWorkPage({super.key, required this.id, this.taskId});
-  final String id;
-  final String? taskId;
-  @override
-  Widget build(BuildContext context) => _SearchPrivateSurface(
-    builder: (_, visibility, fence) => Consumer(
-      builder: (context, ref, _) {
-        final repository = ref.watch(contentSearchRepositoryProvider);
-        return repository == null
-            ? const Center(child: Text('Search access is unavailable.'))
-            : _SearchWorkInspector(
-                key: ValueKey((repository, id, taskId)),
-                id: id,
-                taskId: taskId,
-                repository: repository,
-                fence: fence,
-              );
-      },
-    ),
-  );
-}
-
-class _SearchWorkInspector extends StatefulWidget {
-  const _SearchWorkInspector({
-    super.key,
-    required this.id,
-    this.taskId,
-    required this.repository,
-    required this.fence,
-  });
-  final String id;
-  final String? taskId;
-  final ApiContentSearchRepository repository;
-  final void Function(VoidCallback) fence;
-  @override
-  State<_SearchWorkInspector> createState() => _SearchWorkInspectorState();
-}
-
-class _SearchWorkInspectorState extends State<_SearchWorkInspector> {
-  CancelToken? _read;
-  int _generation = 0;
-  Project? _project;
-  bool _loading = true, _closed = false;
-  String? _error;
-  @override
-  void initState() {
-    super.initState();
-    widget.fence(_fence);
-    unawaited(_load());
-  }
-
-  void _fence() {
-    _closed = true;
-    _generation++;
-    _read?.cancel('The Work result was hidden.');
-    _project = null;
-    _error = null;
-  }
-
-  Future<void> _load() async {
-    if (_closed || !widget.repository.current || !mounted) return;
-    final generation = ++_generation;
-    _read?.cancel('The Work read changed.');
-    final token = _read = CancelToken();
-    setState(() {
-      _project = null;
-      _error = null;
-      _loading = true;
-    });
-    bool current() =>
-        mounted &&
-        !_closed &&
-        generation == _generation &&
-        !token.isCancelled &&
-        widget.repository.current;
-    try {
-      final project = await widget.repository.work(
-        widget.id,
-        widget.taskId,
-        token,
-      );
-      if (current()) setState(() => _project = project);
-    } catch (_) {
-      if (current()) {
-        setState(
-          () => _error = 'This Work result is unavailable or no longer accessible. Retry to check its current state.',
-        );
-      }
-    } finally {
-      if (current()) setState(() => _loading = false);
-    }
-  }
-
-  @override
-  void dispose() {
-    _fence();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final project = _project;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Work search result'),
-        actions: [
-          IconButton(
-            tooltip: 'Refresh exact Work result',
-            onPressed: _loading ? null : _load,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          if (_loading) const LinearProgressIndicator(),
-          if (_error != null) ...[
-            Text(_error!),
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton(
-                onPressed: _load,
-                child: const Text('Retry exact Work read'),
-              ),
-            ),
-          ],
-          if (project != null) ...[
-            Text(
-              project.title,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 8),
-            SelectableText(project.objective),
-            const SizedBox(height: 12),
-            Text('${project.status} · ${project.executionStatus}'),
-            const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  if (!_closed &&
-                      widget.repository.current &&
-                      identical(_project, project)) {
-                    context.push(
-                      '/projects/${Uri.encodeComponent(project.id)}${widget.taskId == null ? '' : '?${Uri(queryParameters: {'workItemId': widget.taskId!}).query}'}',
-                    );
-                  }
-                },
-                icon: const Icon(Icons.folder_open_outlined),
-                label: const Text('Open project workspace'),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Tasks in this live result',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            if (project.tasks.isEmpty)
-              const Text('No tasks are present in this result.'),
-            for (final task in project.tasks)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (task.id == widget.taskId)
-                        const Text(
-                          'Selected search result',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      Text(
-                        task.title,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 6),
-                      SelectableText(task.detail),
-                      const SizedBox(height: 8),
-                      Text('${task.status} · ${task.priority}'),
-                    ],
-                  ),
-                ),
-              ),
-            const SizedBox(height: 20),
-            Text(
-              'Artifacts in this live result',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            if (project.artifacts.isEmpty)
-              const Text('No artifacts are present in this result.'),
-            for (final artifact in project.artifacts)
-              ExpansionTile(
-                key: ValueKey((widget.repository, artifact.id)),
-                title: Text(artifact.title),
-                subtitle: Text(artifact.status),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: SelectableText(artifact.content),
-                  ),
-                ],
-              ),
-          ],
-        ],
-      ),
-    );
-  }
 }
 
 class NativeSearchLibraryPage extends StatelessWidget {

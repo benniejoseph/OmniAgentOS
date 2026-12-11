@@ -18,7 +18,7 @@ describe("Builder exact record and revision state", () => {
   });
   it("roundtrips only navigation metadata while retaining full project/artifact identities and other query state", () => {
     const selection = readBuilderSelection(`?builderView=code&builderRail=checkpoints&builderFile=app%2Fpage.tsx&builderDeployment=${deploymentId}&builderRelease=${releaseId}`);
-    const next = builderSelectionUrl("https://app.example.test/app/projects?project=owner%2Fproject%3A1&artifact=artifact%3Afull&view=build#return", selection);
+    const next = builderSelectionUrl("https://app.example.test/app/command?project=owner%2Fproject%3A1&artifact=artifact%3Afull&view=build#return", selection);
     const url = new URL(next, "https://app.example.test");
     expect(url.searchParams.get("project")).toBe("owner/project:1"); expect(url.searchParams.get("artifact")).toBe("artifact:full");
     expect(url.searchParams.get("view")).toBe("build"); expect(url.hash).toBe("#return");

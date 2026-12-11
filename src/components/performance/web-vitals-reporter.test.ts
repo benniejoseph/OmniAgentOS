@@ -70,7 +70,7 @@ describe("reporting Web Vitals from the browser", () => {
       id: "v6-lcp",
       value: 2_412.6,
       rating: "good",
-      navigationURL: "https://asael.test/app/projects?open=1",
+      navigationURL: "https://asael.test/app/memory?open=1",
     });
     emit("CLS", { id: "v6-cls", value: 0.123_45, rating: "needs-improvement" });
     emit("INP", { id: "v6-inp", value: 199.5, rating: "good" });
@@ -79,7 +79,7 @@ describe("reporting Web Vitals from the browser", () => {
       {
         url: "/api/observability/web-vitals",
         body: {
-          path: "/app/projects",
+          path: "/app/memory",
           metrics: [{ id: "v6-lcp", name: "LCP", value: 2_413, rating: "good" }],
         },
       },

@@ -3,7 +3,7 @@
 export const ACTION_APPROVAL_HOLD_UNSUPPORTED_TOOL_IDS: readonly string[] = [
   "app.research.start", "app.workflows.start", "app.workflows.tick",
   "app.workflows.signal", "app.workflows.schedules.create", "app.workflows.schedules.control",
-  "app.projects.execution.control", "app.agents.delegate",
+  "app.agents.delegate",
 ];
 
 export const ACTION_APPROVAL_HOLD_INSTRUCTIONS = [

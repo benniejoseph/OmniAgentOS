@@ -29,7 +29,6 @@ const routeMocks = vi.hoisted(() => ({
   processDueNotifications: vi.fn(),
   processDomainMobilePushProducers: vi.fn(),
   dispatchMobilePushDeliveries: vi.fn(),
-  processActiveProjectExecutions: vi.fn(),
   syncDuePersonalProviders: vi.fn(),
   processDueMoltbookHeartbeats: vi.fn(),
   processDueMoltbookAutonomyCycles: vi.fn(),
@@ -196,11 +195,6 @@ vi.mock("@/lib/mobile/push-store", () => ({
 vi.mock("@/lib/mobile/push-producers", () => ({
   processDomainMobilePushProducers:
     routeMocks.processDomainMobilePushProducers,
-}));
-
-vi.mock("@/lib/projects/execution", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/projects/execution")>()),
-  processActiveProjectExecutions: routeMocks.processActiveProjectExecutions,
 }));
 
 vi.mock("@/lib/connectors/personal-sync", async (importOriginal) => ({
@@ -398,7 +392,6 @@ beforeEach(() => {
     failed: 0,
     unsettled: 0,
   });
-  routeMocks.processActiveProjectExecutions.mockReset().mockResolvedValue([]);
   routeMocks.syncDuePersonalProviders.mockReset().mockResolvedValue([]);
   routeMocks.processWorkflowQueue.mockReset().mockResolvedValue({
     leased: 0,

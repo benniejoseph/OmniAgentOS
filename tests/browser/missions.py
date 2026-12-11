@@ -73,7 +73,7 @@ def initial_reads(page, fixture, checks, label):
     expect(row(page, A)).to_be_visible()
     expect(area(page).get_by_role("heading", name="Historical missions", exact=True)).to_be_focused()
     checks.check(label + ": list is bounded and archive controls are read only", "At most 50 are read" in area(page).inner_text() and area(page).get_by_role("button", name=re.compile(r"^(Create|Run|Cancel|Approve|Start|Archive) ")).count() == 0)
-    expect(area(page).get_by_role("link", name="Back to Work", exact=True)).to_have_attribute("href", "/app/projects?view=execution")
+    expect(area(page).get_by_role("link", name="Back to History", exact=True)).to_have_attribute("href", "/app/history")
     select(page, A)
     ready_record(page)
     expect(area(page).get_by_role("heading", name="Mission record", exact=True)).to_be_focused()
@@ -308,10 +308,10 @@ def empty_and_missing(page, fixture, checks, label):
     checks.check(label + ": malformed bookmark read is retryable and never inferred missing", "/app/missions/" + C in page.url)
     fixture.defaults["summary:" + C] = {"body": {"error": "Synthetic missing history"}, "status": 404}
     navigate(page, fixture.origin, "/app/missions/" + C)
-    expect(page).to_have_url(re.compile(r"/app/projects\?view=execution$"), timeout=30_000)
+    expect(page).to_have_url(re.compile(r"/app/history$"), timeout=30_000)
     checks.check(label + ": authoritative missing bookmark falls back to Work", True)
     navigate(page, fixture.origin, "/app/missions")
-    expect(page).to_have_url(re.compile(r"/app/projects\?view=execution$"), timeout=30_000)
+    expect(page).to_have_url(re.compile(r"/app/history$"), timeout=30_000)
     checks.check(label + ": default alias still opens Work execution", True)
 
 

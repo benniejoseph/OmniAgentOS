@@ -2,7 +2,6 @@ import '../companion/companion_models.dart';
 
 enum ContentSearchProvider {
   conversations('Conversations'),
-  work('Work'),
   memory('Private memory'),
   library('Library');
 
@@ -12,10 +11,9 @@ enum ContentSearchProvider {
 
 /// Search links are data, never arbitrary routes or browser URLs.
 class ContentSearchTarget {
-  const ContentSearchTarget(this.provider, this.id, {this.taskId});
+  const ContentSearchTarget(this.provider, this.id);
   final ContentSearchProvider provider;
   final String id;
-  final String? taskId;
 
   static bool validId(String value, {int maximum = 300}) =>
       value.isNotEmpty &&
@@ -60,15 +58,6 @@ class ContentSearchTarget {
             query['thread']!,
           );
         }
-      case '/app/projects':
-        if (keys({'project', 'fromSearch'}, {'task'}) &&
-            query['fromSearch'] == '1') {
-          return ContentSearchTarget(
-            ContentSearchProvider.work,
-            id('project'),
-            taskId: query.containsKey('task') ? id('task') : null,
-          );
-        }
       case '/app/memory':
         if (keys({'memory'})) {
           return ContentSearchTarget(
@@ -92,8 +81,6 @@ class ContentSearchTarget {
   String get location => switch (provider) {
     ContentSearchProvider.conversations =>
       '/talk?${Uri(queryParameters: {'thread': id}).query}',
-    ContentSearchProvider.work =>
-      '/projects/${Uri.encodeComponent(id)}?${Uri(queryParameters: {'workItemId': ?taskId, 'fromSearch': '1'}).query}',
     ContentSearchProvider.memory =>
       '/knowledge?${Uri(queryParameters: {'memory': id, 'fromSearch': '1'}).query}',
     ContentSearchProvider.library =>
@@ -114,20 +101,7 @@ bool isNativeContentSearchLocation(String location) {
     }
     final query = uri.queryParameters;
     ContentSearchTarget? target;
-    if (uri.path.startsWith('/projects/') &&
-        query['fromSearch'] == '1' &&
-        query.keys.every({'workItemId', 'fromSearch'}.contains)) {
-      final id = Uri.decodeComponent(uri.path.substring('/projects/'.length));
-      final task = query['workItemId'];
-      if (ContentSearchTarget.validId(id) &&
-          (task == null || ContentSearchTarget.validId(task))) {
-        target = ContentSearchTarget(
-          ContentSearchProvider.work,
-          id,
-          taskId: task,
-        );
-      }
-    } else if (uri.path == '/knowledge' &&
+    if (uri.path == '/knowledge' &&
         query.length == 2 &&
         query['fromSearch'] == '1' &&
         query.containsKey('memory')) {

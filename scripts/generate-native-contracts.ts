@@ -3,7 +3,6 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
-import { CSM_AGENT_TEMPLATE } from "../src/lib/csm/template";
 import {
   NATIVE_API_CONTRACT_ID,
   NATIVE_API_CURRENT_VERSION,
@@ -20,6 +19,12 @@ const checkOnly = process.argv.includes("--check");
 // Supported prior publications remain byte-frozen. Retired documents live in
 // Git history and are not regenerated or deployed.
 const frozenDocumentSha256ByVersion = Object.freeze({
+  64: Object.freeze({
+    "openapi.json": "0c340b9f711c36f5be01c22a94640cee5a6230708fc0eb8f9309439a0fcd9246", // gitleaks:allow -- public artifact integrity digest
+    "events.schema.json": "fd100cf996a520bb15491092f7e1771e0dbe87123513cb6cc6885fc66195f9e1", // gitleaks:allow -- public artifact integrity digest
+    "fixtures.json": "21a5f1a485cc1350ac190c194c358a4ecd13431cfee0fe3e200727a4facd9a4a", // gitleaks:allow -- public artifact integrity digest
+    "manifest.json": "4a82616c38c3dbc7dc5ee32d5a86bcabb7025c0ae557fc9d06b497ecd05c2f48", // gitleaks:allow -- public artifact integrity digest
+  }),
   63: Object.freeze({
     "openapi.json": "9163b617d4a5cd5fd600e562e0c9982b0c4c92d98eac1aa34b6aaa39b51479e6", // gitleaks:allow -- public artifact integrity digest
     "events.schema.json": "fd100cf996a520bb15491092f7e1771e0dbe87123513cb6cc6885fc66195f9e1", // gitleaks:allow -- public artifact integrity digest
@@ -238,10 +243,6 @@ async function generate() {
     expected.set(path.join(directory, "fixtures.json"), fixturesText);
     expected.set(path.join(directory, "manifest.json"), stableJson(manifest));
   }
-  expected.set(
-    path.join(repositoryRoot, "apps", "flutter", "lib", "features", "csm", "csm_agent_template.dart"),
-    `// GENERATED FILE. Source: src/lib/csm/template.ts. Run npm run generate:native-contracts.\nimport 'dart:convert';\n\nMap<String, dynamic> csmAgentTemplate() => Map<String, dynamic>.from(jsonDecode(${JSON.stringify(JSON.stringify(CSM_AGENT_TEMPLATE)).replaceAll("$", "\\$")}));\n`,
-  );
   expected.set(
     path.join(repositoryRoot, "apps", "flutter", "lib", "generated", "native_contract.g.dart"),
     renderDartContract(nativeOperationsForVersion(NATIVE_API_CURRENT_VERSION) || []),

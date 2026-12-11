@@ -4,8 +4,7 @@ import { writeFile } from "node:fs/promises";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { closeDatabaseClient, getSql, runWithDatabaseActorScope } from "@/lib/db/client";
-import { createStudioProject } from "@/lib/studio/projects";
-import { studioProjectProfileDefaults } from "@/lib/studio/contracts";
+import { createWorkProjectFixture } from "./helpers/work-project-fixture";
 import { withAvailabilityOwner } from "@/lib/availability-watches/store";
 import { applyNotificationDispositionDecision } from "@/lib/mobile/notification-disposition-store";
 import { decideServerNotification, notificationDispositionCoordinates, selfImprovementNotificationCandidate } from "@/lib/mobile/notification-delivery-policy";
@@ -69,7 +68,7 @@ candidate("native self-improvement PostgreSQL claims and reconciliation", () => 
     await admin`INSERT INTO omni_today_preferences(tenant_id,actor_id,notifications_enabled,quiet_hours_enabled,timezone,quiet_hours_start,quiet_hours_end) VALUES(${tenantId},${owner.ownerActorId},${options.notificationsEnabled ?? true},${options.quiet ?? false},'UTC','00:00','23:59')`;
     vi.stubEnv("OMNIAGENT_SELF_IMPROVEMENT_OWNER_ACTOR_ID", owner.ownerActorId);
     await scoped(actor, () => getSql()`SELECT * FROM omni_ensure_personal_workspace_v1(${tenantId},${actor.email})`);
-    const project = await scoped(actor, () => createStudioProject({ tenantId, actorId: actor.email, source: "session", role: "operator", auth: { userId, email: actor.email, sessionId: "synthetic-no-login", tenantName: "Native candidate" } }, { title: "Synthetic Mac repair", profile: studioProjectProfileDefaults("ai-tech", "Native lifecycle regression") }, randomUUID()));
+    const project = await scoped(actor, () => createWorkProjectFixture({ tenantId, actorId: actor.email, source: "session", role: "operator", auth: { userId, email: actor.email, sessionId: "synthetic-no-login", tenantName: "Native candidate" } }, "Synthetic Mac repair", randomUUID()));
     const repositoryId = String(100_000 + Number.parseInt(randomBytes(4).toString("hex"), 16));
     const configuration = await configureSelfImprovement({ ...owner, projectId: project.id, repositoryId, repository: { owner: "isolated", name: `native-${repositoryId}`, defaultBranch: "main" }, policy: createSelfImprovementPolicy({ notifyOutcomes: options.notify ?? false }), now: time() });
     let stored = (await claimManualSelfImprovementCycle({ owner, configurationId: configuration.id, expectedGeneration: configuration.generation, baseRevision: sample.request.snapshot.baseRevision, idempotencyKey: "native", now: time() })).cycle!;

@@ -26,12 +26,6 @@ class MobileWorkspaceShell extends StatelessWidget {
       selected: Icons.graphic_eq_rounded,
     ),
     (
-      path: '/projects',
-      label: 'My work',
-      icon: Icons.work_outline_rounded,
-      selected: Icons.work_rounded,
-    ),
-    (
       path: '/library',
       label: 'Library',
       icon: Icons.widgets_outlined,

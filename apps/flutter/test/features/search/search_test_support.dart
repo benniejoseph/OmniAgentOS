@@ -24,8 +24,6 @@ SearchJson searchItemJson(
   'updatedAt': searchTime,
   'href': switch (provider) {
     ContentSearchProvider.conversations => '/app/command?thread=$searchThread',
-    ContentSearchProvider.work =>
-      '/app/projects?project=${Uri.encodeQueryComponent('project:$id')}&task=${Uri.encodeQueryComponent('task:$id')}&fromSearch=1',
     ContentSearchProvider.memory =>
       '/app/memory?memory=${Uri.encodeQueryComponent(id)}',
     ContentSearchProvider.library =>

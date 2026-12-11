@@ -1,13 +1,8 @@
 import 'package:asael/app/theme/macos_app_theme.dart';
-import 'package:asael/core/network/api_client.dart';
-import 'package:asael/core/storage/secure_session_store.dart';
 import 'package:asael/features/meetings/meetings_view.dart';
 import 'package:asael/features/meetings/meetings.dart' hide Json;
-import 'package:asael/features/projects/macos_project_detail_view.dart';
-import 'package:asael/features/projects/projects.dart';
 import 'package:asael/features/results/macos_result_detail_view.dart';
 import 'package:asael/features/results/results.dart' hide Json;
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,39 +11,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
-
-  testWidgets('project workspace preserves mutations and artifact evidence', (
-    tester,
-  ) async {
-    final repository = _ProjectRepository();
-    await _pumpMac(
-      tester,
-      MacosProjectDetailView(
-        id: 'project-1',
-        repository: repository,
-        api: _FixtureApi(const {}),
-        focusWorkItemId: 'task-1',
-      ),
-    );
-
-    expect(find.text('Build the native Asael workspace'), findsOneWidget);
-    expect(find.text('Review the Mac interaction model'), findsOneWidget);
-    expect(find.text('2 of 3 tasks completed'), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('macos-project-toggle-complete')));
-    await tester.pumpAndSettle();
-    expect(repository.lastProjectChanges, {'status': 'completed'});
-
-    await tester.tap(find.text('Artifacts'));
-    await tester.pumpAndSettle();
-    expect(find.text('Native workspace review'), findsWidgets);
-    expect(
-      find.textContaining('The desktop navigation now follows'),
-      findsOneWidget,
-    );
-    expect(find.text('evidence:macos-shell'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets(
     'meeting workspace keeps decisions, consent, and evidence visible',
@@ -107,148 +69,6 @@ Future<void> _pumpMac(WidgetTester tester, Widget home) async {
     MaterialApp(theme: MacosAppTheme.light(), home: home),
   );
   await tester.pumpAndSettle();
-}
-
-class _FixtureApi extends ApiClient {
-  _FixtureApi(this.response)
-    : super(Dio(), Dio(), SecureSessionStore(const FlutterSecureStorage()));
-
-  final Map<String, dynamic> response;
-
-  @override
-  Future<Map<String, dynamic>> getJson(
-    String path, {
-    Map<String, dynamic>? query,
-  }) async => response;
-}
-
-class _ProjectRepository implements ProjectsRepository {
-  final project = Project(
-    id: 'project-1',
-    title: 'Mac application redesign',
-    objective: 'Build the native Asael workspace',
-    status: 'active',
-    autonomyMode: 'supervised',
-    executionStatus: 'idle',
-    taskBudget: 8,
-    tasksDispatched: 3,
-    maxParallelTasks: 2,
-    requireApproval: true,
-    tasks: const [
-      ProjectTask(
-        id: 'task-1',
-        title: 'Review the Mac interaction model',
-        detail: 'Validate pointer, keyboard, and window behavior.',
-        status: 'doing',
-        priority: 'high',
-        agentId: 'atlas',
-        origin: 'plan',
-        position: 0,
-        dependsOn: [],
-        dispatchAttempt: 1,
-      ),
-      ProjectTask(
-        id: 'task-2',
-        title: 'Implement workspace shell',
-        detail: '',
-        status: 'done',
-        priority: 'high',
-        agentId: 'builder',
-        origin: 'plan',
-        position: 1,
-        dependsOn: [],
-        dispatchAttempt: 1,
-      ),
-      ProjectTask(
-        id: 'task-3',
-        title: 'Validate native chrome',
-        detail: '',
-        status: 'done',
-        priority: 'medium',
-        agentId: 'sentinel',
-        origin: 'plan',
-        position: 2,
-        dependsOn: [],
-        dispatchAttempt: 1,
-      ),
-    ],
-    artifacts: [
-      ProjectArtifact(
-        id: 'artifact-1',
-        taskId: 'task-2',
-        workflowRunId: 'workflow-1',
-        agentId: 'builder',
-        status: 'verified',
-        title: 'Native workspace review',
-        content:
-            'The desktop navigation now follows macOS workspace conventions.',
-        evidenceRefs: const ['evidence:macos-shell'],
-        createdAt: DateTime.utc(2026, 9, 17),
-      ),
-    ],
-    updatedAt: DateTime.utc(2026, 9, 17),
-  );
-
-  Json? lastProjectChanges;
-
-  @override
-  Future<Project> detail(String id) async => project;
-
-  @override
-  Future<Project> update(String id, Json changes) async {
-    lastProjectChanges = changes;
-    return project;
-  }
-
-  @override
-  Future<List<Project>> list() async => [project];
-
-  @override
-  Future<Project> create({
-    required String title,
-    required String objective,
-    DateTime? targetDate,
-  }) async => project;
-
-  @override
-  Future<ProjectPlan> plan(String id, {String? context}) async =>
-      const ProjectPlan('', []);
-
-  @override
-  Future<ProjectTask> createTask(
-    String id, {
-    required String title,
-    String detail = '',
-    String priority = 'medium',
-    String agentId = 'atlas',
-    String? humanOwner,
-    String? dueDate,
-    String? dueTimeZone,
-    List<String> dependsOn = const [],
-  }) async => project.tasks.first;
-
-  @override
-  Future<ProjectTask> updateTask(
-    String id,
-    String taskId,
-    Json changes,
-  ) async => project.tasks.first;
-
-  @override
-  Future<Project> execute(
-    String id,
-    String action, {
-    ExecutionConfig? config,
-    String? taskId,
-  }) async => project;
-
-  @override
-  Future<ProjectArtifact> reflect(
-    String id,
-    String artifactId, {
-    required String verdict,
-    required String lesson,
-  }) async => project.artifacts.first;
 }
 
 class _MeetingRepository implements MeetingsRepository {

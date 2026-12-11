@@ -26,7 +26,6 @@ import { clsx } from "clsx";
 import { ConnectedSources, type OAuthGrantItem, type OAuthProviderItem } from "@/components/capture/connected-sources";
 import type { LongRecordingDraft } from "@/components/capture/long-recording-studio";
 import { ConversationNotes } from "@/components/capture/conversation-notes";
-import { VisualStudio } from "@/components/capture/visual-studio";
 import { permissionMessage, useWorkspaceSession } from "@/components/app-shell/session-context";
 import { WorkspaceLibrary } from "@/components/workspace-library";
 import {
@@ -112,9 +111,9 @@ type CaptureProcessingJob = CaptureJob & { assetId: string };
 
 type CaptureMode = "note" | "record" | "upload";
 type Notice = { tone: "success" | "warning" | "error"; text: string };
-type CaptureSource = "knowledge" | "assets" | "oauth" | "capabilities";
+type CaptureSource = "knowledge" | "assets" | "oauth";
 type SourceReadState = { loaded: boolean; error?: string };
-const captureSources: readonly CaptureSource[] = ["knowledge", "assets", "oauth", "capabilities"];
+const captureSources: readonly CaptureSource[] = ["knowledge", "assets", "oauth"];
 type CaptureBatchStatus =
   | "selected"
   | "uploading"
@@ -165,13 +164,10 @@ export function CaptureWorkspace() {
     knowledge: { loaded: false },
     assets: { loaded: false },
     oauth: { loaded: false },
-    capabilities: { loaded: false },
   });
   const [offlinePending, setOfflinePending] = useState(0);
   const [activeJob, setActiveJob] = useState<CaptureJob>();
   const [processingJobs, setProcessingJobs] = useState<CaptureProcessingJob[]>([]);
-  const [imageGenerationRoute, setImageGenerationRoute] = useState<{ configured?: boolean; provider?: string; model?: string }>();
-  const [videoGenerationRoute, setVideoGenerationRoute] = useState<{ configured?: boolean; provider?: string; model?: string }>();
   const [libraryQuery, setLibraryQuery] = useState("");
   const [sourceFilter, setSourceFilter] = useState("all");
   const [deletingAsset, setDeletingAsset] = useState<string>();
@@ -193,7 +189,6 @@ export function CaptureWorkspace() {
   const unconfirmedAssetIds = useMemo(() => new Set(currentReindex?.rows.filter((row) => row.state === "unconfirmed").map((row) => row.submission.target.id)), [currentReindex]);
   const reindexBlocked = captureBlocked || (!captureScope ? "Verify the current session before indexing." :
     loadingWorkspace || !sourceReads.assets.loaded || sourceReads.assets.error ? "Refresh original files and access before indexing." : undefined);
-  const visualBlocked = permissionMessage(session, status, "run.agent");
   const offlineOwner = useMemo<OfflineCaptureOwner | undefined>(() => {
     const tenantId = session?.context?.tenantId;
     const actorId = session?.context?.actorId;
@@ -240,17 +235,6 @@ export function CaptureWorkspace() {
         setOAuthGrants(Array.isArray(payload.grants) ? payload.grants : []);
         setOauthReadContract(payload.requestReadContracts?.oauthGrants);
         setSourceReads((current) => ({ ...current, oauth: { loaded: true } }));
-      }),
-      fetch("/api/capabilities?view=settings", { cache: "no-store", signal: controller.signal }).then(async (response) => {
-        if (!response.ok) throw new Error("Media capabilities could not be loaded.");
-        const payload = await response.json() as {
-          imageGenerationRoute?: { configured?: boolean; provider?: string; model?: string };
-          videoGenerationRoute?: { configured?: boolean; provider?: string; model?: string };
-        };
-        if (controller.signal.aborted) return;
-        setImageGenerationRoute(payload.imageGenerationRoute);
-        setVideoGenerationRoute(payload.videoGenerationRoute);
-        setSourceReads((current) => ({ ...current, capabilities: { loaded: true } }));
       }),
     ]);
     if (controller.signal.aborted) return;
@@ -998,21 +982,6 @@ export function CaptureWorkspace() {
           loading={loadingWorkspace}
           onRefresh={loadWorkspace}
           onJob={(job) => { completedJobRef.current = undefined; setActiveJob(job); }}
-        />
-      </div>
-
-      <div className={styles.childSection}>
-        <VisualStudio
-          assets={assets}
-          assetsRead={sourceReads.assets}
-          capabilitiesRead={sourceReads.capabilities}
-          loading={loadingWorkspace}
-          imageRoute={imageGenerationRoute}
-          videoRoute={videoGenerationRoute}
-          disabledReason={visualBlocked}
-          saveDisabledReason={captureBlocked}
-          onJob={(job) => { completedJobRef.current = undefined; setActiveJob(job); }}
-          onAssetsChanged={loadWorkspace}
         />
       </div>
 

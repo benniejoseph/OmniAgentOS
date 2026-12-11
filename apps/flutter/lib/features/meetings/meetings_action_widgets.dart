@@ -14,7 +14,6 @@ import 'meetings_action_controller.dart';
 import 'meetings_commitments.dart';
 import 'meetings_form_model.dart';
 import 'meetings_mutations.dart';
-import 'meetings_project_selector.dart';
 import 'meetings_relationship_fields.dart';
 import 'meetings_validation.dart';
 import 'meetings_widgets.dart';
@@ -209,7 +208,6 @@ class MeetingEditor extends StatefulWidget {
     this.base,
     required this.stillCurrent,
     required this.refresh,
-    this.projectLoader,
     this.sourcePicker,
     this.entityPicker,
   });
@@ -218,7 +216,6 @@ class MeetingEditor extends StatefulWidget {
   final Meeting? base;
   final bool Function() stillCurrent;
   final Future<bool> Function() refresh;
-  final MeetingProjectLoader? projectLoader;
   final MeetingSourcePicker? sourcePicker;
   final MeetingEntityPicker? entityPicker;
   @override
@@ -717,15 +714,6 @@ class _MeetingEditorState extends State<MeetingEditor> {
                         : null,
                   ),
                   const SizedBox(height: 16),
-                  MeetingProjectSelector(
-                    actions: widget.actions,
-                    selected: definition['projectId'] as String?,
-                    enabled: canEdit,
-                    stillCurrent: widget.stillCurrent,
-                    loader: widget.projectLoader,
-                    onChanged: (value) => _patch({'projectId': value}),
-                  ),
-                  const SizedBox(height: 16),
                   DropdownButtonFormField<String>(
                     key: ValueKey(
                       'meeting-access:${definition['declaredAccessClass']}',
@@ -735,16 +723,17 @@ class _MeetingEditorState extends State<MeetingEditor> {
                     decoration: const InputDecoration(
                       labelText: 'Access ceiling',
                     ),
-                    items: const [
-                      DropdownMenuItem(
+                    items: [
+                      const DropdownMenuItem(
                         value: 'owner_private',
                         child: Text('Owner only'),
                       ),
-                      DropdownMenuItem(
-                        value: 'project_members',
-                        child: Text('Project members'),
-                      ),
-                      DropdownMenuItem(
+                      if (definition['declaredAccessClass'] == 'project_members')
+                        const DropdownMenuItem(
+                          value: 'project_members',
+                          child: Text('Project members'),
+                        ),
+                      const DropdownMenuItem(
                         value: 'workspace_members',
                         child: Text('Workspace members'),
                       ),

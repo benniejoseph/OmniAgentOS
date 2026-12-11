@@ -3,7 +3,7 @@ import {
   ensureDatabaseSchema, getSql, hasDatabaseUrl, runWithDatabaseActorScope,
 } from "@/lib/db/client";
 import type { SqlClient, SqlRow } from "@/lib/db/sql-types";
-import type { CompanionChange } from "@/lib/companion/contracts";
+import { coerceLegacyCompanionDestination, coerceLegacyCompanionPreferences, type CompanionChange } from "@/lib/companion/contracts";
 import {
   CompanionPreferencesError, companionIdempotencyHash, companionMutationSchema, companionOwnerCoordinates,
   ownerConflict, prepareCompanionChange, storageInvalid, storedCompanionSchema,
@@ -131,7 +131,7 @@ async function readCurrentSql(sql: SqlClient, coordinates: CompanionOwnerCoordin
 function preferenceFromRow(row: SqlRow, coordinates: CompanionOwnerCoordinates) {
   const value = {
     schemaVersion: row.schema_version, tenantId: row.tenant_id, actorId: row.actor_id, revision: Number(row.revision),
-    preferences: { intensity: row.intensity, visible: row.visible, motion: row.motion, defaultDestination: row.default_destination, preferredThreadId: row.preferred_thread_id },
+    preferences: { intensity: row.intensity, visible: row.visible, motion: row.motion, defaultDestination: coerceLegacyCompanionDestination(row.default_destination), preferredThreadId: row.preferred_thread_id },
     createdAt: instant(row.created_at), updatedAt: instant(row.updated_at),
   };
   if (!scoped(value, coordinates)) throw storageInvalid();
@@ -142,7 +142,7 @@ function mutationFromRow(row: SqlRow, coordinates: CompanionOwnerCoordinates) {
     schemaVersion: row.schema_version, id: row.id, tenantId: row.tenant_id, actorId: row.actor_id,
     idempotencySha256: row.idempotency_sha256, requestSha256: row.request_sha256,
     expectedRevision: Number(row.expected_revision), revision: Number(row.revision),
-    preferences: row.preferences, savedAt: instant(row.saved_at),
+    preferences: coerceLegacyCompanionPreferences(row.preferences), savedAt: instant(row.saved_at),
   };
   if (!scoped(value, coordinates)) throw storageInvalid();
   return parseMutation(value);
@@ -153,12 +153,14 @@ function currentFromLedger(ledger: Ledger, coordinates: CompanionOwnerCoordinate
   return rows[0] ? parsePreference(rows[0]) : undefined;
 }
 function parsePreference(value: unknown) {
-  const parsed = storedCompanionSchema.safeParse(value);
+  const record = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
+  const parsed = storedCompanionSchema.safeParse(record ? { ...record, preferences: coerceLegacyCompanionPreferences(record.preferences) } : value);
   if (!parsed.success) throw storageInvalid();
   return parsed.data;
 }
 function parseMutation(value: unknown): CompanionMutation {
-  const parsed = companionMutationSchema.safeParse(value);
+  const record = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
+  const parsed = companionMutationSchema.safeParse(record ? { ...record, preferences: coerceLegacyCompanionPreferences(record.preferences) } : value);
   if (!parsed.success) throw storageInvalid();
   return parsed.data;
 }

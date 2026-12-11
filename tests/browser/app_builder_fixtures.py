@@ -72,6 +72,7 @@ class BuilderFixtures(Fixtures):
         if f"{parsed.scheme}://{parsed.netloc}" != self.origin: return super().route(route)
         if path == "/api/auth/session": return self.fulfill(route, self.session)
         if path == "/api/projects" and route.request.method == "GET": return self.fulfill(route, {"projects": [self.project()]})
+        if path == "/api/projects/" + PROJECT and route.request.method == "GET": return self.fulfill(route, {"project": self.project()})
         if path == "/api/workspace-templates": return self.fulfill(route, {"templates": []})
         if path == "/api/projects/" + PROJECT + "/builder":
             if route.request.method != "GET": return self.mutation(route, path)

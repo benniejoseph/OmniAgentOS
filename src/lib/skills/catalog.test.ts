@@ -117,9 +117,12 @@ describe("built-in Skill catalog", () => {
 
   it("references only operations exposed by the governed tool registry", () => {
     const governedToolIds = new Set(getGovernedTools().map((tool) => tool.id));
+    // Released Skill v1 definitions are append-only, so a retired tool can remain
+    // listed; it is not granted because the governed registry no longer exposes it.
+    const retiredToolIds = new Set(["app.projects.plan"]);
     const unknownToolBindings = builtInSkills.flatMap((skill) =>
       skill.toolIds
-        .filter((toolId) => !governedToolIds.has(toolId))
+        .filter((toolId) => !governedToolIds.has(toolId) && !retiredToolIds.has(toolId))
         .map((toolId) => `${skill.id}:${toolId}`),
     );
 

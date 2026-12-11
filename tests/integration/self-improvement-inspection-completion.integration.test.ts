@@ -70,11 +70,11 @@ const role = `inspection_receipts_${randomBytes(6).toString("hex")}`;
 const toolId = "app.projects.builder.file.read";
 const searchToolId = "app.projects.builder.search";
 const sourcePath = "src/inspection-example.ts", adjacentPath = "src/inspection-example.test.ts";
-const capturedSourcePath = "src/components/studio/state.ts";
-const capturedAdjacentPath = "src/components/studio/state.test.ts";
+const capturedSourcePath = "src/components/graph-editor/state.ts";
+const capturedAdjacentPath = "src/components/graph-editor/state.test.ts";
 // Public source from538, byte-equal to the exact captured governed file result.
 // No owner identifiers, private transcript or production receipt is included.
-const capturedSource = readFileSync(new URL("../fixtures/self-improvement/studio-state-538e5f72.txt", import.meta.url), "utf8");
+const capturedSource = readFileSync(new URL("../fixtures/self-improvement/graph-editor-state-538e5f72.txt", import.meta.url), "utf8");
 const plan = {
   decision: "repair", plan: {
     summary: "Synthetic source inspection; no implementation or provider invocation.",
@@ -365,7 +365,7 @@ candidate("self-improvement inspection completion with real governed receipts", 
       return modelTurn(request, sequence, [], text);
     });
     const result = await scoped(() => runImprovementAgent({ authority: authority(), agentId: "atlas",
-      prompt: "Read AGENTS.md, the captured Studio source and its adjacent test, then return the repair plan.",
+      prompt: "Read AGENTS.md, the captured graph editor source and its adjacent test, then return the repair plan.",
       costCeilingUsd: 1, abortSignal: new AbortController().signal, onRunStarted: async id => { runId = id; } }));
     const readback = await readRunReceipts(runId);
     evidence.captured_projection = { result, ...readback, outputs, modelTurns: sequence };
@@ -406,7 +406,7 @@ candidate("self-improvement inspection completion with real governed receipts", 
       sequence += 1; inputs.push(request.input); expect(sequence).toBeLessThanOrEqual(3);
       const calls = sequence === 1 ? [
         { id: toolId, input: { path: "AGENTS.md", startLine: 1, lineCount: 20 } },
-        { id: searchToolId, input: { query: "src/components/studio/" } },
+        { id: searchToolId, input: { query: "src/components/graph-editor/" } },
         { id: toolId, input: { path: capturedSourcePath, startLine: 1, lineCount: 400 } },
       ] : sequence === 2 ? [{ id: searchToolId, input: { query: "duplicateGraphNodes" } }] : [];
       if (sequence === 2) beforeBroadSearch = await readRunReceipts(runId);
@@ -418,7 +418,7 @@ candidate("self-improvement inspection completion with real governed receipts", 
     let planning: Array<{ state: Parameters<typeof runBudgets.planModelTurnBudget>[0]; input: Parameters<typeof runBudgets.planModelTurnBudget>[1] }>;
     try {
       result = await scoped(() => runImprovementAgent({ authority: { ...authority(), allowedToolIds: [toolId, searchToolId] }, agentId: "atlas",
-        prompt: "Discover the nominated Studio source and nearby test, inspect the source, then interpret the recorded context and return a bounded plan.",
+        prompt: "Discover the nominated graph editor source and nearby test, inspect the source, then interpret the recorded context and return a bounded plan.",
         costCeilingUsd: 1, abortSignal: new AbortController().signal, onRunStarted: async id => { runId = id; } }));
       planning = planner.mock.calls.map(([state, input]) => ({ state, input }));
     } finally { planner.mockRestore(); }
@@ -449,7 +449,7 @@ candidate("self-improvement inspection completion with real governed receipts", 
     const deliveredSearch = secondInput.filter(item => item.type === "function_call_output" && typeof item.output === "string")
       .map(item => JSON.parse((item as { output: string }).output) as { provenance: string; trust: string; data: { result: {
         query?: string; search?: unknown; entries?: Array<{ path: string }> } } })
-      .find(item => item.data?.result?.query === "src/components/studio/");
+      .find(item => item.data?.result?.query === "src/components/graph-editor/");
     expect(deliveredSearch).toMatchObject({ provenance: "tool_result", trust: "untrusted_data", data: { result: {
       search: { mode: "literal_substring", filenameCaseSensitive: false, contentCaseSensitive: true },
       entries: expect.arrayContaining([expect.objectContaining({ path: capturedAdjacentPath })]),
@@ -508,7 +508,7 @@ candidate("self-improvement inspection completion with real governed receipts", 
       sequence += 1; expect(sequence).toBe(1);
       const turn = toolModelTurn(request, sequence, [
         { id: toolId, input: { path: "AGENTS.md", startLine: 1, lineCount: 20 } },
-        { id: searchToolId, input: { query: "src/components/studio/" } },
+        { id: searchToolId, input: { query: "src/components/graph-editor/" } },
         { id: toolId, input: { path: capturedSourcePath, startLine: 1, lineCount: 400 } },
       ]);
       if (fault !== "budget_exhausted") return turn;
@@ -517,7 +517,7 @@ candidate("self-improvement inspection completion with real governed receipts", 
     });
     try {
       const result = await scoped(() => runImprovementAgent({ authority: checkedAuthority, agentId: "atlas",
-        prompt: "Discover the selected Studio source and adjacent test, inspect the source, then return a bounded plan.",
+        prompt: "Discover the selected graph editor source and adjacent test, inspect the source, then return a bounded plan.",
         costCeilingUsd: 1, abortSignal: new AbortController().signal, onRunStarted: async id => { runId = id; } }));
       const readback = await readRunReceipts(runId);
       const finalCheckpoints = await scoped(() => getSql()`SELECT checkpoint_json FROM omni_run_checkpoints
@@ -751,7 +751,7 @@ candidate("self-improvement inspection completion with real governed receipts", 
     transport.model.mockImplementation(async (request: ModelRequest) => {
       sequence += 1;
       expect(sequence).toBeLessThanOrEqual(3);
-      if (sequence === 1) return toolModelTurn(request, sequence, [{ id: searchToolId, input: { query: "src/components/studio/" } }]);
+      if (sequence === 1) return toolModelTurn(request, sequence, [{ id: searchToolId, input: { query: "src/components/graph-editor/" } }]);
       if (sequence === 2) return modelTurn(request, sequence, [capturedSourcePath], "", 400);
       expect(JSON.stringify(request.input)).toContain("inspection_workflow");
       expect(JSON.stringify(request.input)).toContain("Selection and undo behavior are the adjacent acceptance criteria.");
@@ -759,7 +759,7 @@ candidate("self-improvement inspection completion with real governed receipts", 
       return modelTurn(request, sequence, [], text);
     });
     const result = await scoped(() => runImprovementAgent({ authority: { ...authority(), allowedToolIds: [toolId, searchToolId] },
-      agentId: "atlas", prompt: "Discover the Studio source and adjacent test, inspect the source, and interpret the supplied evidence before returning the bounded plan.",
+      agentId: "atlas", prompt: "Discover the graph editor source and adjacent test, inspect the source, and interpret the supplied evidence before returning the bounded plan.",
       costCeilingUsd: 1, abortSignal: new AbortController().signal, onRunStarted: async id => { runId = id; } }));
     const readback = await readEnrolledRun(runId);
     evidence.enrolled_workflow = { enrollment, result, modelTurns: sequence, ...readback };
@@ -827,7 +827,7 @@ candidate("self-improvement inspection completion with real governed receipts", 
       const capturedPlan = { ...plan, plan: { ...plan.plan, sourcePaths: [capturedSourcePath], adjacentTestPaths: [capturedAdjacentPath] } };
       transport.model.mockImplementation(async (request: ModelRequest) => {
         sequence += 1; expect(sequence).toBeLessThanOrEqual(3);
-        if (sequence === 1) return toolModelTurn(request, sequence, [{ id: searchToolId, input: { query: "src/components/studio/" } }]);
+        if (sequence === 1) return toolModelTurn(request, sequence, [{ id: searchToolId, input: { query: "src/components/graph-editor/" } }]);
         if (sequence === 2) return modelTurn(request, sequence, [capturedSourcePath], "", 400);
         expect(JSON.stringify(request.input)).toContain("inspection_workflow");
         const text = JSON.stringify(capturedPlan); await request.onDelta(text);

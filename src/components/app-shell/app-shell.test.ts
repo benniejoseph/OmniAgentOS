@@ -164,10 +164,10 @@ describe("the desktop navigation width", () => {
 
 
 describe("personal partner shell", () => {
-  it("keeps everyday places, Studio and Needs you above the secondary disclosure", () => {
+  it("keeps everyday places and Needs you above the secondary disclosure", () => {
     const html = renderToStaticMarkup(createElement(CompactNavigation, { pathname: "/app/command", inboxCount: 2 }));
     const beforeMore = html.slice(0, html.indexOf("<details"));
-    for (const href of ["/app", "/app/command", "/app/projects", "/app/studio", "/app/memory", "/app/approvals"]) {
+    for (const href of ["/app", "/app/command", "/app/memory", "/app/approvals"]) {
       expect(linkTo(beforeMore, href)).toHaveLength(1);
     }
     expect(linkTo(beforeMore, "/app/automation")).toHaveLength(0);
@@ -201,14 +201,14 @@ describe("mobile navigation disclosure", () => {
     return html.match(/<details[^>]*>[\s\S]*?<\/details>/)?.[0] ?? "";
   }
 
-  it("keeps secondary tools collapsed while everyday work and Studio stay visible", () => {
+  it("keeps secondary tools collapsed while everyday work stays visible", () => {
     const html = mobileMenu("/app/command");
     const more = moreDisclosure(html);
     expect(more).toContain("<summary>More");
     expect(more).not.toMatch(/<details[^>]*\sopen/);
     expect(linkTo(more, "/app/watches")).toHaveLength(1);
-    expect(linkTo(more, "/app/studio")).toHaveLength(0);
-    expect(linkTo(html.slice(0, html.indexOf("<details")), "/app/studio")).toHaveLength(1);
+    expect(linkTo(more, "/app/memory")).toHaveLength(0);
+    expect(linkTo(html.slice(0, html.indexOf("<details")), "/app/memory")).toHaveLength(1);
     expect(html).not.toContain("Advanced tools");
   });
 

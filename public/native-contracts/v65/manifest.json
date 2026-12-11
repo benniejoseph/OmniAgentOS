@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "contractId": "asael.native-api",
+  "version": 65,
+  "state": "current",
+  "compatibility": {
+    "currentVersion": 65,
+    "previousVersion": 64,
+    "supportedVersions": [
+      65,
+      64,
+      63,
+      62,
+      61,
+      60,
+      59,
+      58,
+      57,
+      56,
+      55,
+      54,
+      53,
+      52
+    ]
+  },
+  "documents": {
+    "openapi": {
+      "path": "openapi.json",
+      "sha256": "a8ffbf7a129cd6cbb4f441ee431eb47c405b8050a38635e7fdca9df7e54101da"
+    },
+    "events": {
+      "path": "events.schema.json",
+      "sha256": "fd100cf996a520bb15491092f7e1771e0dbe87123513cb6cc6885fc66195f9e1"
+    },
+    "fixtures": {
+      "path": "fixtures.json",
+      "sha256": "df22845ee1a13a83665fc7207dad6c312b34abb99bf7ec35f24d4c71c3d63ac7"
+    }
+  }
+}

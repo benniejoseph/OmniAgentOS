@@ -40,7 +40,7 @@ describe("owner review release routing", () => {
     expect(mock.hold).toHaveBeenCalledOnce(); expect(mock.yieldLease).toHaveBeenCalledOnce();
   });
   it("carries exact owner approval for a major ordinary application change", async () => {
-    const result = await exercise(fixture("src/lib/studio/graph.ts", "major"), "approve") as unknown as { cycle: { approval: unknown } };
+    const result = await exercise(fixture("src/lib/capture/files.ts", "major"), "approve") as unknown as { cycle: { approval: unknown } };
     expect(selfImprovementApprovalSchema.parse(result.cycle.approval)).toMatchObject({ ...owner, decision: "approved" });
     expect(mock.hold).not.toHaveBeenCalled(); expect(mock.yieldLease).toHaveBeenCalledOnce();
   });
@@ -50,7 +50,7 @@ describe("owner review release routing", () => {
     expect(mock.hold).not.toHaveBeenCalled(); expect(mock.yieldLease).not.toHaveBeenCalled();
   });
   it("renews the same expired unclaimed candidate without replaying coding or claiming execution", async () => {
-    let stored = fixture("src/lib/studio/graph.ts", "major");
+    let stored = fixture("src/lib/capture/files.ts", "major");
     const approvedAt = new Date(Date.now()-120_000).toISOString(), expiresAt = new Date(Date.now()-60_000).toISOString();
     stored = { ...stored, cycle: { ...stored.cycle, stage: "ready_for_release", createdAt: approvedAt, updatedAt: approvedAt,
       approval: sealSelfImprovementApproval({ approvalId: "earlier", ...owner, candidateSha256: stored.cycle.candidate!.candidateSha256,
@@ -63,7 +63,7 @@ describe("owner review release routing", () => {
     expect(publicSelfImprovementCycle({ ...stored, controllerId: "claimed" }).approvalRenewalAvailable).toBe(false);
   });
   it.each(["base_revision_changed", "manual_operator_release_required"])("lets the owner discard an unclaimed %s hold without starting any work", async category => {
-    const original = fixture("src/lib/studio/graph.ts", "minor"), stored: StoredSelfImprovementCycle = { ...original,
+    const original = fixture("src/lib/capture/files.ts", "minor"), stored: StoredSelfImprovementCycle = { ...original,
       cycle: { ...original.cycle, stage: "ready_for_release" }, controllerHold: { category, occurredAt: original.cycle.updatedAt } };
     expect(publicSelfImprovementCycle(stored).discardAvailable).toBe(true);
     const result = await exercise(stored, "reject");
@@ -74,7 +74,7 @@ describe("owner review release routing", () => {
     expect(mock.renew).not.toHaveBeenCalled(); expect(mock.transition).not.toHaveBeenCalled(); expect(mock.yieldLease).not.toHaveBeenCalled();
   });
   it("never offers or performs discard for a claimed, releasing, active or uncertain held candidate", async () => {
-    const original = fixture("src/lib/studio/graph.ts", "minor"), held: StoredSelfImprovementCycle = { ...original,
+    const original = fixture("src/lib/capture/files.ts", "minor"), held: StoredSelfImprovementCycle = { ...original,
       cycle: { ...original.cycle, stage: "ready_for_release" }, controllerHold: { category: "base_revision_changed", occurredAt: original.cycle.updatedAt } };
     for (const stored of [{ ...held, controllerId: "controller" }, { ...held, usageState: "unknown" as const },
       { ...held, leaseExpiresAt: new Date(Date.now()+60_000).toISOString() }, { ...held, cycle: { ...held.cycle, stage: "releasing" as const } }]) {

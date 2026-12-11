@@ -1,6 +1,6 @@
 import { commandConversationHref } from "@/lib/approvals/inbox-link";
 import {
-  COMPANION_PREFERENCES_CONTRACT, companionChangeSchema,
+  COMPANION_PREFERENCES_CONTRACT, coerceLegacyCompanionChange, companionChangeSchema,
   type CompanionHome, type CompanionPreferencesResponse,
 } from "@/lib/companion/contracts";
 import {
@@ -38,7 +38,7 @@ export async function saveCompanionPreferences(
   dependencies: CompanionDependencies = defaults,
 ): Promise<CompanionPreferencesResponse> {
   assertPermission(context, "manage.own_preferences");
-  const parsed = companionChangeSchema.safeParse(input);
+  const parsed = companionChangeSchema.safeParse(coerceLegacyCompanionChange(input));
   if (!parsed.success) throw new CompanionPreferencesError("Companion preference values are invalid.", 400, "companion_preferences_invalid");
   const owner = ownerFromContext(context);
   const target = parsed.data.action === "save" ? parsed.data.preferences.preferredThreadId : null;
@@ -70,7 +70,7 @@ function responseFor(current: StoredCompanion | undefined, checked: CompanionThr
     fallbackHref: "/app/command",
   };
   const destination = snapshot.preferences.defaultDestination;
-  const hrefs = { today: "/app", activity: "/app/activity", work: "/app/projects" } as const;
+  const hrefs = { today: "/app", activity: "/app/activity" } as const;
   return {
     schemaVersion: 1, contract: COMPANION_PREFERENCES_CONTRACT, snapshot, home,
     destination: destination === "assistant"

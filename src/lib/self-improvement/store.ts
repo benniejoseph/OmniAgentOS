@@ -78,9 +78,17 @@ async function requireAuthority(sql: SqlClient, owner: SelfImprovementOwner, pro
   const membership = await sql`SELECT membership.role FROM omni_auth_users account JOIN omni_auth_memberships membership ON membership.user_id=account.id
     WHERE account.actor_id=${owner.ownerActorId} AND membership.tenant_id=${owner.tenantId} AND account.status='active' AND membership.status='active' AND membership.role='admin' FOR SHARE OF account,membership`;
   if (membership.length !== 1) throw new Error("Self-improvement requires the configured owner's current administrator authority.");
-  // Existing narrow SECURITY DEFINER reader checks active account, tenant membership,
-  // canonical project ownership and current workspace/project contributor authority.
-  const rows = await sql`SELECT project_id FROM public.omni_studio_projects_v1(${owner.tenantId},${owner.ownerActorId},${projectId}) WHERE project_id=${projectId}`;
+  // Canonical project ownership plus current workspace and project contributor
+  // authority, read from the canonical work model under the owner's scoped transaction.
+  const rows = await sql`SELECT p.project_id FROM public.omni_work_projects p
+    JOIN public.omni_work_project_memberships pm ON pm.tenant_id=p.tenant_id AND pm.workspace_id=p.workspace_id AND pm.project_id=p.project_id
+    JOIN public.omni_tenant_workspaces w ON w.tenant_id=p.tenant_id AND w.workspace_id=p.workspace_id
+    JOIN public.omni_tenant_workspace_memberships wm ON wm.tenant_id=w.tenant_id AND wm.workspace_id=w.workspace_id
+    WHERE p.tenant_id=${owner.tenantId} AND p.owner_actor_id=${owner.ownerActorId} AND p.project_id=${projectId}
+      AND pm.subject_actor_id=${owner.ownerActorId} AND pm.state='active' AND pm.access_level IN ('contributor','manager')
+      AND w.state='active' AND wm.subject_kind='user' AND wm.subject_actor_id=${owner.ownerActorId}
+      AND wm.state='active' AND wm.access_level IN ('contributor','manager')
+    LIMIT 1 FOR SHARE OF p,pm,w,wm`;
   if (!rows.length) throw new Error("Self-improvement requires current owner authority for this project.");
 }
 /** Fresh owner authority for each governed effect; the executing agent may retain its narrower operator role. */

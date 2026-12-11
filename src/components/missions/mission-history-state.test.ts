@@ -90,9 +90,9 @@ describe("read-only mission history contracts", () => {
     expect(href).toContain("legacy=1"); expect(href).toContain("keep=yes");
     expect(historyHref(undefined, "keep=yes")).toBe("/app/missions?keep=yes&legacy=1");
   });
-  it("only returns to known Work, Results or Activity entry paths and retains safe evidence links", () => {
+  it("only returns to known History, Results or Activity entry paths and retains safe evidence links", () => {
     expect(historyReturnTo("/app/results?run=exact")).toBe("/app/results?run=exact");
-    for (const value of ["//foreign.test", "/app/projects/unknown", "/app/projects\\foreign", "https://foreign.test"]) expect(historyReturnTo(value)).toBe("/app/projects?view=execution");
+    for (const value of ["//foreign.test", "/app/projects?view=execution", "/app/history/unknown", "/app/history\\foreign", "https://foreign.test"]) expect(historyReturnTo(value)).toBe("/app/history");
     expect(historyEvidenceHref("https://example.test/evidence?id=exact")).toBe("https://example.test/evidence?id=exact");
     expect(historyEvidenceHref("/api/capture/assets/exact?content=1")).toBe("/api/capture/assets/exact?content=1");
     expect(historyEvidenceHref("https://secret@example.test")).toBeUndefined();

@@ -59,16 +59,6 @@ const appDestinations = <AppDestination>[
     group: AppDestinationGroup.workspace,
   ),
   AppDestination(
-    label: 'My work',
-    path: '/projects',
-    icon: Icons.folder_copy_outlined,
-    selectedIcon: Icons.folder_copy_rounded,
-    eyebrow: 'DURABLE WORK',
-    description: 'Projects, commitments, and work Asael carries forward.',
-    group: AppDestinationGroup.workspace,
-    primary: true,
-  ),
-  AppDestination(
     label: 'History',
     path: '/activity',
     icon: Icons.history_outlined,
@@ -253,7 +243,7 @@ const appDestinations = <AppDestination>[
     icon: Icons.search_rounded,
     selectedIcon: Icons.search_rounded,
     eyebrow: 'WORKSPACE CONTENT',
-    description: 'Find conversations, work, private memory and saved sources.',
+    description: 'Find conversations, private memory and saved sources.',
     group: AppDestinationGroup.workspace,
   ),
   AppDestination(

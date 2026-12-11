@@ -16,7 +16,6 @@ This is a direction, not a claim of unrestricted autonomy. Every visible state m
 | --- | --- | --- |
 | Today | What needs my attention? | Focus, agenda, decisions and active work; other sections remain optional |
 | Assistant | Can you help me think or do this? | Conversation, context, tool activity, decisions and results |
-| My work | What are we moving forward? | Projects, tasks, progress and the existing work surfaces |
 | Library | What do we know, and where did it come from? | Source documents, saved material and memory with provenance |
 
 Specialist and operational tools remain available through secondary navigation and direct routes. Payments are absent from general navigation while the existing disabled capability and historical records remain intact. There is no reason to show every subsystem as an equally important destination.

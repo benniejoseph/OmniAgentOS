@@ -13,7 +13,7 @@ export type SearchMetadata = { id: string; title: string; updatedAt: string };
 export const searchItemSchema = z.object({
   id: z.string().min(1).max(360), title: z.string().min(1).max(300),
   detail: z.string().max(300), updatedAt: z.string().datetime(),
-  href: z.string().max(1600).refine((value) => /^\/app\/(command|projects|memory|capture)\?/.test(value)),
+  href: z.string().max(1600).refine((value) => /^\/app\/(command|memory|capture)\?/.test(value)),
 }).strict();
 export type ContentSearchItem = z.infer<typeof searchItemSchema>;
 export const searchGroupSchema = z.object({

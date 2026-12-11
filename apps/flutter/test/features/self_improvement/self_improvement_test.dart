@@ -93,9 +93,6 @@ void main() {
     );
     final api = _Api()..actorId = improvementActor;
     api.read = (path, query) async {
-      if (path == '/api/projects') {
-        return improvementObject(fixture['projects']);
-      }
       if (query?['view'] == 'repositories') {
         return improvementObject(fixture['repositories']);
       }
@@ -122,58 +119,8 @@ void main() {
     expect(exact.releaseReceipt!.outcome, 'deployed');
     expect(exact.validation!.baselineReproduction, isNotNull);
     expect((await repository.loadRepositories()).single.supported, true);
-    expect(
-      (await repository.loadProjects()).single.id,
-      status.configurations.single.projectId,
-    );
     expect(api.posts, 0);
   });
-  test(
-    'canonical native owner reads only its currently verified legacy projects',
-    () async {
-      final api = _Api()..actorId = improvementActor;
-      final project = <String, dynamic>{
-        'id': 'legacy-project',
-        'title': 'Engineering',
-        'objective': 'Improve Asael',
-        'status': 'active',
-        'tenantId': 'default',
-        'actorId': 'owner@example.test',
-      };
-      api.response = {
-        'projects': [project],
-      };
-      await expectLater(api.repository().loadProjects(), throwsFormatException);
-      final repository = api.repository(
-        verifiedOwnerEmail: 'owner@example.test',
-        ownerEmailIsCurrent: () => true,
-      );
-      expect(
-        (await repository.loadProjects()).single.actorId,
-        'owner@example.test',
-      );
-      for (final changed in [
-        {...project, 'actorId': 'another@example.test'},
-        {...project, 'tenantId': 'another-tenant'},
-        {...project, 'actorId': 'actor:22222222-2222-4222-8222-222222222222'},
-      ]) {
-        api.response = {
-          'projects': [changed],
-        };
-        await expectLater(repository.loadProjects(), throwsFormatException);
-      }
-      api.response = {
-        'projects': [
-          {...project, 'actorId': improvementActor},
-        ],
-      };
-      expect(
-        (await repository.loadProjects()).single.actorId,
-        improvementActor,
-      );
-      expect(api.posts, 0);
-    },
-  );
   test('an email change invalidates retained native authority before alias readback', () async {
     final api = _Api()..actorId = improvementActor;
     var currentEmail = 'owner@example.test';
@@ -183,23 +130,12 @@ void main() {
     );
     api.read = (_, _) async {
       currentEmail = 'new@example.test';
-      return {
-        'projects': [
-          {
-            'id': 'legacy-project',
-            'title': 'Engineering',
-            'objective': '',
-            'status': 'active',
-            'tenantId': 'default',
-            'actorId': 'owner@example.test',
-          },
-        ],
-      };
+      return {'repositories': <Object?>[]};
     };
-    await expectLater(repository.loadProjects(), throwsFormatException);
+    await expectLater(repository.loadRepositories(), throwsFormatException);
     expect(repository.current, false);
     expect(repository.canManage, false);
-    await expectLater(repository.loadProjects(), throwsFormatException);
+    await expectLater(repository.loadRepositories(), throwsFormatException);
     expect(api.reads, 1);
     expect(
       () => api.repository(verifiedOwnerEmail: 'owner@example.test'),

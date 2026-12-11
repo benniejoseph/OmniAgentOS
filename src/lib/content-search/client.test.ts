@@ -3,8 +3,8 @@ import { contentSearchQuerySchema, contentSearchResponseSchema } from "./contrac
 import { parseContentSearchQuery, parseContentSearchResponse } from "./client";
 
 const sample = () => ({ query: "project", generatedAt: "2026-10-04T12:00:00.123456Z", consistency: "live",
-  groups: [{ provider: "work", label: "Work", coverage: "Owned active projects", status: "ready", nextCursor: null, message: null,
-    items: [{ id: "project:one", title: "Project one", detail: "An owned project", updatedAt: "2026-10-04T12:00:00.123456Z", href: "/app/projects?project=one&fromSearch=1" }] }] });
+  groups: [{ provider: "library", label: "Library", coverage: "Your library", status: "ready", nextCursor: null, message: null,
+    items: [{ id: "project:one", title: "Project one", detail: "An owned project", updatedAt: "2026-10-04T12:00:00.123456Z", href: "/app/command?project=one&context=project" }] }] });
 function parity(value: unknown) {
   const server = contentSearchResponseSchema.safeParse(value);
   expect(parseContentSearchResponse(value)).toEqual(server.success ? server.data : undefined);
@@ -18,7 +18,7 @@ describe("small search display boundary", () => {
   });
   it("preserves live timestamp precision and each available/unavailable group", () => {
     parity(sample());
-    for (const provider of ["conversations", "work", "memory", "library"]) {
+    for (const provider of ["conversations", "memory", "library"]) {
       for (const status of ["ready", "unavailable"]) parity({ ...sample(), groups: [{ ...sample().groups[0], provider, status }] });
     }
     parity({ ...sample(), query: " project ", groups: [{ ...sample().groups[0], items: [], status: "unavailable", message: "Read failed." }] });
@@ -36,7 +36,7 @@ describe("small search display boundary", () => {
       delete group[key]; parity({ ...source, groups: [group] });
     }
     for (const items of [Array(1), Array(21).fill(source.groups[0].items[0])]) parity({ ...source, groups: [{ ...source.groups[0], items }] });
-    for (const [key, values] of Object.entries({ id: ["", "a".repeat(361)], title: ["", "a".repeat(301)], detail: ["a".repeat(301), null], href: ["https://outside.invalid/", "javascript:alert(1)", "/app/projects", "/app/command?" + "a".repeat(1600)] })) {
+    for (const [key, values] of Object.entries({ id: ["", "a".repeat(361)], title: ["", "a".repeat(301)], detail: ["a".repeat(301), null], href: ["https://outside.invalid/", "javascript:alert(1)", "/app/projects?project=one", "/app/command?" + "a".repeat(1600)] })) {
       for (const value of values) parity({ ...source, groups: [{ ...source.groups[0], items: [{ ...source.groups[0].items[0], [key]: value }] }] });
     }
     expect(parseContentSearchResponse(Object.create(source))).toBeUndefined();

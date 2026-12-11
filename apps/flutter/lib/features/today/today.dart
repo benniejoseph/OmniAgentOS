@@ -80,12 +80,10 @@ class TodaySnapshot {
     required this.items,
     this.brief,
     required this.threads,
-    required this.projects,
   });
   final List<TodayItem> items;
   final DailyBrief? brief;
   final List<({String id, String title})> threads;
-  final List<({String id, String title, int completed, int total})> projects;
   factory TodaySnapshot.fromJson(Json json) => TodaySnapshot(
     items: ((json['items'] as List?) ?? const [])
         .whereType<Json>()
@@ -100,17 +98,6 @@ class TodaySnapshot {
           (e) => (
             id: e['id'] as String,
             title: e['title'] as String? ?? 'Conversation',
-          ),
-        )
-        .toList(),
-    projects: ((json['projects'] as List?) ?? const [])
-        .whereType<Json>()
-        .map(
-          (e) => (
-            id: e['id'] as String,
-            title: e['title'] as String? ?? 'Project',
-            completed: e['completedTasks'] as int? ?? 0,
-            total: e['totalTasks'] as int? ?? 0,
           ),
         )
         .toList(),
@@ -1460,7 +1447,7 @@ class _TodayContext extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (snapshot.projects.isEmpty && snapshot.threads.isEmpty) {
+    if (snapshot.threads.isEmpty) {
       return const SizedBox.shrink();
     }
     return Padding(
@@ -1471,16 +1458,10 @@ class _TodayContext extends StatelessWidget {
           _SectionHeading(
             title: 'Pick up where you left off',
             padding: EdgeInsets.zero,
-            detail: 'Continue a project or conversation.',
+            detail: 'Continue a conversation.',
           ),
-          if (snapshot.projects.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            _ContextLabel(icon: Icons.folder_open_outlined, label: 'Projects'),
-            for (final project in snapshot.projects.take(4))
-              _ProjectContextRow(project: project),
-          ],
           if (snapshot.threads.isNotEmpty) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: 6),
             _ContextLabel(
               icon: Icons.forum_outlined,
               label: 'Recent conversations',
@@ -1513,57 +1494,6 @@ class _ContextLabel extends StatelessWidget {
       ],
     ),
   );
-}
-
-class _ProjectContextRow extends StatelessWidget {
-  const _ProjectContextRow({required this.project});
-
-  final ({int completed, String id, String title, int total}) project;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final progress = project.total == 0
-        ? 0.0
-        : (project.completed / project.total).clamp(0.0, 1.0);
-    return InkWell(
-      onTap: () => context.push('/projects/${Uri.encodeComponent(project.id)}'),
-      borderRadius: BorderRadius.circular(10),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    project.title,
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(fontWeight: FontWeight.w500),
-                  ),
-                  const SizedBox(height: 7),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 3,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 14),
-            Text(
-              '${project.completed}/${project.total}',
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _ThreadContextRow extends StatelessWidget {

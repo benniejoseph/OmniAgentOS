@@ -1627,7 +1627,7 @@ class _ResponsibilityDraftEditorState
           const SizedBox(height: 12),
           if (rows.isEmpty)
             const Text(
-              'Create a work item in My work, then refresh to set up follow-through.',
+              'No work items are available to set up follow-through.',
             )
           else ...[
             DropdownButtonFormField<String>(

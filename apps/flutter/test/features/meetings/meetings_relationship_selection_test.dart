@@ -385,7 +385,6 @@ void main() {
                   workspaceId: 'workspace:native',
                   stillCurrent: () => actions.available,
                   refresh: () async => true,
-                  projectLoader: (_) async => [],
                   entityPicker: (context) =>
                       Navigator.of(context).push<AuthorizedEntitySelection>(
                         MaterialPageRoute(

@@ -42,7 +42,7 @@ void main() {
     expect(
       destinationIndices(primary: true)
           .map((index) => appDestinations[index].path),
-      ['/today', '/talk', '/projects', '/knowledge'],
+      ['/today', '/talk', '/knowledge'],
     );
     expect(
       destinationIndices(group: AppDestinationGroup.system)

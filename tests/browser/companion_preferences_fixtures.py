@@ -49,7 +49,7 @@ class CompanionFixtures(Fixtures):
                 "snapshot": {"revision": self.revision, "persisted": self.revision > 0,
                              "updatedAt": STAMP if self.revision else None, "preferences": copy.deepcopy(self.preferences)},
                 "home": {"state": home_state, "preferredThreadId": identity, "href": home_href, "fallbackHref": "/app/command"},
-                "destination": {"href": {"assistant": home_href or "/app/command", "today": "/app", "activity": "/app/activity", "work": "/app/projects"}[destination],
+                "destination": {"href": {"assistant": home_href or "/app/command", "today": "/app", "activity": "/app/activity"}[destination],
                                 "state": "fallback" if destination == "assistant" and identity and not home_href else "configured"}}
 
     def conversations(self):

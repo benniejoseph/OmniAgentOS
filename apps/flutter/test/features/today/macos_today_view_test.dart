@@ -40,9 +40,6 @@ class _TodayRepository implements TodayRepository {
       generatedAt: DateTime.now().subtract(const Duration(minutes: 8)),
     ),
     threads: const [(id: 'thread-1', title: 'Release readiness')],
-    projects: const [
-      (id: 'project-1', title: 'Asael macOS', completed: 6, total: 8),
-    ],
   );
 
   @override
@@ -102,7 +99,6 @@ void main() {
 
     expect(find.text('Next up'), findsOneWidget);
     expect(find.text('Daily brief'), findsOneWidget);
-    expect(find.text('Continue a project'), findsOneWidget);
     expect(find.text('Resume a conversation'), findsOneWidget);
     expect(find.text('Review the release evidence'), findsOneWidget);
     expect(find.byKey(const Key('macos-today-inspector')), findsOneWidget);

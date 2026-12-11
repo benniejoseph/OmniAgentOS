@@ -13,7 +13,6 @@ class SelfImprovementController extends ChangeNotifier {
   SelfImprovementConfiguration? _confirmedConfiguration;
   SelfImprovementCycle? _confirmedCycle;
   String? _requestedCycleId, _error, _lastOutcome;
-  List<SelfImprovementProject> _projects = const [];
   List<SelfImprovementRepositoryOption> _repositories = const [];
   bool loading = false,
       acting = false,
@@ -34,7 +33,6 @@ class SelfImprovementController extends ChangeNotifier {
   String? get requestedCycleId => current ? _requestedCycleId : null;
   String? get error => current ? _error : null;
   String? get lastOutcome => current ? _lastOutcome : null;
-  List<SelfImprovementProject> get projects => current ? _projects : const [];
   List<SelfImprovementRepositoryOption> get repositories =>
       current ? _repositories : const [];
   void _emit() {
@@ -116,10 +114,8 @@ class SelfImprovementController extends ChangeNotifier {
     _emit();
     try {
       final repos = await repository.loadRepositories();
-      final values = await repository.loadProjects();
       if (!current || epoch != _epoch) return;
       _repositories = repos;
-      _projects = values;
     } catch (error) {
       if (current && epoch == _epoch) _error = _message(error);
     } finally {
@@ -313,7 +309,6 @@ class SelfImprovementController extends ChangeNotifier {
     _selectedCycle = null;
     _confirmedConfiguration = null;
     _confirmedCycle = null;
-    _projects = const [];
     _repositories = const [];
     super.dispose();
   }

@@ -206,6 +206,15 @@ describe("native API contracts", () => {
       expect(schema.safeParse({ project: {}, memory: {}, actorId: "other" }).success).toBe(false);
     }
   });
+  it("retires the Work search group and operation in v65 while v64 keeps its frozen vocabulary", () => {
+    const current = nativeOperationsForVersion(65)!.filter(({ id }) => id.startsWith("content.search"));
+    expect(current.map(({ id }) => id)).toEqual(["content.search", "content.search.memory.get"]);
+    expect(current[0].queryParameters).toContainEqual(expect.objectContaining({ name: "provider", enumValues: ["conversations", "memory", "library"] }));
+    expect(current[0].summary).not.toContain("Work");
+    expect(nativeOperationsForVersion(64)!.find(({ id }) => id === "content.search")!.queryParameters)
+      .toContainEqual(expect.objectContaining({ name: "provider", enumValues: ["conversations", "work", "memory", "library"] }));
+    expect(nativeOperationsForVersion(65)!.some(({ id }) => id.startsWith("csm.") || id.startsWith("workspaces.tasks") || ["workspaces.plan", "workspaces.execute", "workspaces.artifacts.feedback"].includes(id))).toBe(false);
+  });
   it("exposes owner-bound presentation preferences from v31 with strict revision-bound input", () => {
     expect(nativeOperationsForVersion(30)?.some((item) => item.id.startsWith("companion."))).toBe(false);
     const operations = nativeOperationsForVersion(31)?.filter((item) => item.id.startsWith("companion."));
@@ -291,12 +300,12 @@ describe("native API contracts", () => {
   it("retains the current contract and upstream supported rollout versions", () => {
     // Tripwire: a native contract bump must be a deliberate, reviewed change.
     // The other tests follow these constants.
-    expect(NATIVE_API_CURRENT_VERSION).toBe(64);
-    expect(NATIVE_API_PREVIOUS_VERSION).toBe(63);
+    expect(NATIVE_API_CURRENT_VERSION).toBe(65);
+    expect(NATIVE_API_PREVIOUS_VERSION).toBe(64);
     expect(NATIVE_API_SUPPORTED_VERSIONS).toEqual([
       NATIVE_API_CURRENT_VERSION,
       NATIVE_API_PREVIOUS_VERSION,
-      62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52,
+      63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52,
     ]);
     expect(NATIVE_API_PREVIOUS_VERSION).toBeLessThan(NATIVE_API_CURRENT_VERSION);
     expect(nativeOperationsForVersion(NATIVE_API_CURRENT_VERSION)).toBeDefined();
@@ -562,6 +571,12 @@ describe("native API contracts", () => {
       62: added("selfImprovement.get", "selfImprovement.mutate"),
       63: added(),
       64: added(),
+      65: { added: [], removed: [
+        "workspaces.plan", "workspaces.tasks.create", "workspaces.tasks.update", "workspaces.execute", "workspaces.artifacts.feedback",
+        "content.search.work.get",
+        "csm.clients.list", "csm.client.get", "csm.client.save", "csm.client.sources.link", "csm.client.sources.unlink",
+        "csm.role.get", "csm.role.save", "csm.role.sources.link", "csm.role.sources.unlink",
+      ] },
     });
     // v20 and v23 changed only request and push schemas.
     expect(nativeOperationsForVersion(20)).toEqual(nativeOperationsForVersion(19));
@@ -598,7 +613,7 @@ describe("native API contracts", () => {
     const discovery = nativeContractDiscovery();
     expect(discovery.versions).toEqual(NATIVE_API_SUPPORTED_VERSIONS.map((version) =>
       expect.objectContaining({ version, state: version === NATIVE_API_CURRENT_VERSION ? "current" : "previous" })));
-    expect(discovery.supportedVersions).toEqual([64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52]);
+    expect(discovery.supportedVersions).toEqual([65, 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52]);
     expect(discovery.supportedVersions).not.toContain(51);
   });
 

@@ -12,6 +12,6 @@ export default async function MissionsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const query = await searchParams;
-  if (query.legacy !== "1") redirect("/app/projects?view=execution");
+  if (query.legacy !== "1") redirect("/app/history");
   return <Suspense fallback={<MissionsLoading />}><MissionHistory /></Suspense>;
 }

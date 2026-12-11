@@ -67,14 +67,14 @@ Use the locally bundled Poppins family on web, Mac and mobile. Body text uses Re
 
 ## Layout
 
-- Compact layouts use four primary destinations, contextual sheets and drill-down detail.
+- Compact layouts use three primary destinations, contextual sheets and drill-down detail.
 - Web navigation becomes a rail at 768px and an expanded sidebar at 1024px.
   Native mobile keeps its touch dock below 840dp of usable window width.
 - Native feature panes can reveal list/detail or task/context at 720dp of local
   available width, independently of the navigation breakpoint. Mac keeps its
   pointer-oriented sidebar and reveals inspectors only when the content fits.
 - Conversation content and its composer use a 768px reading measure. Collection
-  workspaces cap at 1408px; Studio and evidence canvases expand when spatial work
+  workspaces cap at 1408px; evidence canvases expand when spatial work
   benefits. Use local pane constraints, not the device model or screen diagonal.
 - Preserve route, draft, selection and scroll state across resizing. Exclude
   occluding display features; add useful context on expanded screens rather than
@@ -93,11 +93,9 @@ targets. Use `MobileSurface`, `MobileSegmentBar` and `MobileStatusPill` for
 consistent content groups and choices. Dark spotlight surfaces supply their own
 text and icon theme. Phone-specific layouts must still read real feature state.
 
-- Four labelled primary destinations: Today, Assistant, My work and Library.
+- Three labelled primary destinations: Today, Assistant and Library.
   Capture and Listen remain contextual shortcuts. Library groups remaining
-  features and preferences without eagerly mounting every workspace. Creative
-  Studio opens the real web workspace through an explicitly labelled handoff;
-  it is not the Automation Studio feature or an embedded native editor.
+  features and preferences without eagerly mounting every workspace.
 - One feature header per page, generous touch targets, focused detail views,
   compact filter/choice sheets and a keyboard-aware bottom composer. Keep tab
   navigation and drafts when switching; hide the bottom dock during text input.
@@ -220,7 +218,7 @@ invents audio levels, progress percentages, or phoneme synchronization.
 
 No decorative glass, gradient text, nested card grids, oversized rounded containers, ornamental animation, ambiguous loading zeros, or color-only status. The authenticated product never uses marketing hero composition.
 
-Desktop navigation starts with Today, Assistant, My work, Visual Studio and Library. Secondary destinations remain available in More and navigation search. History brings Results and Timeline together lower in the menu. Connections live inside Capabilities; Quality Checks and Monitoring are categories inside Settings, with no separate workspace-navigation entries. Open those operational surfaces only when selected; entering Settings must not run checks or monitoring actions. Motion should clarify selection, expansion and focus, stop after the transition and respect reduced-motion preferences. Security begins with Your access, Your data and Recent decisions; technical identifiers and maintenance controls require deliberate expansion.
+Desktop navigation starts with Today, Assistant and Library. Secondary destinations remain available in More and navigation search. History brings Results and Timeline together lower in the menu. Connections live inside Capabilities; Quality Checks and Monitoring are categories inside Settings, with no separate workspace-navigation entries. Open those operational surfaces only when selected; entering Settings must not run checks or monitoring actions. Motion should clarify selection, expansion and focus, stop after the transition and respect reduced-motion preferences. Security begins with Your access, Your data and Recent decisions; technical identifiers and maintenance controls require deliberate expansion.
 
 ## Research basis for the October 2026 revamp
 

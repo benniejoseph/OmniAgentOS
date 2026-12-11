@@ -403,7 +403,7 @@ describe("local Computer Use command binding", () => {
       transaction: vi.fn(async (operation: (sql: typeof transactionSql) => unknown) => operation(transactionSql)),
     }));
     await expect(executeLocalComputerCommand({
-      action: "open_asael", toolInput: { destination: "work" },
+      action: "open_asael", toolInput: { destination: "library" },
       executionId: "run-navigation:open", runId: "run-navigation",
       executionScope: boundExecutionScope("run-navigation"),
     })).rejects.toMatchObject({ name: "LocalComputerUnavailableError" });
@@ -450,7 +450,7 @@ describe("local Computer Use command binding", () => {
     { toolId: "local.macos.open_asael", status: "executing", dryRun: false, tenantId: "another-tenant" },
     { toolId: "local.macos.open_asael", status: "executing", dryRun: false, id: "another-execution" },
   ])("refuses a non-authorizing navigation execution at claim: %j", async (execution) => {
-    const input = { destination: "work" };
+    const input = { destination: "library" };
     claimSql("open_asael", input);
     mocks.getToolExecution.mockResolvedValueOnce({ id: "run-claim-open_asael:execution", tenantId: "tenant-binding-test", actorId: "actor-binding-test", ...execution });
     await expect(claimLocalComputerCommand(nativeSecurityContext(58))).rejects.toMatchObject({ code: "invalid_binding" });

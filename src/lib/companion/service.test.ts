@@ -81,6 +81,17 @@ describe("Companion service", () => {
     expect(reads.change).toHaveBeenCalledWith(expect.objectContaining({ tenantId: context.tenantId, actorId: context.actorId }), input, "fixture-save-a", { id: threadId, state: "available" });
   });
 
+  it("coerces the retired Work destination to Today on save and never emits it", async () => {
+    const reads = dependencies();
+    reads.change.mockImplementation(async (owner, change, key, check) => prepareCompanionChange(companionOwnerCoordinates(owner), undefined, undefined, change, key, check, now));
+    const legacy = { action: "save", expectedRevision: 0, preferences: { ...DEFAULT_COMPANION_PREFERENCES, defaultDestination: "work" } };
+    const saved = await saveCompanionPreferences(context, legacy, "legacy-save", reads);
+    expect(saved.snapshot.preferences.defaultDestination).toBe("today");
+    expect(saved.mutation?.preferences.defaultDestination).toBe("today");
+    expect(saved.destination).toEqual({ href: "/app", state: "configured" });
+    await expect(saveCompanionPreferences(context, { ...legacy, preferences: { ...legacy.preferences, defaultDestination: "history" } }, "bad", reads)).rejects.toMatchObject({ status: 400 });
+  });
+
   it("retains the current snapshot and old receipt separately when replaying a prior home selection", async () => {
     const reads = dependencies();
     const owner = companionOwnerCoordinates(context);
@@ -98,7 +109,7 @@ describe("Companion service", () => {
   it("uses existing default destination routes while preserving the independently saved home choice", async () => {
     const reads = dependencies();
     reads.getThread.mockResolvedValue(null);
-    for (const [destination, href] of [["today", "/app"], ["activity", "/app/activity"], ["work", "/app/projects"]] as const) {
+    for (const [destination, href] of [["today", "/app"], ["activity", "/app/activity"]] as const) {
       reads.read.mockResolvedValue({ ...current(), preferences: { ...current().preferences, defaultDestination: destination } });
       const result = await getCompanionPreferences(context, reads);
       expect(result.destination).toEqual({ href, state: "configured" });

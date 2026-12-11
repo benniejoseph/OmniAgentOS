@@ -291,8 +291,7 @@ export function assertMeetingReconciliationRead(received: readonly MeetingCommit
 }
 export function meetingResolutionReceiptHref(proposal: MeetingCommitmentProposal, phase: MeetingResolutionReconciliation["phases"][number]): string | undefined {
   const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-  if (phase.phase === "work_completed" && uuid.test(proposal.projectId) && phase.resourceId && uuid.test(phase.resourceId))
-    return `/app/projects?project=${encodeURIComponent(proposal.projectId)}&task=${encodeURIComponent(phase.resourceId)}`;
+  // Created work items no longer have a destination page, so only meeting receipts link.
   if (phase.phase === "meeting_completed" && proposal.meetingId.startsWith("meeting:") && uuid.test(proposal.meetingId.slice(8)) &&
     phase.resourceId?.startsWith(`${proposal.meetingId}:v`) && /^[1-9]\d*$/.test(phase.resourceId.slice(proposal.meetingId.length + 2)))
     return `/app/meetings/${encodeURIComponent(proposal.meetingId)}`;

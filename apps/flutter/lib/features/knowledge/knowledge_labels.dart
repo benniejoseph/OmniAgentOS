@@ -140,6 +140,6 @@ String memoryReadableContent(String content) {
   final role = memoryRoleContext(content);
   if (role == null) return content;
   return role.text.trim().isEmpty
-      ? 'No role notes saved yet. Add your responsibilities, working preferences and guidance in Work → My CSM role.'
+      ? 'No role notes are saved.'
       : role.text;
 }

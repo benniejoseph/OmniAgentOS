@@ -3,8 +3,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { closeDatabaseClient, getSql, runWithDatabaseActorScope } from "@/lib/db/client";
-import { createStudioProject } from "@/lib/studio/projects";
-import { studioProjectProfileDefaults } from "@/lib/studio/contracts";
+import { createWorkProjectFixture } from "./helpers/work-project-fixture";
 import type { SecurityContext } from "@/lib/security/types";
 import { initialSelfImprovementRuntime, selfImprovementRuntimeSchema, type ImprovementPhase } from "@/lib/self-improvement/runtime";
 import { createSelfImprovementPolicy } from "@/lib/self-improvement/policy";
@@ -64,7 +63,7 @@ candidate("Self-improvement separate daily and cycle budget PostgreSQL guards", 
     await scoped(actor, () => getSql()`SELECT * FROM omni_ensure_personal_workspace_v1(${tenantId},${actor.email})`);
     const context: SecurityContext = { tenantId, actorId: actor.email, source: "session", role: "operator",
       auth: { userId, email: actor.email, sessionId: "local-no-login", tenantName: "Budget regression" } };
-    const project = await scoped(actor, () => createStudioProject(context, { title: "Synthetic budget verification", profile: studioProjectProfileDefaults("ai-tech", "Budget boundaries") }, randomUUID()));
+    const project = await scoped(actor, () => createWorkProjectFixture(context, "Synthetic budget verification", randomUUID()));
     const repositoryId = String(100_000 + Number.parseInt(randomBytes(4).toString("hex"), 16));
     const configuration = await configureSelfImprovement({ ...owner, projectId: project.id, repositoryId,
       repository: { owner: "isolated", name: `budget-${repositoryId}`, defaultBranch: "main" }, policy, now });

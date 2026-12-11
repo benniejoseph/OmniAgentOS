@@ -15,7 +15,6 @@ import type { WorkflowLedger } from "@/lib/workflows/types";
 
 export type OperationJobType =
   | "self_improvement.cycle.tick"
-  | "studio.run.tick"
   | "availability.watch.check"
   | "workflow.tick"
   | "agent.execute"
@@ -44,7 +43,6 @@ export type OperationJobStatus =
 
 export const BACKGROUND_OPERATION_JOB_TYPES = [
   "self_improvement.cycle.tick",
-  "studio.run.tick",
   "availability.watch.check",
   "memory.consolidate",
   "capture.asset.process",
@@ -135,7 +133,6 @@ type OperationDispatchTenantSnapshotInput = {
 
 const ACTOR_PRIVATE_OPERATION_JOB_TYPES = new Set<OperationJobType>([
   "self_improvement.cycle.tick",
-  "studio.run.tick",
   "availability.watch.check",
   "conversation.summary.enrich",
   "market.events.backfill",

@@ -16,7 +16,6 @@ class ContentSearchFixtures(Fixtures):
         self.requests = []
         self.mode = "ready"
         self.held = {}
-        self.work_ready = False
         self.hold_connected = False
 
     def mutation(self, route, path):
@@ -26,18 +25,17 @@ class ContentSearchFixtures(Fixtures):
     def item(self, provider, page=False):
         identity, href, title, detail = {
             "conversations": (THREAD_ID, "/app/command?thread=" + THREAD_ID, "Report conversation", "Conversation"),
-            "work": ("project:search", "/app/projects?project=search&fromSearch=1", "Report project", "Project"),
             "memory": (MEMORY, "/app/memory?memory=" + quote(MEMORY, safe=""), "Report private memory", "Active private memory"),
             "library": (LIBRARY, "/app/capture?libraryItem=" + quote(LIBRARY, safe=""), "Report original file", "document · ready"),
         }[provider]
         return {"id": identity, "href": href, "title": title, "detail": detail, "updatedAt": STAMP}
 
     def group(self, provider, page=False):
-        labels = {"conversations": "Conversations", "work": "Work", "memory": "Private memory", "library": "Library"}
-        coverage = {"conversations": "Your conversation titles.", "work": "Your mapped projects and tasks in active workspaces.",
+        labels = {"conversations": "Conversations", "memory": "Private memory", "library": "Library"}
+        coverage = {"conversations": "Your conversation titles.",
                     "memory": "Your active private memories. Shared and historical memory are excluded.",
                     "library": "Your captures, recordings, transcripts, project artifacts and currently authorized indexed sources. Unindexed or revoked connections are excluded."}
-        unavailable = provider == "work" and not self.work_ready
+        unavailable = False
         item = self.item(provider)
         items = [] if unavailable or self.mode == "empty" else [item]
         if provider == "library" and page:
@@ -55,7 +53,7 @@ class ContentSearchFixtures(Fixtures):
 
     def body(self, query, provider=None, page=False):
         return {"query": query, "generatedAt": STAMP, "consistency": "live",
-                "groups": [self.group(key, page) for key in ([provider] if provider else ["conversations", "work", "memory", "library"])]}
+                "groups": [self.group(key, page) for key in ([provider] if provider else ["conversations", "memory", "library"])]}
 
     def route(self, route):
         parsed = urlsplit(route.request.url)
@@ -77,7 +75,7 @@ class ContentSearchFixtures(Fixtures):
             return self.fulfill(route, {"memory": {"id": MEMORY, "tenantId": self.session["context"]["tenantId"], "type": "fact", "tier": "semantic",
                 "title": "Exact private memory outside first page", "content": "Synthetic exact private detail. No retrieval or embedding ran.", "tags": [], "scope": "user", "source": "manual",
                 "importance": .7, "confidence": .9, "claimStatus": "active", "assertedBy": "user", "evidenceRefs": [], "createdAt": STAMP, "updatedAt": STAMP}})
-        if path.startswith("/api/content-search/work/") or path.startswith("/api/library/"):
+        if path.startswith("/api/library/"):
             self.requests.append({"path": path})
             if path == "/api/library/" + CONNECTED_SOURCE and self.hold_connected:
                 self.held["connected-exact"] = (route, {"error": "This exact result was deleted or access was revoked."}); return
