@@ -23,7 +23,6 @@
     "workspaceMaxBytes": 800000,
     "routeMaxBytes": {
       "/app/agents": 1100000,
-      "/app/markets": 1050000,
       "/app/missions": 1030000,
       "/app/missions/[id]": 1030000,
       "/app/command": 920000
