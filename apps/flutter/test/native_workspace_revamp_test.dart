@@ -4,14 +4,11 @@ import 'package:asael/app/theme/macos_app_theme.dart';
 import 'package:asael/app/theme/mobile_app_theme.dart';
 import 'package:asael/features/knowledge/knowledge.dart' hide Json;
 import 'package:asael/features/knowledge/knowledge_read_widgets.dart';
-import 'package:asael/features/projects/project_workspaces.dart';
-import 'package:asael/features/projects/projects.dart' hide Json;
 import 'package:asael/features/talk/talk.dart' hide Json;
 import 'package:asael/features/today/today.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'features/projects/projects_fixture.dart';
 import 'support/native_visual_capture.dart';
 
 class _TodayRepository extends Fake implements TodayRepository {}
@@ -130,14 +127,6 @@ void main() {
           generatedAt: DateTime(2026, 10, 30),
         ),
         threads: const [(id: 'thread-1', title: 'AI weekly outline')],
-        projects: const [
-          (
-            id: 'project-1',
-            title: 'Aanya fashion stories',
-            completed: 2,
-            total: 5,
-          ),
-        ],
       );
     addTearDown(controller.dispose);
     viewport(tester, const Size(390, 844));
@@ -187,172 +176,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.widgetWithText(SelectableText, title), findsOneWidget);
       expect(find.text('Done').hitTestable(), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.android),
-  );
-
-  testWidgets(
-    'Work retains search and selected overview across fold sizes without writes',
-    (tester) async {
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      final repository = WorkFixtureRepository();
-      final projects = [
-        fixtureProject(id: 'fashion', title: 'Aanya fashion stories'),
-        fixtureProject(id: 'ai-weekly', title: 'Doreish AI weekly'),
-      ];
-      final controller = ProjectsController(repository)
-        ..projects = projects
-        ..loaded = true
-        ..fresh = true;
-      addTearDown(controller.dispose);
-      Project? opened;
-      viewport(tester, const Size(900, 840));
-      await mount(
-        tester,
-        ProjectCollectionWorkspace(
-          controller: controller,
-          onOpen: (project) => opened = project,
-        ),
-      );
-      await tester.enterText(
-        find.byKey(const Key('mobile-project-search')),
-        'Doreish',
-      );
-      await tester.pumpAndSettle();
-      final listScroll = find.descendant(
-        of: find.byKey(const PageStorageKey('mobile-project-list')),
-        matching: find.byType(Scrollable),
-      );
-      final list = tester.state<ScrollableState>(listScroll);
-      await tester.tap(find.byKey(const ValueKey('mobile-project-ai-weekly')));
-      await tester.pumpAndSettle();
-      final preview = find.byKey(
-        const PageStorageKey('mobile-project-preview'),
-      );
-      expect(
-        find.descendant(of: preview, matching: find.text('Doreish AI weekly')),
-        findsOneWidget,
-      );
-      await captureNativeSurface(tester, _captureKey, 'work-unfolded');
-      viewport(tester, const Size(360, 800));
-      await tester.pumpAndSettle();
-      expect(
-        find
-            .descendant(of: preview, matching: find.text('Doreish AI weekly'))
-            .hitTestable(),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('mobile-project-preview-back')).hitTestable(),
-        findsOneWidget,
-      );
-      expect(find.byKey(const Key('mobile-project-search')), findsNothing);
-      await captureNativeSurface(tester, _captureKey, 'work-cover-detail');
-      await tester.tap(find.byKey(const Key('mobile-project-preview-back')));
-      await tester.pumpAndSettle();
-      expect(tester.state<ScrollableState>(listScroll), same(list));
-      expect(
-        tester
-            .widget<TextField>(find.byKey(const Key('mobile-project-search')))
-            .controller!
-            .text,
-        'Doreish',
-      );
-      expect(find.text('Aanya fashion stories'), findsNothing);
-      await captureNativeSurface(tester, _captureKey, 'work-cover');
-      viewport(tester, const Size(900, 840));
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<TextField>(find.byKey(const Key('mobile-project-search')))
-            .controller!
-            .text,
-        'Doreish',
-      );
-      expect(
-        find.descendant(of: preview, matching: find.text('Doreish AI weekly')),
-        findsOneWidget,
-      );
-      await tester.tap(find.text('Open project'));
-      expect(opened?.id, 'ai-weekly');
-      expect(repository.writes, 0);
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.android),
-  );
-
-  testWidgets(
-    'System Back closes only the folded project preview before leaving Work',
-    (tester) async {
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      final repository = WorkFixtureRepository();
-      final controller = ProjectsController(repository)
-        ..projects = [
-          fixtureProject(id: 'fashion', title: 'Aanya fashion stories'),
-          fixtureProject(id: 'ai-weekly', title: 'Doreish AI weekly'),
-        ]
-        ..loaded = true
-        ..fresh = true;
-      addTearDown(controller.dispose);
-      viewport(tester, const Size(900, 840));
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: MobileAppTheme.light(),
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: TextButton(
-                onPressed: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute<void>(
-                    builder: (_) => Material(
-                      child: ProjectCollectionWorkspace(
-                        controller: controller,
-                        onOpen: (_) => fail('Full project route must not open'),
-                      ),
-                    ),
-                  ),
-                ),
-                child: const Text('Open Work route'),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.tap(find.text('Open Work route'));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const Key('mobile-project-search')),
-        'Doreish',
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('mobile-project-ai-weekly')));
-      await tester.pumpAndSettle();
-      viewport(tester, const Size(360, 800));
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const Key('mobile-project-preview-back')).hitTestable(),
-        findsOneWidget,
-      );
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(
-        find.byKey(const Key('mobile-project-preview-back')),
-        findsNothing,
-      );
-      expect(
-        tester
-            .widget<TextField>(find.byKey(const Key('mobile-project-search')))
-            .controller!
-            .text,
-        'Doreish',
-      );
-      expect(find.text('Open Work route'), findsNothing);
-      expect(repository.writes, 0);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.text('Open Work route'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),

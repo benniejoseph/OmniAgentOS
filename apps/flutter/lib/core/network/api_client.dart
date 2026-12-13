@@ -1327,7 +1327,6 @@ Duration? _offlineProjectionMaxAge(String value) {
   if (_isPathWithin(path, '/api/today')) return const Duration(hours: 6);
   if (_isPathWithin(path, '/api/meetings')) return const Duration(hours: 12);
   if (const <String>{
-    '/api/projects',
     '/api/memory',
     '/api/knowledge',
     '/api/missions',

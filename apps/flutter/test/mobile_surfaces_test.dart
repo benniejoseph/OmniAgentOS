@@ -121,9 +121,6 @@ void main() {
           generatedAt: DateTime(2026, 9, 8),
         ),
         threads: const [(id: 'thread-1', title: 'Launch room')],
-        projects: const [
-          (id: 'project-1', title: 'Mobile launch', completed: 4, total: 6),
-        ],
       );
     addTearDown(controller.dispose);
 

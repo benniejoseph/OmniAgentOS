@@ -126,15 +126,13 @@ describe("governed native tool schemas", () => {
     expect(getGovernedTool("app.work_items.update")?.inputSchema).toMatchObject({
       required: ["projectId", "workItemId"],
     });
-    for (const id of ["app.projects.execution.control", "app.projects.artifacts.feedback"]) {
-      expect(getGovernedTool(id)).toMatchObject({ riskLevel: 2, approvalRequired: true });
+    // The retired project execution and CSM tools stay out of the governed registry.
+    for (const id of ["app.projects.plan", "app.projects.execution.control", "app.projects.artifacts.feedback", "app.csm.clients.list", "app.csm.role.update"]) {
+      expect(getGovernedTool(id)).toBeUndefined();
     }
   });
 
   it.each([
-    "app.csm.clients.update",
-    "app.csm.clients.sources.link",
-    "app.csm.clients.sources.unlink",
     "app.workspace_templates.instantiate",
   ])("allows %s as a reversible app mutation", (toolId) => {
     const tool = getGovernedTool(toolId)!;
@@ -153,7 +151,6 @@ describe("governed native tool schemas", () => {
     "app.workspace_templates.publish",
     "app.memory.shared.write",
     "app.communications.deliver",
-    "app.projects.execution.control",
     "app.projects.builder.release.production",
     "app.plugins.install",
     "app.settings.mcp.update",

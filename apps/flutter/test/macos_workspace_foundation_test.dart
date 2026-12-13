@@ -128,7 +128,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Workspaces'), findsOneWidget);
-    expect(find.text('My work'), findsOneWidget);
     expect(find.text('Capabilities'), findsNothing);
     expect(find.text('Automations'), findsNothing);
     expect(find.text('Connections'), findsNothing);
@@ -146,9 +145,9 @@ void main() {
       selected: true,
     );
 
-    await tester.tap(find.text('My work'));
+    await tester.tap(find.text('Library'));
     await tester.pumpAndSettle();
-    expect(find.text('Body My work'), findsOneWidget);
+    expect(find.text('Body Library'), findsOneWidget);
     expect(find.text('Capabilities'), findsNothing);
     await tester.tap(find.text('Extend & automate'));
     await tester.pumpAndSettle();
@@ -191,8 +190,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final projectsTile = find.byKey(
-      const ValueKey('macos-destination-/projects'),
+    final libraryTile = find.byKey(
+      const ValueKey('macos-destination-/knowledge'),
     );
     expect(find.text('Workspaces'), findsNothing);
     _expectDestinationSemantics(
@@ -204,19 +203,19 @@ void main() {
     );
     _expectDestinationSemantics(
       tester,
-      path: '/projects',
-      label: 'My work',
+      path: '/knowledge',
+      label: 'Library',
       hint: 'Open workspace with ⌘3',
       selected: false,
     );
 
-    await tester.tap(projectsTile);
+    await tester.tap(libraryTile);
     await tester.pumpAndSettle();
-    expect(find.text('Body My work'), findsOneWidget);
+    expect(find.text('Body Library'), findsOneWidget);
     _expectDestinationSemantics(
       tester,
-      path: '/projects',
-      label: 'My work',
+      path: '/knowledge',
+      label: 'Library',
       hint: 'Open workspace with ⌘3',
       selected: true,
     );

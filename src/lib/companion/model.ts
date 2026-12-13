@@ -2,7 +2,24 @@
 export const COMPANION_PREFERENCES_CONTRACT = "asael-companion-preferences:1" as const;
 export const COMPANION_INTENSITIES = ["quiet", "balanced", "expressive"] as const;
 export const COMPANION_MOTION = ["full", "reduced", "off"] as const;
-export const COMPANION_DESTINATIONS = ["assistant", "today", "activity", "work"] as const;
+export const COMPANION_DESTINATIONS = ["assistant", "today", "activity"] as const;
+/**
+ * "work" remains a legal stored value (immutable database CHECK) from before the
+ * My work page was retired. It is never emitted: reads and writes coerce it to Today.
+ */
+export function coerceLegacyCompanionDestination<T>(value: T): T | "today" { return value === "work" ? "today" : value; }
+/** Coerce the legacy destination inside an untrusted or stored preferences object without validating it. */
+export function coerceLegacyCompanionPreferences<T>(value: T): T {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  const record = value as Record<string, unknown>;
+  return record.defaultDestination === "work" ? { ...record, defaultDestination: "today" } as T : value;
+}
+/** Coerce the legacy destination in a raw save request before strict validation. */
+export function coerceLegacyCompanionChange(value: unknown): unknown {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  const record = value as Record<string, unknown>;
+  return "preferences" in record ? { ...record, preferences: coerceLegacyCompanionPreferences(record.preferences) } : value;
+}
 
 export type CompanionPreferences = {
   intensity: typeof COMPANION_INTENSITIES[number];

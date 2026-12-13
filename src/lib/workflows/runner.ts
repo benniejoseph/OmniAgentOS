@@ -1,3 +1,4 @@
+import { externalEmbeddingProvider } from "@/lib/rag/retrieval-embedding";
 import {
   WORKFLOW_EXECUTOR_TIMEOUT_MS,
   WORKFLOW_VERIFIER_TIMEOUT_MS,
@@ -1204,10 +1205,10 @@ async function executeStep(
         taskContextTokenLimit: WORKFLOW_CONTEXT_TASK_TOKEN_LIMIT,
       },
       ...(usageScope ? { usageScope } : {}),
-      ...(retrievalRuntimeModel.provider === "openai"
+      ...(retrievalRuntimeModel.provider === externalEmbeddingProvider()
         ? {
             embeddingPolicy: {
-              allowedExternalProviders: ["openai"] as const,
+              allowedExternalProviders: [externalEmbeddingProvider()] as const,
             },
           }
         : {}),

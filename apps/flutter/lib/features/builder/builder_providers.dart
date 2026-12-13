@@ -113,7 +113,7 @@ final builderControllerProvider = ChangeNotifierProvider.autoDispose
             'builder:$project',
             controller.initialize,
             classification: ReconciliationClass.freshness,
-            freshnessScope: '/projects',
+            freshnessScope: '/talk',
           );
       ref.onDispose(() {
         controller.invalidateAuthority(notify: false);

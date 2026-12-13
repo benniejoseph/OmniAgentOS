@@ -26,12 +26,8 @@ function sourceTarget(item: WorkspaceLibraryItem, href: string | null, sourceLin
     case "capture_recording": case "capture_transcript":
       return target.pathname === "/app/capture" && exactQuery({ recording: item.sourceId });
     case "source_item": return href === "/app/capture";
-    case "project_artifact": {
-      const project = target.searchParams.get("project");
-      // This route carries the legacy project ID, while scope.projectId can be canonical.
-      return target.pathname === "/app/projects" && Boolean(project) && exactQuery({ project: project!, artifact: item.sourceId }) &&
-        (!sourceLink || !item.openHref || new URL(item.openHref, "https://library.invalid").searchParams.get("project") === project);
-    }
+    // Project artifacts no longer have a destination page; only a null target is valid.
+    case "project_artifact": return false;
     case "mission_artifact":
       return Boolean(item.scope.missionId) && target.pathname === `/app/missions/${encodeURIComponent(item.scope.missionId!)}` &&
         (sourceLink ? exactQuery({}) : exactQuery({ artifact: item.sourceId }));
@@ -48,10 +44,7 @@ function relatedTarget(item: WorkspaceLibraryItem, link: WorkspaceLibraryItem["l
   if (link.kind === "mission") return link.href === `/app/missions/${encodeURIComponent(link.id)}`;
   if (link.kind === "work_item") return false;
   if (item.sourceAuthority === "mission_artifact") return link.href === `/app/missions/${encodeURIComponent(item.scope.missionId!)}`;
-  const target = new URL(link.href, "https://library.invalid");
-  const expectedProject = item.sourceAuthority === "project_artifact" && item.openHref
-    ? new URL(item.openHref, "https://library.invalid").searchParams.get("project") : link.id;
-  return target.pathname === "/app/projects" && !target.hash && target.searchParams.size === 1 && target.searchParams.get("project") === expectedProject;
+  return false;
 }
 
 export function readLibraryItem(value: unknown, tenantId: string, id?: string) {

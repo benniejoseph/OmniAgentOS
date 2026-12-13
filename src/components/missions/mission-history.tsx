@@ -67,7 +67,7 @@ export function MissionHistory() {
   if (reason || !owner?.tenantId || !owner.actorId) return <section className={styles.shell} aria-labelledby="mission-history-title">
     <h1 id="mission-history-title">Mission history</h1><p role="status">{reason || "Workspace history is unavailable until the account is confirmed."}</p>
     {status !== "loading" ? <button type="button" onClick={() => void refresh()}>Retry workspace access</button> : null}
-    <Link className={styles.button} href="/app/projects?view=execution">Back to Work</Link>
+    <Link className={styles.button} href="/app/history">Back to History</Link>
   </section>;
   return <HistoryWorkspace key={JSON.stringify([owner.tenantId, owner.actorId, session?.user?.id, role])} onRefreshAccess={() => void refresh()} />;
 }
@@ -109,7 +109,7 @@ function HistoryWorkspace({ onRefreshAccess }: { onRefreshAccess: () => void }) 
     <header className={styles.header}><div><p className={styles.eyebrow}>Work archive · read only</p><h1 id="mission-history-title">Mission history</h1>
       <p>Historical missions, decisions and recorded evidence. Continue current execution in Work.</p></div>
       <button type="button" onClick={onRefreshAccess}>Refresh account access</button>
-      <Link className={styles.button} href={returnTo}>{returnTo.startsWith("/app/results") ? "Back to Results" : returnTo.startsWith("/app/activity") ? "Back to Activity" : "Back to Work"}</Link></header>
+      <Link className={styles.button} href={returnTo}>{returnTo.startsWith("/app/results") ? "Back to Results" : returnTo.startsWith("/app/activity") ? "Back to Activity" : "Back to History"}</Link></header>
     <p className={styles.boundary}>Legacy completion is not verified success. Canonical Work status and its exact source identities are shown as returned.</p>
     <div className={styles.layout}>
       <section className={styles.ledger} aria-labelledby="history-list-title">
@@ -132,7 +132,7 @@ function HistoryWorkspace({ onRefreshAccess }: { onRefreshAccess: () => void }) 
       <section className={styles.record} aria-labelledby="history-record-title">
         <div className={styles.sectionHeader}><h2 id="history-record-title" ref={recordHeading} tabIndex={-1}>Mission record</h2>
           {selectedId ? <button type="button" onClick={() => navigate(undefined)}>Close mission record</button> : null}</div>
-        {list.denied ? <p className={styles.notice}>Current history access is unavailable. Retry the history list to recheck this account.</p> : selectedId ? <SelectedHistory key={selectedId} id={selectedId} onUnavailable={() => router.replace("/app/projects?view=execution")} /> : <p className={styles.empty}>Choose a historical mission to inspect its tasks, decisions and evidence.</p>}
+        {list.denied ? <p className={styles.notice}>Current history access is unavailable. Retry the history list to recheck this account.</p> : selectedId ? <SelectedHistory key={selectedId} id={selectedId} onUnavailable={() => router.replace("/app/history")} /> : <p className={styles.empty}>Choose a historical mission to inspect its tasks, decisions and evidence.</p>}
       </section>
     </div>
   </section>;

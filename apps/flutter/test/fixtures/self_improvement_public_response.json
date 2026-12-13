@@ -11,10 +11,10 @@
       "eventContract": "read_only:no_domain_mutation",
       "authoritySha256": "84dbf5ce80cff238fff9f90ef1b29df0e317957c5c10a006af253048dd3dd19b",
       "idempotencyKeySha256": null,
-      "outcomeSha256": "0150faa253679698f385757f6875561c344868c8c0a77c233074e906c28e0107",
+      "outcomeSha256": "31f69a0ff9c7442ad5b537b2895affd8089c139b8ad8e9a37281bf31b25f80c4",
       "resourceCount": 1,
       "occurredAt": "2026-10-26T12:00:00.000Z",
-      "receiptSha256": "49832a36797ec92366571c0125b47dfe4e2435fe07967384c695f5c892f955de"
+      "receiptSha256": "b35a78e3e87ea38720d0dc506f47e9d38e72853d55f368796d7b27cdb6d34474"
     },
     "configurations": [
       {
@@ -100,16 +100,16 @@
           "observations": [
             {
               "sourceKind": "source_file",
-              "sourceId": "src/components/studio/state.ts",
+              "sourceId": "src/components/capture/reindex-state.ts",
               "sourceSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
               "observedAt": "2026-10-26T12:00:00.000Z",
               "outcome": "needs_work",
-              "path": "src/components/studio/state.ts",
+              "path": "src/components/capture/reindex-state.ts",
               "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             }
           ],
-          "id": "self_signal_2164689b39a1a19a7d642d917fe67e2ff21a382a064bcc2eb5cae5a468abc7f4",
-          "signalSha256": "2164689b39a1a19a7d642d917fe67e2ff21a382a064bcc2eb5cae5a468abc7f4"
+          "id": "self_signal_4fc05c7ebd7d61fe8986456ba9d8bd10668bd3b028b493839a70704f26881196",
+          "signalSha256": "4fc05c7ebd7d61fe8986456ba9d8bd10668bd3b028b493839a70704f26881196"
         },
         "candidate": {
           "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -117,14 +117,14 @@
           "diffSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
           "changedFiles": [
             {
-              "path": "src/components/studio/state.ts",
+              "path": "src/components/capture/reindex-state.ts",
               "beforeSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
               "afterSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
             }
           ],
           "changedLines": 8,
           "architectureImpact": "minor",
-          "candidateSha256": "b439397ee2cc67e7680af0e6478e7f50d9b58f783d2c2d6400e4c460da5682e2"
+          "candidateSha256": "ef764e14fc415a88322a123f266bedc3dd593598a5a5e1fe8879a772a57ca5d9"
         },
         "validation": {
           "scope": {
@@ -138,8 +138,8 @@
             "baseRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
           },
           "policySha256": "1a8acb505a31840c56f5a5efe5b1cb2e6a36ff17759793ce272f4669ba148ecd",
-          "signalSha256": "2164689b39a1a19a7d642d917fe67e2ff21a382a064bcc2eb5cae5a468abc7f4",
-          "candidateSha256": "b439397ee2cc67e7680af0e6478e7f50d9b58f783d2c2d6400e4c460da5682e2",
+          "signalSha256": "4fc05c7ebd7d61fe8986456ba9d8bd10668bd3b028b493839a70704f26881196",
+          "candidateSha256": "ef764e14fc415a88322a123f266bedc3dd593598a5a5e1fe8879a772a57ca5d9",
           "candidateRevision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "workspaceSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
           "checks": [
@@ -208,19 +208,19 @@
             "failedCases": 1,
             "completedAt": "2026-10-26T12:00:00.000Z"
           },
-          "validationSha256": "7e6292f430799d6288ea56d976ee47d300efaa2165603c86aad047a14f67fc4e"
+          "validationSha256": "756e01d03b51e3c624342e22c8e35949b4f4ef318d8060d8774d327bcd54c67f"
         },
         "approval": {
           "approvalId": "fixture-approval",
           "tenantId": "default",
           "ownerActorId": "actor:11111111-1111-4111-8111-111111111111",
-          "candidateSha256": "b439397ee2cc67e7680af0e6478e7f50d9b58f783d2c2d6400e4c460da5682e2",
+          "candidateSha256": "ef764e14fc415a88322a123f266bedc3dd593598a5a5e1fe8879a772a57ca5d9",
           "policySha256": "1a8acb505a31840c56f5a5efe5b1cb2e6a36ff17759793ce272f4669ba148ecd",
-          "validationSha256": "7e6292f430799d6288ea56d976ee47d300efaa2165603c86aad047a14f67fc4e",
+          "validationSha256": "756e01d03b51e3c624342e22c8e35949b4f4ef318d8060d8774d327bcd54c67f",
           "decision": "approved",
           "approvedAt": "2026-10-26T12:00:00.000Z",
           "expiresAt": "2026-10-26T16:00:00.000Z",
-          "receiptSha256": "f497e7f186a7e145fc44d7f7f241c0823dcd688c0b90efdf0e9296d15b90997b"
+          "receiptSha256": "25e2bd2440610a851a9cc744ccc283af8c535a561e71453193b49a30ebbe1362"
         },
         "release": {
           "releaseId": "fixture-release",
@@ -241,20 +241,20 @@
           "mergedTree": "dddddddddddddddddddddddddddddddddddddddd",
           "pullRequestUrl": "https://github.com/benniejoseph/omniagentos/pull/1",
           "mergeEvidenceSha256": "d9e2c9362c05d038bcf7a6c9adfb4921a55e9b0ced4c15500dea091c0ed4916e",
-          "candidateSha256": "b439397ee2cc67e7680af0e6478e7f50d9b58f783d2c2d6400e4c460da5682e2",
+          "candidateSha256": "ef764e14fc415a88322a123f266bedc3dd593598a5a5e1fe8879a772a57ca5d9",
           "policySha256": "1a8acb505a31840c56f5a5efe5b1cb2e6a36ff17759793ce272f4669ba148ecd",
-          "validationSha256": "7e6292f430799d6288ea56d976ee47d300efaa2165603c86aad047a14f67fc4e",
+          "validationSha256": "756e01d03b51e3c624342e22c8e35949b4f4ef318d8060d8774d327bcd54c67f",
           "runner": "asael_paired_production",
-          "releaseBindingSha256": "e326b443d17fc189ae2d7ebe018953f87c0b005e630de46a9e525bf81281e501"
+          "releaseBindingSha256": "50828b5f6ad3a4c63ec415e5c96efcce5bfd6c7579f3bacd5ef40723a583d30e"
         },
         "releaseReceipt": {
-          "releaseBindingSha256": "e326b443d17fc189ae2d7ebe018953f87c0b005e630de46a9e525bf81281e501",
+          "releaseBindingSha256": "50828b5f6ad3a4c63ec415e5c96efcce5bfd6c7579f3bacd5ef40723a583d30e",
           "outcome": "deployed",
           "webRevision": "cccccccccccccccccccccccccccccccccccccccc",
           "workerRevision": "cccccccccccccccccccccccccccccccccccccccc",
           "manifestSha256": "3333333333333333333333333333333333333333333333333333333333333333",
           "healthEvidenceSha256": "4444444444444444444444444444444444444444444444444444444444444444",
-          "behaviorEvidenceSha256": "7e6292f430799d6288ea56d976ee47d300efaa2165603c86aad047a14f67fc4e",
+          "behaviorEvidenceSha256": "756e01d03b51e3c624342e22c8e35949b4f4ef318d8060d8774d327bcd54c67f",
           "evidenceSha256": "6666666666666666666666666666666666666666666666666666666666666666",
           "recordedAt": "2026-10-26T12:00:00.000Z"
         },
@@ -271,6 +271,7 @@
         "controllerHold": null,
         "phase": "done",
         "summary": "The connection limit repair passed its focused checks and was released.",
+        "advanceTimeoutMs": 240000,
         "agentRuns": [
           {
             "phase": "inspect",
@@ -298,9 +299,9 @@
           "disposition": "routine",
           "reasons": [],
           "protectedFiles": [],
-          "candidateSha256": "b439397ee2cc67e7680af0e6478e7f50d9b58f783d2c2d6400e4c460da5682e2",
+          "candidateSha256": "ef764e14fc415a88322a123f266bedc3dd593598a5a5e1fe8879a772a57ca5d9",
           "policySha256": "1a8acb505a31840c56f5a5efe5b1cb2e6a36ff17759793ce272f4669ba148ecd",
-          "classificationSha256": "62b01ee91f811c935cd1e990533bd4e9644f475f5e74181ffc77d7b0b6ecd657"
+          "classificationSha256": "29282763e915d4604492020f8542913422ab95d7b3144cdaaa0cf0806ccf1b05"
         },
         "approvalExpired": false,
         "approvalRenewalAvailable": false,
@@ -331,10 +332,10 @@
       "eventContract": "read_only:no_domain_mutation",
       "authoritySha256": "84dbf5ce80cff238fff9f90ef1b29df0e317957c5c10a006af253048dd3dd19b",
       "idempotencyKeySha256": null,
-      "outcomeSha256": "98b7bc2964f3a5c4fb1113794d78e1dd962da7e5bcb5f2344c6a23994eb0096b",
+      "outcomeSha256": "7fef7c0b6f36a30a3cc04c7cd593d70b07e2ac50ce31cbfab1a70a2e0b587f1b",
       "resourceCount": 1,
       "occurredAt": "2026-10-26T12:00:00.000Z",
-      "receiptSha256": "c3df89c8a12b333e1778f07329a16f6ae3085db800384a8c2da25c0f9d57d890"
+      "receiptSha256": "539a58c397e6cc0d370bd287dc5a0a58d2496bee633ca3c478f6017a058da702"
     },
     "cycle": {
       "id": "self_cycle_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -383,16 +384,16 @@
         "observations": [
           {
             "sourceKind": "source_file",
-            "sourceId": "src/components/studio/state.ts",
+            "sourceId": "src/components/capture/reindex-state.ts",
             "sourceSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
             "observedAt": "2026-10-26T12:00:00.000Z",
             "outcome": "needs_work",
-            "path": "src/components/studio/state.ts",
+            "path": "src/components/capture/reindex-state.ts",
             "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
           }
         ],
-        "id": "self_signal_2164689b39a1a19a7d642d917fe67e2ff21a382a064bcc2eb5cae5a468abc7f4",
-        "signalSha256": "2164689b39a1a19a7d642d917fe67e2ff21a382a064bcc2eb5cae5a468abc7f4"
+        "id": "self_signal_4fc05c7ebd7d61fe8986456ba9d8bd10668bd3b028b493839a70704f26881196",
+        "signalSha256": "4fc05c7ebd7d61fe8986456ba9d8bd10668bd3b028b493839a70704f26881196"
       },
       "candidate": {
         "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -400,14 +401,14 @@
         "diffSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
         "changedFiles": [
           {
-            "path": "src/components/studio/state.ts",
+            "path": "src/components/capture/reindex-state.ts",
             "beforeSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
             "afterSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
           }
         ],
         "changedLines": 8,
         "architectureImpact": "minor",
-        "candidateSha256": "b439397ee2cc67e7680af0e6478e7f50d9b58f783d2c2d6400e4c460da5682e2"
+        "candidateSha256": "ef764e14fc415a88322a123f266bedc3dd593598a5a5e1fe8879a772a57ca5d9"
       },
       "validation": {
         "scope": {
@@ -421,8 +422,8 @@
           "baseRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         },
         "policySha256": "1a8acb505a31840c56f5a5efe5b1cb2e6a36ff17759793ce272f4669ba148ecd",
-        "signalSha256": "2164689b39a1a19a7d642d917fe67e2ff21a382a064bcc2eb5cae5a468abc7f4",
-        "candidateSha256": "b439397ee2cc67e7680af0e6478e7f50d9b58f783d2c2d6400e4c460da5682e2",
+        "signalSha256": "4fc05c7ebd7d61fe8986456ba9d8bd10668bd3b028b493839a70704f26881196",
+        "candidateSha256": "ef764e14fc415a88322a123f266bedc3dd593598a5a5e1fe8879a772a57ca5d9",
         "candidateRevision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "workspaceSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
         "checks": [
@@ -491,19 +492,19 @@
           "failedCases": 1,
           "completedAt": "2026-10-26T12:00:00.000Z"
         },
-        "validationSha256": "7e6292f430799d6288ea56d976ee47d300efaa2165603c86aad047a14f67fc4e"
+        "validationSha256": "756e01d03b51e3c624342e22c8e35949b4f4ef318d8060d8774d327bcd54c67f"
       },
       "approval": {
         "approvalId": "fixture-approval",
         "tenantId": "default",
         "ownerActorId": "actor:11111111-1111-4111-8111-111111111111",
-        "candidateSha256": "b439397ee2cc67e7680af0e6478e7f50d9b58f783d2c2d6400e4c460da5682e2",
+        "candidateSha256": "ef764e14fc415a88322a123f266bedc3dd593598a5a5e1fe8879a772a57ca5d9",
         "policySha256": "1a8acb505a31840c56f5a5efe5b1cb2e6a36ff17759793ce272f4669ba148ecd",
-        "validationSha256": "7e6292f430799d6288ea56d976ee47d300efaa2165603c86aad047a14f67fc4e",
+        "validationSha256": "756e01d03b51e3c624342e22c8e35949b4f4ef318d8060d8774d327bcd54c67f",
         "decision": "approved",
         "approvedAt": "2026-10-26T12:00:00.000Z",
         "expiresAt": "2026-10-26T16:00:00.000Z",
-        "receiptSha256": "f497e7f186a7e145fc44d7f7f241c0823dcd688c0b90efdf0e9296d15b90997b"
+        "receiptSha256": "25e2bd2440610a851a9cc744ccc283af8c535a561e71453193b49a30ebbe1362"
       },
       "release": {
         "releaseId": "fixture-release",
@@ -524,20 +525,20 @@
         "mergedTree": "dddddddddddddddddddddddddddddddddddddddd",
         "pullRequestUrl": "https://github.com/benniejoseph/omniagentos/pull/1",
         "mergeEvidenceSha256": "d9e2c9362c05d038bcf7a6c9adfb4921a55e9b0ced4c15500dea091c0ed4916e",
-        "candidateSha256": "b439397ee2cc67e7680af0e6478e7f50d9b58f783d2c2d6400e4c460da5682e2",
+        "candidateSha256": "ef764e14fc415a88322a123f266bedc3dd593598a5a5e1fe8879a772a57ca5d9",
         "policySha256": "1a8acb505a31840c56f5a5efe5b1cb2e6a36ff17759793ce272f4669ba148ecd",
-        "validationSha256": "7e6292f430799d6288ea56d976ee47d300efaa2165603c86aad047a14f67fc4e",
+        "validationSha256": "756e01d03b51e3c624342e22c8e35949b4f4ef318d8060d8774d327bcd54c67f",
         "runner": "asael_paired_production",
-        "releaseBindingSha256": "e326b443d17fc189ae2d7ebe018953f87c0b005e630de46a9e525bf81281e501"
+        "releaseBindingSha256": "50828b5f6ad3a4c63ec415e5c96efcce5bfd6c7579f3bacd5ef40723a583d30e"
       },
       "releaseReceipt": {
-        "releaseBindingSha256": "e326b443d17fc189ae2d7ebe018953f87c0b005e630de46a9e525bf81281e501",
+        "releaseBindingSha256": "50828b5f6ad3a4c63ec415e5c96efcce5bfd6c7579f3bacd5ef40723a583d30e",
         "outcome": "deployed",
         "webRevision": "cccccccccccccccccccccccccccccccccccccccc",
         "workerRevision": "cccccccccccccccccccccccccccccccccccccccc",
         "manifestSha256": "3333333333333333333333333333333333333333333333333333333333333333",
         "healthEvidenceSha256": "4444444444444444444444444444444444444444444444444444444444444444",
-        "behaviorEvidenceSha256": "7e6292f430799d6288ea56d976ee47d300efaa2165603c86aad047a14f67fc4e",
+        "behaviorEvidenceSha256": "756e01d03b51e3c624342e22c8e35949b4f4ef318d8060d8774d327bcd54c67f",
         "evidenceSha256": "6666666666666666666666666666666666666666666666666666666666666666",
         "recordedAt": "2026-10-26T12:00:00.000Z"
       },
@@ -554,6 +555,7 @@
       "controllerHold": null,
       "phase": "done",
       "summary": "The connection limit repair passed its focused checks and was released.",
+      "advanceTimeoutMs": 240000,
       "agentRuns": [
         {
           "phase": "inspect",
@@ -581,9 +583,9 @@
         "disposition": "routine",
         "reasons": [],
         "protectedFiles": [],
-        "candidateSha256": "b439397ee2cc67e7680af0e6478e7f50d9b58f783d2c2d6400e4c460da5682e2",
+        "candidateSha256": "ef764e14fc415a88322a123f266bedc3dd593598a5a5e1fe8879a772a57ca5d9",
         "policySha256": "1a8acb505a31840c56f5a5efe5b1cb2e6a36ff17759793ce272f4669ba148ecd",
-        "classificationSha256": "62b01ee91f811c935cd1e990533bd4e9644f475f5e74181ffc77d7b0b6ecd657"
+        "classificationSha256": "29282763e915d4604492020f8542913422ab95d7b3144cdaaa0cf0806ccf1b05"
       },
       "approvalExpired": false,
       "approvalRenewalAvailable": false,
@@ -628,7 +630,7 @@
         "tenantId": "default",
         "actorId": "owner@example.test",
         "title": "Asael improvements",
-        "objective": "Investigate and repair the observed Studio connection limit defect.",
+        "objective": "Investigate and repair the observed capture reindex defect.",
         "status": "active",
         "autonomyMode": "supervised",
         "executionStatus": "idle",
@@ -672,10 +674,10 @@
       "eventContract": "read_only:no_domain_mutation",
       "authoritySha256": "84dbf5ce80cff238fff9f90ef1b29df0e317957c5c10a006af253048dd3dd19b",
       "idempotencyKeySha256": null,
-      "outcomeSha256": "1055a0d85b6267f720f8005fac361da86f07ff798b9a5cd159e64dfdd35429dc",
+      "outcomeSha256": "ef6c0dbd5da0da13702b21674d0f129a3f4625b90f9d41102a91a7f8074aae73",
       "resourceCount": 1,
       "occurredAt": "2026-10-26T12:00:00.000Z",
-      "receiptSha256": "90dcacd4bf815358d04f5e0659ec67b3b0796208d9ba0754c70e3870ff2b0b53"
+      "receiptSha256": "2139727ab4e332c238bfc0d2ea0767ae5d7d84eea204eef59caf12d8a164ddb2"
     }
   },
   "nativeCycle": {
@@ -725,16 +727,16 @@
       "observations": [
         {
           "sourceKind": "source_file",
-          "sourceId": "src/components/studio/state.ts",
+          "sourceId": "src/components/capture/reindex-state.ts",
           "sourceSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "observedAt": "2026-10-26T12:00:00.000Z",
           "outcome": "needs_work",
-          "path": "src/components/studio/state.ts",
+          "path": "src/components/capture/reindex-state.ts",
           "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         }
       ],
-      "id": "self_signal_2164689b39a1a19a7d642d917fe67e2ff21a382a064bcc2eb5cae5a468abc7f4",
-      "signalSha256": "2164689b39a1a19a7d642d917fe67e2ff21a382a064bcc2eb5cae5a468abc7f4"
+      "id": "self_signal_4fc05c7ebd7d61fe8986456ba9d8bd10668bd3b028b493839a70704f26881196",
+      "signalSha256": "4fc05c7ebd7d61fe8986456ba9d8bd10668bd3b028b493839a70704f26881196"
     },
     "candidate": {
       "releaseTarget": "macos_app",
@@ -760,9 +762,9 @@
     "validation": {
       "native": {
         "requestId": "self_native_dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-        "requestSha256": "0b6b57d3189eaaf8340e88e0396c1cb59ca5a1b64baa89ea326e973dcef9635a",
+        "requestSha256": "4111d48a191a4419b08b7788682f13cef4d1b9e95d3a86b302cd93e2af0b9f63",
         "snapshotSha256": "2c7a11ed9a17d4f53d16b3ecf815720b5c3450a9600914ba3a34e6202f808050",
-        "receiptSha256": "b142ae84d1ba61792b55f2f3b7045a51b0a83315409aa47b094dc4746222aaaa",
+        "receiptSha256": "b57dffc4ebc70f74b11e0d07088682176400880bf68d23d3fab58a3128e766ae",
         "artifact": {
           "artifactId": "native-artifact-fixture",
           "unsignedBundleSha256": "4444444444444444444444444444444444444444444444444444444444444444",
@@ -771,9 +773,9 @@
           "buildNumber": "117",
           "sourceManifestSha256": "faef3f20e46b1cb6789b24ece203bfd98c2429cd0bd6bf5f5960919d13dec240",
           "toolchainSha256": "5555555555555555555555555555555555555555555555555555555555555555",
-          "builderProfileSha256": "474b09b5086bc0e1a1328ac03d64b22ea80e2f367a35085a06e065cf4216bd18",
+          "builderProfileSha256": "a8ebaa8102cecd2b41d6057ecc1ee8d96b7a9b59254a2fc90cae100e6b5ceb97",
           "architecture": "arm64",
-          "artifactSha256": "7e913e6044baed75bc48114f78ec7eb8dc523560026893986eebb7cfa485214c"
+          "artifactSha256": "fd127c8282417cb89adbf5e0c3b7b7ba1e3f70da860d54819f73926398d81278"
         },
         "installedBaseline": {
           "bundleIdentifier": "app.omniagent.omniagent",
@@ -802,7 +804,7 @@
         "baseRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       },
       "policySha256": "1a8acb505a31840c56f5a5efe5b1cb2e6a36ff17759793ce272f4669ba148ecd",
-      "signalSha256": "2164689b39a1a19a7d642d917fe67e2ff21a382a064bcc2eb5cae5a468abc7f4",
+      "signalSha256": "4fc05c7ebd7d61fe8986456ba9d8bd10668bd3b028b493839a70704f26881196",
       "candidateSha256": "633aa3dabfc24e3b3c75099479d81b9750e1459fd32e392f91ec5add6558a64e",
       "candidateRevision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "workspaceSha256": "faef3f20e46b1cb6789b24ece203bfd98c2429cd0bd6bf5f5960919d13dec240",
@@ -886,29 +888,29 @@
         "failedCases": 1,
         "completedAt": "2026-10-26T12:00:00.000Z"
       },
-      "validationSha256": "4874d5b79acc2a7ccc0577ef0caff6f0c326473a966ccd21b49cebfd3d20f23a"
+      "validationSha256": "e1b6fd9743d8e96d0fd792f936870b9f6e54891dbc5c2988fd432d3be8a34585"
     },
     "approval": {
       "approvalId": "fixture-approval",
-      "nativeArtifactSha256": "7e913e6044baed75bc48114f78ec7eb8dc523560026893986eebb7cfa485214c",
+      "nativeArtifactSha256": "fd127c8282417cb89adbf5e0c3b7b7ba1e3f70da860d54819f73926398d81278",
       "nativeBaselineSha256": "9e9a486d93251fe13de281f073358683eb90853eeb5c241e20276bcc9be52ab6",
       "tenantId": "default",
       "ownerActorId": "actor:11111111-1111-4111-8111-111111111111",
       "candidateSha256": "633aa3dabfc24e3b3c75099479d81b9750e1459fd32e392f91ec5add6558a64e",
       "policySha256": "1a8acb505a31840c56f5a5efe5b1cb2e6a36ff17759793ce272f4669ba148ecd",
-      "validationSha256": "4874d5b79acc2a7ccc0577ef0caff6f0c326473a966ccd21b49cebfd3d20f23a",
+      "validationSha256": "e1b6fd9743d8e96d0fd792f936870b9f6e54891dbc5c2988fd432d3be8a34585",
       "decision": "approved",
       "approvedAt": "2026-10-26T12:00:00.000Z",
       "expiresAt": "2026-10-26T16:00:00.000Z",
-      "receiptSha256": "3708e58a5d2e73251122e8b286a7ad8672da9c169fba4d8c270a3dc7c798913d"
+      "receiptSha256": "84c9ed1b07c29c0a6304568cfbf89e7bc135728353d769078501049988f3adc8"
     },
     "release": {
       "releaseTarget": "macos_app",
       "native": {
         "requestId": "self_native_dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-        "requestSha256": "0b6b57d3189eaaf8340e88e0396c1cb59ca5a1b64baa89ea326e973dcef9635a",
+        "requestSha256": "4111d48a191a4419b08b7788682f13cef4d1b9e95d3a86b302cd93e2af0b9f63",
         "snapshotSha256": "2c7a11ed9a17d4f53d16b3ecf815720b5c3450a9600914ba3a34e6202f808050",
-        "receiptSha256": "b142ae84d1ba61792b55f2f3b7045a51b0a83315409aa47b094dc4746222aaaa",
+        "receiptSha256": "b57dffc4ebc70f74b11e0d07088682176400880bf68d23d3fab58a3128e766ae",
         "artifact": {
           "artifactId": "native-artifact-fixture",
           "unsignedBundleSha256": "4444444444444444444444444444444444444444444444444444444444444444",
@@ -917,9 +919,9 @@
           "buildNumber": "117",
           "sourceManifestSha256": "faef3f20e46b1cb6789b24ece203bfd98c2429cd0bd6bf5f5960919d13dec240",
           "toolchainSha256": "5555555555555555555555555555555555555555555555555555555555555555",
-          "builderProfileSha256": "474b09b5086bc0e1a1328ac03d64b22ea80e2f367a35085a06e065cf4216bd18",
+          "builderProfileSha256": "a8ebaa8102cecd2b41d6057ecc1ee8d96b7a9b59254a2fc90cae100e6b5ceb97",
           "architecture": "arm64",
-          "artifactSha256": "7e913e6044baed75bc48114f78ec7eb8dc523560026893986eebb7cfa485214c"
+          "artifactSha256": "fd127c8282417cb89adbf5e0c3b7b7ba1e3f70da860d54819f73926398d81278"
         },
         "installedBaseline": {
           "bundleIdentifier": "app.omniagent.omniagent",
@@ -936,7 +938,7 @@
           "workerRevision": "1111111111111111111111111111111111111111",
           "manifestSha256": "6666666666666666666666666666666666666666666666666666666666666666"
         },
-        "approvalSha256": "3708e58a5d2e73251122e8b286a7ad8672da9c169fba4d8c270a3dc7c798913d"
+        "approvalSha256": "84c9ed1b07c29c0a6304568cfbf89e7bc135728353d769078501049988f3adc8"
       },
       "releaseId": "fixture-release",
       "scope": {
@@ -958,13 +960,13 @@
       "mergeEvidenceSha256": "d9e2c9362c05d038bcf7a6c9adfb4921a55e9b0ced4c15500dea091c0ed4916e",
       "candidateSha256": "633aa3dabfc24e3b3c75099479d81b9750e1459fd32e392f91ec5add6558a64e",
       "policySha256": "1a8acb505a31840c56f5a5efe5b1cb2e6a36ff17759793ce272f4669ba148ecd",
-      "validationSha256": "4874d5b79acc2a7ccc0577ef0caff6f0c326473a966ccd21b49cebfd3d20f23a",
+      "validationSha256": "e1b6fd9743d8e96d0fd792f936870b9f6e54891dbc5c2988fd432d3be8a34585",
       "runner": "asael_macos_publisher",
-      "releaseBindingSha256": "bbe1ad9143af3db73a4a2524e58ca7c9b5fa7cc187234786b8f3d39d1218c506"
+      "releaseBindingSha256": "844ee7ce383f3ff3438c4bfaca89ebefbdc28055a67d590e3f93b87d0237c02c"
     },
     "releaseReceipt": {
       "nativeInstall": {
-        "artifactSha256": "7e913e6044baed75bc48114f78ec7eb8dc523560026893986eebb7cfa485214c",
+        "artifactSha256": "fd127c8282417cb89adbf5e0c3b7b7ba1e3f70da860d54819f73926398d81278",
         "baselineSha256": "9e9a486d93251fe13de281f073358683eb90853eeb5c241e20276bcc9be52ab6",
         "unsignedBundleSha256": "4444444444444444444444444444444444444444444444444444444444444444",
         "installedBundleSha256": "7777777777777777777777777777777777777777777777777777777777777777",
@@ -976,13 +978,13 @@
         "startupEvidenceSha256": "9999999999999999999999999999999999999999999999999999999999999999",
         "installationReceiptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       },
-      "releaseBindingSha256": "bbe1ad9143af3db73a4a2524e58ca7c9b5fa7cc187234786b8f3d39d1218c506",
+      "releaseBindingSha256": "844ee7ce383f3ff3438c4bfaca89ebefbdc28055a67d590e3f93b87d0237c02c",
       "outcome": "deployed",
       "webRevision": "1111111111111111111111111111111111111111",
       "workerRevision": "1111111111111111111111111111111111111111",
       "manifestSha256": "6666666666666666666666666666666666666666666666666666666666666666",
       "healthEvidenceSha256": "4444444444444444444444444444444444444444444444444444444444444444",
-      "behaviorEvidenceSha256": "4874d5b79acc2a7ccc0577ef0caff6f0c326473a966ccd21b49cebfd3d20f23a",
+      "behaviorEvidenceSha256": "e1b6fd9743d8e96d0fd792f936870b9f6e54891dbc5c2988fd432d3be8a34585",
       "evidenceSha256": "6666666666666666666666666666666666666666666666666666666666666666",
       "recordedAt": "2026-10-26T12:00:00.000Z"
     },
@@ -999,6 +1001,7 @@
     "controllerHold": null,
     "phase": "done",
     "summary": "The signed Mac repair was installed and startup was verified.",
+    "advanceTimeoutMs": 240000,
     "agentRuns": [
       {
         "phase": "inspect",

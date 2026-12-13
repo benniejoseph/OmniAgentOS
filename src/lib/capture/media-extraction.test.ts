@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   structured: vi.fn(),
 }));
 
-vi.mock("@/lib/config", () => ({ AGENT_MODEL: "gpt-5" }));
+vi.mock("@/lib/config", () => ({ AGENT_MODEL: "gpt-5", isGeminiOnlyDeployment: () => false }));
 vi.mock("@/lib/openai/client", () => ({
   createStructuredResponse: mocks.structured,
 }));

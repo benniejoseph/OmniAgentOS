@@ -5,23 +5,16 @@ import 'package:asael/features/meetings/meetings.dart';
 import 'package:asael/features/meetings/meetings_action_controller.dart';
 import 'package:asael/features/meetings/meetings_action_widgets.dart';
 import 'package:asael/features/meetings/meetings_draft_store.dart';
-import 'package:asael/features/meetings/meetings_project_selector.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'meetings_test_support.dart';
 
-Future<List<MeetingProjectChoice>> _projects(CancelToken _) async => const [
-  MeetingProjectChoice('project:review', 'Release review project'),
-];
-
 Future<void> _mount(
   WidgetTester tester,
   MeetingActionController actions, {
   Meeting? base,
-  MeetingProjectLoader loader = _projects,
   double scale = 1,
 }) async {
   await tester.pumpWidget(
@@ -48,7 +41,6 @@ Future<void> _mount(
                         base: base,
                         stillCurrent: () => actions.available,
                         refresh: () async => true,
-                        projectLoader: loader,
                       ),
                     ),
                   ),
@@ -80,7 +72,7 @@ Future<void> _enter(WidgetTester tester, Finder finder, String value) async {
 
 void main() {
   testWidgets(
-    'phone at 200 percent submits reviewed participant consent and a selected project through the existing controller',
+    'phone at 200 percent submits reviewed participant consent through the existing controller',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -101,8 +93,6 @@ void main() {
         'Reviewed native meeting',
       );
       await tester.testTextInput.receiveAction(TextInputAction.done);
-      await _tap(tester, find.byKey(const ValueKey('meeting-project:null')));
-      await _tap(tester, find.text('Release review project').last);
       await _tap(tester, find.byKey(const Key('meeting-add-participant')));
       final person =
           (actions.draft['body']['participants'] as List).single as Map;
@@ -129,7 +119,7 @@ void main() {
       await _tap(tester, find.text('Create reviewed meeting'));
       expect(repository.writes, 1);
       final body = repository.submissions.single.body;
-      expect(body['projectId'], 'project:review');
+      expect(body['projectId'], isNull);
       final saved = (body['participants'] as List).single as Map;
       expect(saved['participantId'], id);
       expect(saved['displayName'], 'Reviewed participant');
@@ -275,55 +265,8 @@ void main() {
   );
 
   testWidgets(
-    'failed project choice refresh retains a saved project without changing the draft',
+    'visible draft fields are fenced on current-owner replacement',
     (tester) async {
-      var fail = false;
-      Future<List<MeetingProjectChoice>> loader(CancelToken _) async {
-        if (fail) {
-          throw StateError('Unavailable');
-        }
-        return const [
-          MeetingProjectChoice('project:review', 'Release review project'),
-        ];
-      }
-
-      final repository = FakeMeetingsRepository();
-      final actions = MeetingActionController(
-        repository,
-        MemoryMeetingDraftStore(),
-        meetingTestId,
-      );
-      await actions.initialize();
-      await _mount(
-        tester,
-        actions,
-        base: Meeting.fromJson({
-          ...meetingJson(),
-          'projectId': 'project:review',
-        }),
-        loader: loader,
-      );
-      fail = true;
-      await _tap(tester, find.byKey(const Key('meeting-refresh-projects')));
-      expect(
-        find.textContaining('Project choices could not be refreshed'),
-        findsOneWidget,
-      );
-      expect(find.text('Saved project · project:review'), findsOneWidget);
-      expect(actions.draft, isEmpty);
-      expect(repository.writes, 0);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-      actions.dispose();
-    },
-    variant: const TargetPlatformVariant({TargetPlatform.linux}),
-  );
-
-  testWidgets(
-    'late project choices and visible draft fields are fenced on current-owner replacement',
-    (tester) async {
-      final pending = Completer<List<MeetingProjectChoice>>();
-      CancelToken? request;
       final repository = FakeMeetingsRepository();
       final actions = MeetingActionController(
         repository,
@@ -331,14 +274,7 @@ void main() {
         'new',
       );
       await actions.initialize();
-      await _mount(
-        tester,
-        actions,
-        loader: (cancel) {
-          request = cancel;
-          return pending.future;
-        },
-      );
+      await _mount(tester, actions);
       await _enter(
         tester,
         find.widgetWithText(TextFormField, 'Meeting title'),
@@ -346,13 +282,8 @@ void main() {
       );
       repository.access.update(null, available: false);
       await tester.pump();
-      expect(request!.isCancelled, isTrue);
-      pending.complete(const [
-        MeetingProjectChoice('project:old', 'Private earlier project'),
-      ]);
       await tester.pumpAndSettle();
       expect(find.text('Private earlier draft'), findsNothing);
-      expect(find.text('Private earlier project'), findsNothing);
       expect(
         find.textContaining('This private draft is hidden'),
         findsOneWidget,
@@ -400,7 +331,6 @@ void main() {
                   workspaceId: 'workspace:native',
                   stillCurrent: () => actions.available,
                   refresh: () async => true,
-                  projectLoader: _projects,
                 ),
               ),
             ),

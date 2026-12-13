@@ -1219,7 +1219,6 @@ export function captureRecordingLibraryItems(row: SqlRow): WorkspaceLibraryItem[
 export function projectArtifactLibraryItem(row: SqlRow): WorkspaceLibraryItem {
   const id = text(row.id);
   const projectId = text(row.canonical_project_id ?? row.project_id ?? row.projectId);
-  const legacyProjectId = text(row.project_id ?? row.projectId, projectId);
   const workItemId = optionalText(row.canonical_work_item_id ?? row.task_id ?? row.taskId);
   const workspaceId = optionalText(row.canonical_workspace_id);
   const content = safeText(row.content, 600, "");
@@ -1262,12 +1261,12 @@ export function projectArtifactLibraryItem(row: SqlRow): WorkspaceLibraryItem {
       ...stringArray(row.evidence_refs ?? row.evidenceRefs),
     ]),
     links: links([
-      sourceLink(id, "Project artifact", `/app/projects?project=${encodeURIComponent(legacyProjectId)}&artifact=${encodeURIComponent(id)}`),
-      projectLink(projectId, safeText(row.project_title, 120, "Project"), `/app/projects?project=${encodeURIComponent(legacyProjectId)}`),
+      sourceLink(id, "Project artifact", null),
+      projectLink(projectId, safeText(row.project_title, 120, "Project"), null),
       workItemId ? workItemLink(workItemId) : undefined,
       optionalText(row.memory_id ?? row.memoryId) ? knowledgeLink(text(row.memory_id ?? row.memoryId)) : undefined,
     ]),
-    openHref: `/app/projects?project=${encodeURIComponent(legacyProjectId)}&artifact=${encodeURIComponent(id)}`,
+    openHref: null,
     createdAt: timestamp(row.created_at ?? row.createdAt),
     updatedAt: timestamp(row.updated_at ?? row.updatedAt),
   });
@@ -1388,7 +1387,7 @@ export function sourceItemLibraryItem(row: SqlRow): WorkspaceLibraryItem {
       sourceLink(id, `${kindLabel(kind)} source`, "/app/capture"),
       knowledgeDocumentId ? knowledgeLink(knowledgeDocumentId) : undefined,
       workspaceId ? { kind: "workspace", id: workspaceId, label: "Workspace", href: "/app" } : undefined,
-      projectId ? projectLink(projectId, "Project", `/app/projects?project=${encodeURIComponent(projectId)}`) : undefined,
+      projectId ? projectLink(projectId, "Project", null) : undefined,
       missionId ? { kind: "mission", id: missionId, label: "Mission", href: `/app/missions/${encodeURIComponent(missionId)}` } : undefined,
     ]),
     openHref: "/app/capture",
@@ -1552,7 +1551,7 @@ function sourceScope(input: {
   };
 }
 
-function sourceLink(id: string, label: string, href: string) {
+function sourceLink(id: string, label: string, href: string | null) {
   return { kind: "source" as const, id, label, href };
 }
 
@@ -1560,7 +1559,7 @@ function knowledgeLink(id: string) {
   return { kind: "knowledge_document" as const, id, label: "Indexed knowledge", href: "/app/memory" };
 }
 
-function projectLink(id: string, label: string, href: string) {
+function projectLink(id: string, label: string, href: string | null) {
   return { kind: "project" as const, id, label, href };
 }
 

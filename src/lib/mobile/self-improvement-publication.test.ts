@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { NATIVE_API_CURRENT_VERSION, NATIVE_API_PREVIOUS_VERSION, nativeOperationsForVersion } from "./contracts";
+import { nativeOperationsForVersion } from "./contracts";
 import { improvementConfigureInput, improvementNativeMutationSchema, improvementReadQuerySchema, nativeSelfImprovementSchemas } from "@/lib/self-improvement/app-contracts";
 
 const sha = "a".repeat(64), cycleId = `self_cycle_${sha}`;
@@ -16,7 +16,7 @@ const inputs = {
 };
 describe("native Self-improvement publication", () => {
   it("extends the unpublished v62 surface while retaining v61 operations", () => {
-    expect([NATIVE_API_CURRENT_VERSION, NATIVE_API_PREVIOUS_VERSION]).toEqual([62, 61]);
+    // The current-version tripwire lives in contracts.test.ts; this test pins the v62 delta only.
     const previous = nativeOperationsForVersion(61)!, current = nativeOperationsForVersion(62)!;
     expect(current.slice(0, previous.length)).toEqual(previous);
     expect(current.filter(({ id }) => id.startsWith("selfImprovement.")).map(({ id }) => id)).toEqual(["selfImprovement.get", "selfImprovement.mutate"]);

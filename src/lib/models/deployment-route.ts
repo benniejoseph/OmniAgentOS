@@ -4,9 +4,11 @@ import {
   ANTHROPIC_REASONING_MODEL,
   GEMINI_FAST_MODEL,
   WEB_SEARCH_MODEL,
+  geminiReasoningModel,
   hasAnthropicKey,
   hasGeminiKey,
   hasOpenAIKey,
+  isGeminiOnlyDeployment,
 } from "@/lib/config";
 import type { ModelTier } from "@/lib/models/types";
 import type { AgentMode } from "@/lib/orchestration/types";
@@ -41,6 +43,22 @@ export function selectAgentModel(input: {
   const googleSimpleTask = hasGeminiKey()
     && !complex
     && /\b(summarize|rewrite|rephrase|classify|categorize|extract|shorten|brainstorm|outline|title|tag|translate|format)\b/i.test(text);
+
+  // A Gemini-only deployment routes every turn to Gemini, unless the agent
+  // names Claude and its key is configured.
+  if (
+    isGeminiOnlyDeployment() && hasGeminiKey() &&
+    !(input.modelPolicy?.startsWith("anthropic_") && hasAnthropicKey())
+  ) {
+    const reasoning = input.modelPolicy === "openai_reasoning" ||
+      (complex && input.modelPolicy !== "gemini_fast" && input.modelPolicy !== "openai_fast");
+    return {
+      model: reasoning ? geminiReasoningModel() : GEMINI_FAST_MODEL,
+      provider: "google",
+      tier: reasoning ? "reasoning" : "fast",
+      reason: "This deployment runs on Gemini.",
+    };
+  }
 
   if (input.modelPolicy === "gemini_fast" && hasGeminiKey()) {
     return { model: GEMINI_FAST_MODEL, fallbackModel: fastModel, provider: "google", tier: "fast", reason: "This agent is configured to prefer Gemini's fast tier with OpenAI fallback." };

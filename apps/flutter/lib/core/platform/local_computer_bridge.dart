@@ -16,7 +16,6 @@ enum LocalComputerOutcome { succeeded, failed, canceled }
 enum LocalAsaelDestination {
   today('/today', 'Today'),
   assistant('/talk', 'Assistant'),
-  work('/projects', 'Work'),
   library('/knowledge', 'Library'),
   history('/activity', 'History'),
   watches('/watches', 'Watches');

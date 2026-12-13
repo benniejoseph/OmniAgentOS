@@ -1,3 +1,4 @@
+import { hasOpenAIKey } from "@/lib/config";
 import { createHash, randomUUID } from "node:crypto";
 import {
   ensureDatabaseSchema,
@@ -1322,7 +1323,7 @@ function deploymentProviderConnections(input: { tenantId: string; actorId: strin
     configured: boolean;
     fields: string[];
   }> = [
-    { provider: "openai", label: "OpenAI deployment key", configured: Boolean(process.env.OPENAI_API_KEY?.trim()), fields: ["apiKey"] },
+    { provider: "openai", label: "OpenAI deployment key", configured: hasOpenAIKey(), fields: ["apiKey"] },
     { provider: "google", label: "Google Gemini deployment key", configured: Boolean((process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY)?.trim()), fields: ["apiKey"] },
     { provider: "anthropic", label: "Anthropic deployment key", configured: Boolean(process.env.ANTHROPIC_API_KEY?.trim()), fields: ["apiKey"] },
     { provider: "aws_bedrock", label: "AWS Bedrock deployment identity", configured: Boolean(process.env.AWS_ACCESS_KEY_ID?.trim() && process.env.AWS_SECRET_ACCESS_KEY?.trim()), fields: ["accessKeyId", "secretAccessKey", "region"] },

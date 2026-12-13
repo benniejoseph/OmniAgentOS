@@ -3,8 +3,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { closeDatabaseClient, getSql, runWithDatabaseActorScope } from "@/lib/db/client";
-import { createStudioProject } from "@/lib/studio/projects";
-import { studioProjectProfileDefaults } from "@/lib/studio/contracts";
+import { createWorkProjectFixture } from "./helpers/work-project-fixture";
 import type { SecurityContext } from "@/lib/security/types";
 import { canonicalJsonSha256 } from "@/lib/tools/effect-receipt";
 import { createSelfImprovementPolicy } from "@/lib/self-improvement/policy";
@@ -62,7 +61,7 @@ candidate("held web publication terminal reconciliation PostgreSQL boundary", ()
   async function fixture(mode: "known" | "started" | "unknown" = "known") {
     const repositoryId = String(100_000 + Number.parseInt(randomBytes(4).toString("hex"), 16));
     const repository = { owner: "synthetic", name: `app-${repositoryId}`, defaultBranch: "main" };
-    const project = await scoped(actors[0], () => createStudioProject(context(actors[0]), { title: "Synthetic reconciliation", profile: studioProjectProfileDefaults("ai-tech", "Synthetic regression") }, randomUUID()));
+    const project = await scoped(actors[0], () => createWorkProjectFixture(context(actors[0]), "Synthetic reconciliation", randomUUID()));
     const configuration = await configureSelfImprovement({ ...owner, projectId: project.id, repositoryId, repository,
       policy: createSelfImprovementPolicy({ maxCycleBudgetUsd: 10 }), now: initialAt, nextDueAt: initialAt });
     const admission = await claimManualSelfImprovementCycle({ owner, configurationId: configuration.id, expectedGeneration: configuration.generation,

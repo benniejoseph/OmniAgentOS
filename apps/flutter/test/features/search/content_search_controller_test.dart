@@ -18,7 +18,7 @@ void main() {
     repo.requests.first.result.complete(searchResponse(query: 'first'));
     await old;
     expect(controller.query, 'second');
-    expect(controller.groups, hasLength(4));
+    expect(controller.groups, hasLength(3));
     controller.dispose();
   });
   test(
@@ -30,16 +30,16 @@ void main() {
       repo.requests.last.result.complete(searchResponse(cursor: 'first'));
       await initial;
       final memory = controller.loadProvider(ContentSearchProvider.memory),
-          work = controller.loadProvider(ContentSearchProvider.work);
+          work = controller.loadProvider(ContentSearchProvider.library);
       expect(repo.requests[1].cursor, 'first');
-      expect(repo.requests[2].provider, ContentSearchProvider.work);
+      expect(repo.requests[2].provider, ContentSearchProvider.library);
       repo.requests[1].result.completeError(
         const ApiException('changed', statusCode: 409),
       );
       repo.requests[2].result.complete(
         searchResponse(
-          provider: ContentSearchProvider.work,
-          items: [searchItemJson(ContentSearchProvider.work, id: 'two')],
+          provider: ContentSearchProvider.library,
+          items: [searchItemJson(ContentSearchProvider.library, id: 'two')],
         ),
       );
       await Future.wait([memory, work]);
@@ -48,7 +48,7 @@ void main() {
         isTrue,
       );
       expect(
-        controller.groups[ContentSearchProvider.work]!.group.items,
+        controller.groups[ContentSearchProvider.library]!.group.items,
         hasLength(2),
       );
       final restart = controller.loadProvider(
@@ -65,7 +65,7 @@ void main() {
         isFalse,
       );
       expect(
-        controller.groups[ContentSearchProvider.work]!.group.items,
+        controller.groups[ContentSearchProvider.library]!.group.items,
         hasLength(2),
       );
       controller.dispose();
@@ -87,7 +87,7 @@ void main() {
     final retry = c.submit('again');
     repo.requests.last.result.complete(searchResponse(query: 'again'));
     await retry;
-    expect(c.groups, hasLength(4));
+    expect(c.groups, hasLength(3));
     c.dispose();
   });
   test('invalidation inside authority probe dispatches no read, disposal clears held reads', () async {
@@ -117,22 +117,22 @@ void main() {
       repo.requests.last.result.complete(searchResponse(cursor: 'page0'));
       await initial;
       for (var page = 1; page <= 5; page++) {
-        final pending = c.loadProvider(ContentSearchProvider.work);
+        final pending = c.loadProvider(ContentSearchProvider.library);
         repo.requests.last.result.complete(
           searchResponse(
-            provider: ContentSearchProvider.work,
+            provider: ContentSearchProvider.library,
             cursor: 'page$page',
             items: List.generate(
               20,
-              (i) => searchItemJson(ContentSearchProvider.work, id: '$page-$i'),
+              (i) => searchItemJson(ContentSearchProvider.library, id: '$page-$i'),
             ),
           ),
         );
         await pending;
       }
-      expect(c.groups[ContentSearchProvider.work]!.group.items, hasLength(100));
+      expect(c.groups[ContentSearchProvider.library]!.group.items, hasLength(100));
       final count = repo.requests.length;
-      await c.loadProvider(ContentSearchProvider.work);
+      await c.loadProvider(ContentSearchProvider.library);
       expect(repo.requests, hasLength(count));
       final stalled = c.loadProvider(ContentSearchProvider.memory);
       repo.requests.last.result.complete(

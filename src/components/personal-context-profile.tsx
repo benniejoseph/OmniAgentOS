@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, Check, Eye, Loader2, PencilLine, RefreshCw, UserRound, X } from "lucide-react";
+import { ArrowUpRight, Check, Eye, Loader2, PencilLine, RefreshCw, UserRound, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { permissionMessage, useWorkspaceSession } from "@/components/app-shell/session-context";
 import {
@@ -225,7 +225,7 @@ function ScopedProfile({ tenantId, actorId }: { tenantId: string; actorId: strin
         <footer className={styles.saveBar}><div><p role="status">{pending ? busy === "write" ? "Saving your profile…" : "Save needs confirmation" : conflicts.length ? "Resolve the changes above before saving" : dirty ? "You have unsaved changes" : saved.revision ? "All changes saved" : "Add the details you want ATLAS to know"}</p><p className={styles.support}>Updates apply to your next message or new voice conversation.</p></div><div className={styles.actions}>{pending ? <button className={`${styles.button} ${styles.primary}`} type="button" disabled={Boolean(busy)} onClick={() => void send(pending)}>{busy === "write" ? "Saving…" : "Check save"}</button> : <><button className={styles.button} type="button" disabled={disabled || !dirty} onClick={() => { updateEditor({ saved, draft: copyDraft(saved), conflicts: [] }); setError(undefined); setNotice(undefined); }}>Discard changes</button><button className={`${styles.button} ${styles.primary}`} disabled={disabled || !dirty || Boolean(conflicts.length)}>{busy === "write" ? <Loader2 size={16} className={styles.spinner} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}Save changes</button></>}</div></footer>
       </form>
       <details className={styles.details}><summary>How ATLAS uses this context</summary><div><p>Your saved profile is shared across your devices for this account. It gives ATLAS a consistent starting point in normal text and voice conversations.</p><p>Current message only, No extra context and Reviewed saved context exclude About me. Turning it off affects future requests; it does not erase details already mentioned in conversation history.</p><p>Saved memories and connected sources have separate controls. Choose Personal automatic in Assistant to recall relevant personal memories when consent is enabled. Email, calendar and file access still depends on the connection and available synced content.</p><p>Removing a field here removes it from this profile. To remove a separately saved memory, open Memory.</p></div></details>
-      <nav className={styles.related} aria-label="Related personal context"><Link href="/app/projects?view=role" prefetch={false}><BookOpen size={17} aria-hidden="true" /><span><strong>My CSM role</strong><small>Add your detailed role playbook and documents</small></span><ArrowUpRight size={16} aria-hidden="true" /></Link><Link href="/app/memory" prefetch={false}><Eye size={17} aria-hidden="true" /><span><strong>Memory</strong><small>Review saved knowledge and personal recall</small></span><ArrowUpRight size={16} aria-hidden="true" /></Link></nav>
+      <nav className={styles.related} aria-label="Related personal context"><Link href="/app/memory" prefetch={false}><Eye size={17} aria-hidden="true" /><span><strong>Memory</strong><small>Review saved knowledge and personal recall</small></span><ArrowUpRight size={16} aria-hidden="true" /></Link></nav>
     </>}
   </section>;
 }

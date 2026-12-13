@@ -1,27 +1,12 @@
-import { z } from "zod";
-import { createAppServiceCaller, createRequestMutationAppServiceCaller } from "@/lib/app-services/contracts";
-import { showProjectService, updateProjectService } from "@/lib/app-services/projects";
+import { createAppServiceCaller } from "@/lib/app-services/contracts";
+import { showProjectService } from "@/lib/app-services/projects";
 import { withDatabaseRequestScope } from "@/lib/db/client";
-import { jsonBodyErrorResponse, parseJsonBody } from "@/lib/http/body";
-import { serverErrorResponse } from "@/lib/http/errors";
-import { requireIdempotencyKey } from "@/lib/http/idempotency-key";
-import {
-  ProjectTransitionError,
-} from "@/lib/projects/store";
 import { authorizeRequest, forbiddenResponse } from "@/lib/security/guard";
 
 export const runtime = "nodejs";
 export const GET = withDatabaseRequestScope(GETHandler);
-export const PATCH = withDatabaseRequestScope(requireIdempotencyKey(PATCHHandler));
 
 const privateNoStoreHeaders = { "cache-control": "private, no-store" };
-
-const updateSchema = z.object({
-  title: z.string().trim().min(1).max(180).optional(),
-  objective: z.string().trim().min(1).max(2_000).optional(),
-  status: z.enum(["draft", "active", "completed", "archived"]).optional(),
-  targetDate: z.string().datetime().nullable().optional(),
-}).strict().refine((value) => Object.keys(value).length > 0, { message: "A change is required." });
 
 async function GETHandler(request: Request, route: { params: Promise<{ id: string }> }) {
   const { id } = await route.params;
@@ -47,27 +32,4 @@ async function GETHandler(request: Request, route: { params: Promise<{ id: strin
   return Response.json({ project, serviceReceipt: result.receipt }, {
     headers: privateNoStoreHeaders,
   });
-}
-
-async function PATCHHandler(request: Request, route: { params: Promise<{ id: string }> }) {
-  const { id } = await route.params;
-  let body: unknown;
-  try { body = await parseJsonBody(request); } catch (error) { return jsonBodyErrorResponse(error); }
-  const parsed = updateSchema.safeParse(body);
-  if (!parsed.success) return Response.json({ error: "Invalid project update", details: parsed.error.flatten() }, { status: 400 });
-  let context;
-  try { context = await authorizeRequest({ request, action: "run.agent", resourceType: "project", resourceId: id, nativeMutationCapability: "workspaces.update" }); }
-  catch (error) { return forbiddenResponse(error); }
-  try {
-    const result = await updateProjectService(
-      createRequestMutationAppServiceCaller(request, context, { projectId: id, purpose: "project.update" }),
-      { projectId: id, ...parsed.data },
-    );
-    const project = result.data.project;
-    return project ? Response.json({ project }) : Response.json({ error: "Project not found." }, { status: 404 });
-  } catch (error) {
-    return error instanceof ProjectTransitionError
-      ? Response.json({ error: error.message }, { status: 409 })
-      : serverErrorResponse(error, { message: "Project update failed.", request });
-  }
 }

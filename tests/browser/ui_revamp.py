@@ -53,17 +53,6 @@ def coverage_projection():
                          "nextAction": {"state": "available", "label": "Open Library", "href": "/app/memory"}}]}
 
 
-def studio_flow(flow_id, name, project_id):
-    return {"id": flow_id, "name": name, "description": "Synthetic presentation flow", "workspaceId": "synthetic-workspace",
-            "projectId": project_id, "revision": 1, "archived": False, "createdAt": STAMP, "updatedAt": STAMP,
-            "viewport": {"x": 24, "y": 24, "zoom": 0.9},
-            "graph": {"schemaVersion": 1, "nodes": [
-                {"id": "brief", "type": "prompt", "title": "Start with an idea", "position": {"x": 32, "y": 48}, "enabled": True,
-                 "config": {"prompt": "An editorial portrait in soft window light.", "parameters": {}}},
-                {"id": "notes", "type": "note", "title": "Creative direction", "position": {"x": 352, "y": 48}, "enabled": True,
-                 "config": {"prompt": "Keep the framing natural and the story focused.", "parameters": {}}}], "edges": []}}
-
-
 class RevampFixtures(Fixtures):
     def __init__(self, origin, session):
         super().__init__(origin)
@@ -73,8 +62,6 @@ class RevampFixtures(Fixtures):
         self.hold_thread = False
         self.held_thread_reads = []
         self.fail_access_after_decision = False
-        self.flows = [studio_flow("flow-editorial", "Editorial story", "brand-fashion"),
-                      studio_flow("flow-explainer", "The weekly explainer", "brand-ai")]
         self.project = BuilderFixtures(origin, session).project()
         self.project["title"] = "Synthetic creative launch"
         self.project["objective"] = "Prepare an evidence-backed launch plan and creative assets."
@@ -98,15 +85,6 @@ class RevampFixtures(Fixtures):
             "/api/source-coverage": {"coverage": coverage_projection()},
             "/api/projects": {"projects": [self.project]},
             "/api/workspace-templates": {"templates": []},
-            "/api/studio/projects": {"projects": [
-                {"id": "brand-fashion", "title": "Fashion — synthetic", "profile": None},
-                {"id": "brand-ai", "title": "AI & technology — synthetic", "profile": None},
-            ]},
-            "/api/studio/flows": {"flows": self.flows},
-            "/api/studio/flows/flow-editorial": {"flow": self.flows[0]},
-            "/api/studio/flows/flow-editorial/runs": {"runs": []},
-            "/api/studio/capabilities": {"capabilities": []},
-            "/api/studio/assets": {"assets": []},
             "/api/memory/personal-context-consent": {"state": "inactive", "notice": {"text": "Synthetic recall stays inactive.", "sha256": "c" * 64}},
             "/api/memory/reconciliation": {"reviews": []},
             "/api/knowledge/cognification": {"reviews": [], "reviewGroups": []},
@@ -196,7 +174,6 @@ def exercise(browser, origin, credentials, checks, width, coarse, start_route=No
         page.on("popup", lambda popup: (fixture.unexpected.append({"kind": "popup"}), popup.close()))
         page.on("download", lambda download: (fixture.unexpected.append({"kind": "download"}), download.cancel()))
         routes = (("assistant", f"/app/command?thread={THREAD_ID}"), ("today", "/app"),
-                  ("work", "/app/projects"), ("studio", "/app/studio"), ("studio-editor", "/app/studio?flow=flow-editorial"),
                   ("library", "/app/memory"), ("settings", "/app/settings"))
         if start_route:
             routes = routes[next(index for index, item in enumerate(routes) if item[0] == start_route):]
@@ -233,19 +210,6 @@ def exercise(browser, origin, credentials, checks, width, coarse, start_route=No
                 checks.check(label + ": long work instruction stays within three lines", all(item["height"] <= item["line"] * 3 + 2 for item in geometry), geometry)
                 expect(page.get_by_role("link", name="Open conversation", exact=True)).to_have_attribute("href", f"/app/command?run={TODAY_RUN_ID}")
                 checks.check(label + ": current-work cue opens its exact conversation", True)
-            if name == "work":
-                expect(page.get_by_text("Synthetic creative launch", exact=True).first).to_be_visible()
-                checks.check(label + ": default My work shows general projects", True)
-            if name == "studio":
-                expect(page.get_by_text("Editorial story", exact=True)).to_be_visible()
-                search = page.get_by_role("searchbox", name="Find a saved flow")
-                search.fill("weekly")
-                expect(page.get_by_text("The weekly explainer", exact=True)).to_be_visible()
-                expect(page.get_by_text("Editorial story", exact=True)).to_have_count(0)
-                search.clear()
-                checks.check(label + ": Studio saved-flow search works", True)
-            if name == "studio-editor":
-                expect(page.get_by_role("textbox", name="Flow name", exact=True)).to_have_value("Editorial story")
             for theme in ("light", "dark"):
                 select_theme(page, theme, coarse)
                 targets(page, checks, f"{name}-{label}-{theme}", coarse)
@@ -311,8 +275,7 @@ def exercise(browser, origin, credentials, checks, width, coarse, start_route=No
             fixture.allow_approval = False
         if coarse and not screens_only:
             # Begin on a primary route so the secondary disclosure starts closed.
-            navigate(page, origin, "/app/projects")
-            expect(page.get_by_text("Synthetic creative launch", exact=True).first).to_be_visible()
+            navigate(page, origin, "/app/memory")
             trigger = page.get_by_role("button", name="Open workspace menu", exact=True)
             trigger.click()
             menu = page.get_by_role("dialog", name="Asael", exact=True)
@@ -357,10 +320,6 @@ def exercise(browser, origin, credentials, checks, width, coarse, start_route=No
             expect(page.get_by_role("dialog").get_by_role("link", name="Watches", exact=True)).to_be_visible()
             checks.check(label + ": active secondary route opens its menu group", True)
             page.keyboard.press("Escape")
-        elif not screens_only:
-            nav = page.get_by_role("navigation", name="Application navigation", exact=True)
-            expect(nav.get_by_role("link", name="Visual Studio", exact=True)).to_be_visible()
-            checks.check(label + ": Studio is a primary desktop destination", True)
         checks.check(label + ": no unplanned effects or external requests", not fixture.unexpected and not atlas.unexpected,
                      fixture.unexpected + atlas.unexpected)
         checks.check(label + ": no browser errors", not errors, errors)
@@ -518,7 +477,7 @@ def main():
     parser.add_argument("--chrome", type=Path)
     parser.add_argument("--axe", type=Path, required=True)
     parser.add_argument("--widths", nargs="+", type=int, choices=(1440, 360, 720), default=[1440, 360, 720])
-    parser.add_argument("--start-route", choices=("assistant", "today", "work", "studio", "studio-editor", "library", "settings"), help="Resume the first viewport at this route; later viewports still exercise every route")
+    parser.add_argument("--start-route", choices=("assistant", "today", "library", "settings"), help="Resume the first viewport at this route; later viewports still exercise every route")
     parser.add_argument("--production", action="store_true", help="Build and run one isolated production preview")
     parser.add_argument("--reuse-build", action="store_true", help="Reuse the unchanged isolated production preview build")
     parser.add_argument("--early-draft-only", action="store_true", help="Check a handled draft while the selected conversation read is pending")
@@ -557,7 +516,7 @@ def main():
             failure = f"{len(failed_checks)} screen checks failed: " + ", ".join(failed_checks)
             print(failure, flush=True)
         (args.output / "report.json").write_text(json.dumps({"checks": checks.results, "contexts": results, "failure": failure,
-            "boundary": "Isolated real authentication and an automatic-brief preference disabled only in disposable local data. Mocked project/Studio/Memory reads; Today uses an explicitly refreshed synthetic current-agent projection with a 1,200-word title. Exact synthetic decisions are intercepted once per independent approval fixture; all other browser application writes are blocked. No provider, production, native-device or pixel-equivalence claim."}, indent=2))
+            "boundary": "Isolated real authentication and an automatic-brief preference disabled only in disposable local data. Mocked project/Memory reads; Today uses an explicitly refreshed synthetic current-agent projection with a 1,200-word title. Exact synthetic decisions are intercepted once per independent approval fixture; all other browser application writes are blocked. No provider, production, native-device or pixel-equivalence claim."}, indent=2))
     return 1 if failure else 0
 
 

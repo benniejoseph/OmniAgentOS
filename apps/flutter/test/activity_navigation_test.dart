@@ -30,14 +30,12 @@ void main() {
       expect(primary.map((item) => item.label), [
         'Today',
         'Assistant',
-        'My work',
         'Library',
       ]);
       expect(appDestinations.map((item) => item.path).toSet(), {
         '/today',
         '/talk',
         '/capture',
-        '/projects',
         '/activity',
         '/responsibilities',
         '/knowledge',
@@ -131,7 +129,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      for (final label in ['Today', 'Assistant', 'My work', 'Library']) {
+      for (final label in ['Today', 'Assistant', 'Library']) {
         final control = find
             .ancestor(of: find.text(label), matching: find.byType(InkWell))
             .first;

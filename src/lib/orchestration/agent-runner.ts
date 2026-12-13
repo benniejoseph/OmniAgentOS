@@ -30,6 +30,7 @@ import {
   hasAnthropicKey,
   hasGeminiKey,
   hasOpenAIKey,
+  isGeminiOnlyDeployment,
   LOCAL_COMPUTER_MAX_TOOL_STEPS,
   LOCAL_COMPUTER_RUN_BUDGET_LIMITS,
   TENANT_DAILY_MAX_COST_MICROUSD,
@@ -98,6 +99,7 @@ import {
   type ResponseTurnInput,
 } from "@/lib/openai/client";
 import { selectAgentModel } from "@/lib/models/deployment-route";
+import { externalEmbeddingProvider } from "@/lib/rag/retrieval-embedding";
 import { recordRuntimeEventSafely } from "@/lib/observability/store";
 import { enqueueMemoryConsolidationJob } from "@/lib/operations/background-jobs";
 import {
@@ -552,7 +554,7 @@ async function* runAgentUntilStopped(
         tier: request.runtimeModelPin.tier,
         reason: "The durable execution contract pinned this exact runtime assignment.",
       }
-    : computerUseRequested
+    : computerUseRequested && !isGeminiOnlyDeployment()
     ? {
         provider: "openai" as const,
         model: COMPUTER_USE_MODEL,
@@ -569,7 +571,7 @@ async function* runAgentUntilStopped(
   const deploymentModelRoute = request.commandModelSelection?.reasoningLevel
     ? { ...automaticDeploymentModelRoute, tier: "reasoning" as const }
     : automaticDeploymentModelRoute;
-  const deploymentProviderConfigured = computerUseRequested
+  const deploymentProviderConfigured = computerUseRequested && !isGeminiOnlyDeployment()
     ? hasOpenAIKey()
     : hasOpenAIKey() || hasGeminiKey() || hasAnthropicKey();
   const runtimeModel = await resolveRuntimeModelAssignment({
@@ -1348,10 +1350,10 @@ async function* runAgentUntilStopped(
           contextBudget: {
             taskContextTokenLimit: AGENT_CONTEXT_TASK_TOKEN_LIMIT,
           },
-          ...(runtimeModel.provider === "openai"
+          ...(runtimeModel.provider === externalEmbeddingProvider()
             ? {
                 embeddingPolicy: {
-                  allowedExternalProviders: ["openai"] as const,
+                  allowedExternalProviders: [externalEmbeddingProvider()] as const,
                 },
               }
             : {}),

@@ -1,6 +1,7 @@
 import {
   EMBEDDING_DIMENSIONS,
   EMBEDDING_MODEL,
+  isGeminiOnlyDeployment,
 } from "@/lib/config";
 import { embedTextsWithRuntime } from "@/lib/openai/client";
 import type { AiUsageScope } from "@/lib/usage/types";
@@ -14,7 +15,12 @@ export const LOCAL_MULTILINGUAL_EMBEDDING_SPACE =
 // shared word or concept scores well above this.
 export const LOCAL_MULTILINGUAL_MATCH_SIMILARITY = 0.2;
 
-export type RetrievalEmbeddingProviderId = "local" | "openai";
+export type RetrievalEmbeddingProviderId = "local" | "openai" | "google";
+
+/** The provider this deployment sends memory and documents to for embedding. */
+export function externalEmbeddingProvider(): "openai" | "google" {
+  return isGeminiOnlyDeployment() ? "google" : "openai";
+}
 
 export type RetrievalEmbeddingCapability = Readonly<{
   provider: RetrievalEmbeddingProviderId;
@@ -62,8 +68,9 @@ export async function embedRetrievalTexts(
   options: RetrievalEmbeddingOptions = {},
 ): Promise<RetrievalEmbeddingResult> {
   const normalizedInput = input.map((value) => String(value).slice(0, 20_000));
-  const openAIAllowed = options.allowedExternalProviders?.includes("openai") ===
-    true;
+  const openAIAllowed = options.allowedExternalProviders?.includes(
+    externalEmbeddingProvider(),
+  ) === true;
   if (openAIAllowed) {
     try {
       const embedded = await embedTextsWithRuntime(
@@ -75,7 +82,7 @@ export async function embedRetrievalTexts(
         return {
           vectors: embedded.vectors,
           receipt: receipt(
-            openAICapability(embedded.model, embedded.dimensions),
+            externalCapability(embedded.provider, embedded.model, embedded.dimensions),
             normalizedInput.length,
           ),
         };
@@ -153,7 +160,7 @@ export function retrievalEmbeddingSpaceSupportsStoredVectorIndex(
   spaceId?: string,
 ) {
   return !spaceId || (
-    spaceId.startsWith("openai:") &&
+    spaceId.startsWith(`${externalEmbeddingProvider()}:`) &&
     spaceId.endsWith(`:${EMBEDDING_DIMENSIONS}`)
   );
 }
@@ -191,6 +198,18 @@ function localCapability(): RetrievalEmbeddingCapability {
     externalDisclosure: false,
     requiresCredential: false,
     supportsStoredVectorIndex: false,
+  };
+}
+
+function externalCapability(
+  provider: "openai" | "google",
+  model: string,
+  dimensions: number,
+): RetrievalEmbeddingCapability {
+  return {
+    ...openAICapability(model, dimensions),
+    provider,
+    spaceId: `${provider}:${model}:${dimensions}`,
   };
 }
 

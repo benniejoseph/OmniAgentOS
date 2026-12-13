@@ -1,5 +1,6 @@
 import "server-only";
 
+import { synthesizeGeminiSpeech } from "@/lib/google/ai";
 import { getOpenAIClient } from "@/lib/openai/client";
 import type { VersionedVoiceProfile } from "@/lib/voice/profile";
 
@@ -9,6 +10,16 @@ export async function createOpenAISpeechStream(input: {
   apiKey?: string;
   signal?: AbortSignal;
 }) {
+  if (input.profile.provider === "google") {
+    return synthesizeGeminiSpeech({
+      text: input.text,
+      model: input.profile.model,
+      voice: input.profile.voice,
+      style: input.profile.instructions,
+      apiKey: input.apiKey,
+      abortSignal: input.signal,
+    });
+  }
   const response = await getOpenAIClient(
     input.apiKey ? { apiKey: input.apiKey } : undefined,
   ).audio.speech.create({

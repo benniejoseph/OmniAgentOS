@@ -7,7 +7,6 @@ import 'package:asael/app/navigation/adaptive_shell.dart';
 import 'package:asael/app/navigation/app_destination.dart';
 import 'package:asael/app/theme/app_theme.dart';
 import 'package:asael/app/theme/macos_app_theme.dart';
-import 'package:asael/core/network/api_exception.dart';
 import 'package:asael/features/search/content_search_contracts.dart';
 import 'package:asael/features/search/content_search_controller.dart';
 import 'package:asael/features/search/content_search_view.dart';
@@ -18,47 +17,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../native_workspace_fixture.dart';
-import '../projects/projects_fixture.dart';
 import 'search_test_support.dart';
 
 void main() {
-  testWidgets(
-    'exact Work refusal clears prior detail and offers no automatic broader opening',
-    (tester) async {
-      final api = SearchTestApi();
-      final project = projectJson(title: 'Previously readable Work');
-      project['tenantId'] = 'tenant-test';
-      project['tasks'] = [(taskJson()..['tenantId'] = 'tenant-test')];
-      project['artifacts'] = <Object?>[];
-      api.reader = (_) async => {'project': project};
-      await tester.pumpWidget(
-        nativeWorkspaceFixture(
-          api: api,
-          child: const MaterialApp(
-            home: NativeSearchWorkPage(id: projectId, taskId: taskId),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Previously readable Work'), findsOneWidget);
-      expect(find.text('Selected search result'), findsOneWidget);
-      expect(find.text('Open project workspace'), findsOneWidget);
-      api.reader = (_) async =>
-          throw const ApiException('gone', statusCode: 404);
-      await tester.tap(find.byTooltip('Refresh exact Work result'));
-      await tester.pumpAndSettle();
-      expect(find.text('Previously readable Work'), findsNothing);
-      expect(find.text('Open project workspace'), findsNothing);
-      expect(find.text('Retry exact Work read'), findsOneWidget);
-      expect(api.paths, hasLength(2));
-      expect(
-        api.paths.every((path) => path.startsWith('/api/content-search/work/')),
-        isTrue,
-      );
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-  );
   for (final platform in [TargetPlatform.android, TargetPlatform.macOS]) {
     testWidgets(
       'deliberate native search and keyboard opening on ${platform.name}',

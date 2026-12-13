@@ -279,7 +279,6 @@ class _CompanionSettingsEditorState extends State<CompanionSettingsEditor> {
                   'assistant': 'Assistant',
                   'today': 'Today',
                   'activity': 'History',
-                  'work': 'Work',
                 },
                 editable,
                 (value) => c.edit(draft.copyWith(defaultDestination: value)),

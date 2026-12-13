@@ -2,6 +2,7 @@
 """Actual search palette with bounded synthetic GETs, exact destinations and zero application effects."""
 import argparse
 import json
+import re
 from pathlib import Path
 import time
 from urllib.parse import unquote, urlsplit
@@ -52,13 +53,10 @@ def exercise(browser, origin, credentials, checks, coarse):
         checks.check(label + ": punctuation never issues content search", len(fixture.requests) == 0)
         search(page, "report")
         expect(palette(page).get_by_role("option", name="Report private memory Active private memory")).to_be_visible()
-        checks.check(label + ": independent unavailable provider and explicit scope", "This content could not be searched" in palette(page).inner_text() and "Unindexed or revoked connections are excluded" in palette(page).inner_text())
+        checks.check(label + ": explicit scope", "Unindexed or revoked connections are excluded" in palette(page).inner_text())
         palette(page).get_by_role("button", name="More Library", exact=True).click()
         expect(palette(page).get_by_role("option", name="Report original file refreshed document · ready")).to_be_visible()
         checks.check(label + ": live pagination deduplicates and preserves exact text", palette(page).get_by_role("option").filter(has_text="Report original file").count() == 1 and UNTRUSTED in palette(page).inner_text() and not page.evaluate("Boolean(window.searchUntrustedRan)"))
-        fixture.work_ready = True
-        palette(page).get_by_role("button", name="Retry Work", exact=True).click()
-        expect(palette(page).get_by_role("option", name="Report project Project")).to_be_visible()
         for theme in ("light", "dark"):
             page.keyboard.press("Escape"); select_theme(page, theme, coarse); search(page, "report")
             expect(palette(page).get_by_role("option", name="Report private memory Active private memory")).to_be_visible()
@@ -100,10 +98,6 @@ def exercise(browser, origin, credentials, checks, coarse):
         expect(page.get_by_role("dialog", name="Memory details").get_by_role("heading", name="Exact private memory outside first page")).to_be_visible()
         checks.check(label + ": exact memory opens outside index without generic fallback", any(row["path"] == "/api/content-search/memory/" + MEMORY for row in fixture.requests))
         page.get_by_role("button", name="Close memory details", exact=True).click()
-        search(page, "report"); open_exact_result(page, "Report project Project", "/api/content-search/work/search", 404)
-        expect(page.get_by_role("button", name="Retry exact result", exact=True)).to_be_visible()
-        expect(page.get_by_text("This exact result was deleted or access was revoked.", exact=True)).to_be_visible()
-        checks.check(label + ": exact Work result rechecks access without selecting a fallback", any(row["path"] == "/api/content-search/work/search" for row in fixture.requests))
         search(page, "report"); open_exact_result(page, "Report original file document · ready", "/api/library/" + LIBRARY, 404)
         expect(page.get_by_text("This exact result was deleted or access was revoked.", exact=True)).to_be_visible()
         checks.check(label + ": revoked exact Library result is visible as unavailable", True)
@@ -147,7 +141,7 @@ def main():
         failure = str(error); print("Content search browser check failed: " + failure, flush=True)
     finally:
         (args.output / "report.json").write_text(json.dumps({"checks": checks.results, "contexts": contexts, "failure": failure,
-            "boundary": "Actual palette and exact Memory/Work/Library destinations with isolated synthetic login. Search and exact detail GETs are wholly intercepted. Zero application effects, providers, embeddings or downloads. Seven desktop/phone theme, 320px, 200% text and forced-colors axe scans. Server ownership/deletion/revocation is covered by separate unit and disposable-database integration tests, not these fixtures."}, indent=2))
+            "boundary": "Actual palette and exact Memory/Library destinations with isolated synthetic login. Search and exact detail GETs are wholly intercepted. Zero application effects, providers, embeddings or downloads. Seven desktop/phone theme, 320px, 200% text and forced-colors axe scans. Server ownership/deletion/revocation is covered by separate unit and disposable-database integration tests, not these fixtures."}, indent=2))
     return 1 if failure else 0
 
 

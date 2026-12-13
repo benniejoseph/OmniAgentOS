@@ -3,14 +3,11 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { closeDatabaseClient, ensureDatabaseSchema, getSql, runWithDatabaseActorScope } from "@/lib/db/client";
 import { canonicalRequestActorBindingFromSecurityContext } from "@/lib/security/canonical-actor";
-import { createExecutionScope } from "@/lib/security/execution-scope";
 import { searchOwnedThreadsPage } from "@/lib/threads/store";
 import { searchPrivateMemoryPage, getPrivateSearchMemory } from "@/lib/memory/store";
 import { buildUserPrivateMemoryAccessBindingV1, MEMORY_PURPOSE_IDS } from "@/lib/memory/access-binding";
 import { requestMemoryAccessFromSecurityContext } from "@/lib/memory/request-access";
-import { searchOwnedWorkPage, resolveOwnedSearchWork } from "@/lib/content-search/work-reader";
 import { listWorkspaceLibrary } from "@/lib/library/store";
-import { createProject, createProjectTasks, getOwnedProjectTask } from "@/lib/projects/store";
 import { searchContext } from "@/lib/content-search/test-fixtures";
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -26,8 +23,6 @@ const access = requestMemoryAccessFromSecurityContext(searchContext, { purposeId
 // All records are synthetic. Search invokes no model, embedding, connector or effect.
 databaseDescribe("Content search real storage boundaries", () => {
   let admin: ReturnType<typeof postgres>;
-  let project: Awaited<ReturnType<typeof createProject>>;
-  let tasks: Awaited<ReturnType<typeof createProjectTasks>>;
   beforeAll(async () => {
     await closeDatabaseClient();
     admin = postgres(databaseUrl!, { max: 1, prepare: false,
@@ -38,13 +33,6 @@ databaseDescribe("Content search real storage boundaries", () => {
     await admin`INSERT INTO omni_auth_users (id, email, password_hash) VALUES (${searchContext.auth!.userId}, ${owner.actorId}, 'test-only')`;
     await admin`INSERT INTO omni_auth_users (id, email, password_hash) VALUES ('22222222-2222-4222-8222-222222222222', 'foreign@example.test', 'test-only')`;
     await admin`INSERT INTO omni_auth_memberships (id, tenant_id, user_id, role) VALUES ('content-search-membership', ${owner.tenantId}, ${searchContext.auth!.userId}, 'operator')`;
-    const mutation = (key: string) => ({ idempotencyKey: `search-${key}`, executionScope: createExecutionScope({
-      tenantId: owner.tenantId, initiatingActorId: canonicalActorId, executingPrincipalType: "user", executingPrincipalId: canonicalActorId,
-      correlationId: `search-${key}`, purpose: "search.fixture",
-    }) });
-    const sourceOwner = { tenantId: owner.tenantId, actorId: canonicalActorId };
-    project = await asOwner(() => createProject({ ...sourceOwner, title: "Report launch", objective: "Synthetic report project", mutation: mutation("project") }));
-    tasks = await asOwner(() => createProjectTasks(project.id, [{ title: "Report task A" }, { title: "Report task B" }], { ...sourceOwner, mutation: mutation("tasks") }));
     // Only fixture setup uses the administrator. The actual application readers
     // reconnect as an ordinary serving-role member, with production schema
     // verification and the real RLS policies, on a one-connection pool.
@@ -129,29 +117,6 @@ databaseDescribe("Content search real storage boundaries", () => {
       expect(await asOwner(() => getPrivateSearchMemory({ ...input, id }))).toBeNull();
     }
     expect((await asOwner(() => getPrivateSearchMemory({ ...input, id: "search-memory-visible" })))?.id).toBe("search-memory-visible");
-  });
-
-  test("Work rechecks active mappings and owner membership and opens tasks independently of list windows", async () => {
-    const [timestamp] = await admin`SELECT to_char((date_trunc('second', NOW() + interval '1 hour') + interval '0.123456 seconds') AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS value`;
-    const tiedUpdatedAt = String(timestamp.value);
-    await admin`UPDATE omni_work_projects SET updated_at = ${tiedUpdatedAt}::text::timestamptz, lifecycle_revision = lifecycle_revision + 1 WHERE tenant_id = ${owner.tenantId}`;
-    await admin`UPDATE omni_work_items SET updated_at = ${tiedUpdatedAt}::text::timestamptz, status_revision = status_revision + 1 WHERE tenant_id = ${owner.tenantId}`;
-    const matches = await asOwner(() => searchOwnedWorkPage({ ...owner, query: "Report", limit: 20 }));
-    expect(matches.items.filter((item) => item.projectId === project.id)).toHaveLength(3);
-    const first = await asOwner(() => searchOwnedWorkPage({ ...owner, query: "Report", limit: 1 }));
-    expect(first.next?.updatedAt).toBe(tiedUpdatedAt);
-    const rest = await asOwner(() => searchOwnedWorkPage({ ...owner, query: "Report", limit: 20, after: first.next! }));
-    expect([...first.items, ...rest.items].map((item) => item.id)).toEqual(matches.items.map((item) => item.id));
-    expect(rest.next).toBeNull();
-    expect(await asOwner(() => getOwnedProjectTask("wrong-parent", tasks[1].id, owner))).toBeNull();
-    expect((await asOwner(() => getOwnedProjectTask(project.id, tasks[1].id, owner)))?.id).toBe(tasks[1].id);
-    expect(await asOwner(() => getOwnedProjectTask(project.id, tasks[1].id, { ...owner, actorId: "foreign@example.test", requestActorBinding: undefined }))).toBeNull();
-    const canonicalProject = await admin`SELECT project_id, workspace_id FROM omni_work_projects WHERE tenant_id = ${owner.tenantId} AND source_id = ${project.id}`;
-    // Administrator fixture models a previously authorized membership becoming revoked.
-    await admin`UPDATE omni_work_project_memberships SET state = 'revoked', membership_revision = membership_revision + 1, updated_at = NOW()
-      WHERE tenant_id = ${owner.tenantId} AND project_id = ${canonicalProject[0].project_id} AND subject_actor_id = ${canonicalActorId}`;
-    expect((await asOwner(() => searchOwnedWorkPage({ ...owner, query: "Report", limit: 20 }))).items).toEqual([]);
-    expect(await asOwner(() => resolveOwnedSearchWork({ ...owner, projectId: project.id, taskId: tasks[1].id }))).toBeNull();
   });
 
   test("Library authority filtering and deletion happen before pagination", async () => {

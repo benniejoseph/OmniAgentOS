@@ -29,7 +29,6 @@ abstract interface class SelfImprovementRepositoryApi {
   Future<SelfImprovementSnapshot> load();
   Future<SelfImprovementCycle?> loadCycle(String id);
   Future<List<SelfImprovementRepositoryOption>> loadRepositories();
-  Future<List<SelfImprovementProject>> loadProjects();
   Future<SelfImprovementMutationResult> mutate(
     String action,
     ImprovementJson input,
@@ -188,25 +187,6 @@ class ApiSelfImprovementRepository implements SelfImprovementRepositoryApi {
         1000,
       ).map(SelfImprovementRepositoryOption.fromJson).where((r) => r.supported),
     );
-  }
-
-  @override
-  Future<List<SelfImprovementProject>> loadProjects() async {
-    final response = await _get('/api/projects', query: {'limit': 100});
-    final projects = improvementObjects(
-      response['projects'],
-      100,
-    ).map(SelfImprovementProject.fromJson).toList(growable: false);
-    for (final p in projects) {
-      improvementRequire(
-        p.tenantId == access!.authority.tenantId &&
-            ({access!.authority.actorId, _actor}.contains(p.actorId) ||
-                (verifiedOwnerEmail != null &&
-                    p.actorId.trim().toLowerCase() == verifiedOwnerEmail)),
-        'The setup project belongs to a different account.',
-      );
-    }
-    return List.unmodifiable(projects);
   }
 
   Future<void> _receipt(

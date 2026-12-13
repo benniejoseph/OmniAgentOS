@@ -58,9 +58,7 @@ class MacosTodayView extends StatelessWidget {
         ),
         inspector:
             snapshot == null ||
-                (snapshot.brief == null &&
-                    snapshot.projects.isEmpty &&
-                    snapshot.threads.isEmpty)
+                (snapshot.brief == null && snapshot.threads.isEmpty)
             ? null
             : _TodayInspector(
                 snapshot: snapshot,
@@ -576,7 +574,7 @@ class _TodayInspector extends StatelessWidget {
             acting: acting,
             onGenerate: onGenerateBrief,
           ),
-          if (snapshot.projects.isNotEmpty || snapshot.threads.isNotEmpty) ...[
+          if (snapshot.threads.isNotEmpty) ...[
             const SizedBox(height: 20),
             const Divider(),
             const SizedBox(height: 18),
@@ -584,14 +582,6 @@ class _TodayInspector extends StatelessWidget {
         ],
         if (snapshot.threads.isNotEmpty)
           _ConversationContext(threads: snapshot.threads),
-        if (snapshot.projects.isNotEmpty) ...[
-          if (snapshot.threads.isNotEmpty) ...[
-            const SizedBox(height: 20),
-            const Divider(),
-            const SizedBox(height: 18),
-          ],
-          _ProjectContext(projects: snapshot.projects),
-        ],
       ],
     ),
   );
@@ -721,44 +711,6 @@ class _BriefSection extends StatelessWidget {
       ],
     );
   }
-}
-
-class _ProjectContext extends StatelessWidget {
-  const _ProjectContext({required this.projects});
-  final List<({int completed, String id, String title, int total})> projects;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    type: MaterialType.transparency,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const MacosSectionHeader(
-          title: 'Continue a project',
-          description: 'Open the work you already started.',
-        ),
-        const SizedBox(height: 8),
-        for (final project in projects.take(6))
-          ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            onTap: () =>
-                context.push('/projects/${Uri.encodeComponent(project.id)}'),
-            title: Text(
-              project.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: Text(
-              project.total == 0
-                  ? 'Open project'
-                  : '${project.completed} of ${project.total} tasks complete',
-            ),
-            trailing: const Icon(Icons.chevron_right_rounded, size: 17),
-          ),
-      ],
-    ),
-  );
 }
 
 class _ConversationContext extends StatelessWidget {

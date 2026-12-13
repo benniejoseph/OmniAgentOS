@@ -4,7 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('does not advertise retired workspace operations', () {
     expect(
-      NativeContract.operationIds.where((id) => id.startsWith('customers.')),
+      NativeContract.operationIds.where(
+        (id) =>
+            id.startsWith('customers.') ||
+            id.startsWith('csm.') ||
+            id.startsWith('workspaces.tasks.') ||
+            const {
+              'workspaces.plan',
+              'workspaces.execute',
+              'workspaces.artifacts.feedback',
+              'content.search.work.get',
+            }.contains(id),
+      ),
       isEmpty,
     );
   });
@@ -31,9 +42,12 @@ void main() {
     },
   );
   test('retains current and previous contract compatibility', () {
-    expect(NativeContract.currentVersion, 62);
-    expect(NativeContract.previousVersion, 61);
+    expect(NativeContract.currentVersion, 65);
+    expect(NativeContract.previousVersion, 64);
     expect(NativeContract.supportedVersions, [
+      65,
+      64,
+      63,
       62,
       61,
       60,
@@ -53,7 +67,22 @@ void main() {
     expect(NativeContract.supports(46), isFalse);
     expect(NativeContract.supports(48), isFalse);
     expect(NativeContract.supports(47), isFalse);
-    for (final version in [62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52]) {
+    for (final version in [
+      65,
+      64,
+      63,
+      62,
+      61,
+      60,
+      59,
+      58,
+      57,
+      56,
+      55,
+      54,
+      53,
+      52,
+    ]) {
       expect(NativeContract.supports(version), isTrue);
     }
     for (final id in [
@@ -61,7 +90,6 @@ void main() {
       'research.control',
       'localAndroid.device',
       'listen.grant',
-      'csm.client.get',
       'agents.adaptations.manage',
     ]) {
       expect(NativeContract.supportsOperation(id), isTrue);
@@ -97,10 +125,6 @@ void main() {
     expect(
       NativePaths.meetingsCommitmentsResolve('meeting:one'),
       '/api/meetings/meeting%3Aone/commitments',
-    );
-    expect(
-      NativePaths.workspacesTasksUpdate('project one', 'task/two'),
-      '/api/projects/project%20one/tasks/task%2Ftwo',
     );
     expect(
       NativePaths.memoryList(threadId: 'thread/one', limit: 40),
@@ -352,24 +376,16 @@ void main() {
   });
 
   test('retains scoped search paths with exact result encoding', () {
-    for (final operation in [
-      'content.search',
-      'content.search.work.get',
-      'content.search.memory.get',
-    ]) {
+    for (final operation in ['content.search', 'content.search.memory.get']) {
       expect(NativeContract.supportsOperation(operation), isTrue);
     }
     expect(
       NativePaths.contentSearch(
         q: 'budget',
-        provider: 'work',
+        provider: 'memory',
         cursor: 'cursor:one',
       ),
-      '/api/content-search?q=budget&provider=work&cursor=cursor%3Aone',
-    );
-    expect(
-      NativePaths.contentSearchWorkGet('project:one', task: 'task:two'),
-      '/api/content-search/work/project%3Aone?task=task%3Atwo',
+      '/api/content-search?q=budget&provider=memory&cursor=cursor%3Aone',
     );
     expect(
       NativePaths.contentSearchMemoryGet('memory:one'),

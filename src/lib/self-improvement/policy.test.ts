@@ -9,7 +9,7 @@ const sha = (letter: string) => letter.repeat(64);
 const scope = { tenantId: "tenant", ownerActorId: "owner", repository: { owner: "asael", name: "app", defaultBranch: "main" }, baseRevision: "a".repeat(40) };
 const now = "2026-10-26T12:00:00.000Z";
 const policy = createSelfImprovementPolicy({});
-const candidate = (path = "src/lib/studio/graph.ts") => sealSelfImprovementCandidate({ revision: "b".repeat(40), workspaceSha256: sha("c"), diffSha256: sha("d"), changedFiles: [{ path, beforeSha256: sha("a"), afterSha256: sha("b") }], changedLines: 12, architectureImpact: "minor" });
+const candidate = (path = "src/lib/capture/files.ts") => sealSelfImprovementCandidate({ revision: "b".repeat(40), workspaceSha256: sha("c"), diffSha256: sha("d"), changedFiles: [{ path, beforeSha256: sha("a"), afterSha256: sha("b") }], changedLines: 12, architectureImpact: "minor" });
 const signal = () => sealEngineeringSignal({ version: 1, scope, kind: "owner_correction", summary: "The saved title is missing.", symptomSha256: sha("e"), observations: [{ sourceKind: "owner_feedback", sourceId: "run1", sourceSha256: sha("f"), observedAt: now, outcome: "needs_work" }] });
 const validation = () => sealSelfImprovementValidation({ scope, policySha256: policy.policySha256, signalSha256: signal().signalSha256, candidateSha256: candidate().candidateSha256, candidateRevision: candidate().revision, workspaceSha256: candidate().workspaceSha256,
   checks: (["focused_regression", "adjacent_regression", "typecheck", "independent_review"] as const).map((kind) => ({ id: kind, kind, outcome: "passed", producerKind: kind === "independent_review" ? "agent_review" : "command", producerId: `receipt:${kind}`, candidateRevision: candidate().revision, workspaceSha256: candidate().workspaceSha256, evidenceSha256: sha("e"), declaredCases: 1, executedCases: 1, failedCases: 0, completedAt: now })) });
@@ -85,9 +85,9 @@ describe("self-improvement release boundaries", () => {
   });
   it("allows app repairs while protecting authority, native and release files", () => {
     expect(classifySelfImprovementChange({ policy, candidate: candidate() }).disposition).toBe("routine");
-    for (const path of ["src/lib/auth/session.ts", "src/lib/tools/executor.ts", "src/lib/self-improvement/policy.ts", "src/proxy.ts", "src/lib/config.ts", "src/lib/models/gateway.ts", "src/lib/connectors/credential-store.ts", "src/app/api/agent/route.ts", "src/app/api/projects/[id]/builder/route.ts", "src/app/api/mobile/session/route.ts", "scripts/deploy-production.mjs", "apps/flutter/lib/main.dart", "AGENTS.md", "src/lib/studio/AGENTS.md", "supabase/migrations/change.sql"]) expect(classifySelfImprovementChange({ policy, candidate: candidate(path) }).disposition, path).toBe("review_required");
-    expect(classifySelfImprovementChange({ policy, candidate: candidate("src/app/api/studio/projects/route.ts") }).disposition).toBe("routine");
-    expect(() => candidate("src/lib/studio/../../auth/session.ts")).toThrow();
+    for (const path of ["src/lib/auth/session.ts", "src/lib/tools/executor.ts", "src/lib/self-improvement/policy.ts", "src/proxy.ts", "src/lib/config.ts", "src/lib/models/gateway.ts", "src/lib/connectors/credential-store.ts", "src/app/api/agent/route.ts", "src/app/api/projects/[id]/builder/route.ts", "src/app/api/mobile/session/route.ts", "scripts/deploy-production.mjs", "apps/flutter/lib/main.dart", "AGENTS.md", "src/lib/capture/AGENTS.md", "supabase/migrations/change.sql"]) expect(classifySelfImprovementChange({ policy, candidate: candidate(path) }).disposition, path).toBe("review_required");
+    expect(classifySelfImprovementChange({ policy, candidate: candidate("src/app/api/capture/route.ts") }).disposition).toBe("routine");
+    expect(() => candidate("src/lib/capture/../../auth/session.ts")).toThrow();
   });
   it("requires complete checks for the exact candidate", () => {
     const before = cycle();
@@ -95,10 +95,10 @@ describe("self-improvement release boundaries", () => {
     const { validationSha256: _digest, ...body } = validation();
     const missing = sealSelfImprovementValidation({ ...body, checks: body.checks.slice(0, 3) });
     expect(() => assertSelfImprovementCycleIntegrity({ ...before, stage: "ready_for_release", validation: missing })).toThrow();
-    expect(() => assertSelfImprovementCycleIntegrity({ ...before, candidate: candidate("src/lib/studio/other.ts") })).toThrow();
+    expect(() => assertSelfImprovementCycleIntegrity({ ...before, candidate: candidate("src/lib/capture/other.ts") })).toThrow();
   });
   it("requires reproduction of a code nomination at the original baseline", () => {
-    const nomination = sealEngineeringSignal({ version: 1, scope, kind: "code_defect", summary: "Empty title reaches formatter.", symptomSha256: sha("e"), observations: [{ sourceKind: "source_file", sourceId: "file", path: "src/lib/studio/graph.ts", sourceRevision: scope.baseRevision, sourceSha256: sha("f"), observedAt: now, outcome: "needs_work" }] });
+    const nomination = sealEngineeringSignal({ version: 1, scope, kind: "code_defect", summary: "Empty title reaches formatter.", symptomSha256: sha("e"), observations: [{ sourceKind: "source_file", sourceId: "file", path: "src/lib/capture/files.ts", sourceRevision: scope.baseRevision, sourceSha256: sha("f"), observedAt: now, outcome: "needs_work" }] });
     const { validationSha256: _digest, ...body } = validation();
     expect(() => assertSelfImprovementCycleIntegrity({ ...cycle(), stage: "ready_for_release", signal: nomination, validation: sealSelfImprovementValidation({ ...body, signalSha256: nomination.signalSha256 }) })).toThrow(/baseline/);
   });

@@ -15,7 +15,7 @@ type Forbidden = { modules: string[]; packages: string[] };
 const TODAY_ENTRIES = ["app/layout.tsx", "app/app/layout.tsx", "app/app/page.tsx"];
 
 // The agent engines and the packages only they use. Today read them through
-// the approval queue, a workflow's Command context and project execution, and
+// the approval queue, a workflow's Command context and project execution (since removed), and
 // a cold dashboard load spent its budget evaluating 7.9 MB of server chunks.
 const AGENT_ENGINES: Forbidden = {
   modules: [
@@ -25,7 +25,6 @@ const AGENT_ENGINES: Forbidden = {
     "lib/delegation/runtime.ts",
     "lib/diagnostics/health.ts",
     "lib/operations/recovery.ts",
-    "lib/projects/execution.ts",
     "lib/storage/object-plane.ts",
     "lib/subagents/scheduler.ts",
     "lib/tools/executor.ts",

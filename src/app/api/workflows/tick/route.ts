@@ -67,7 +67,6 @@ import { processDueDailyBriefs } from "@/lib/today/briefs";
 import { processDueNotifications } from "@/lib/today/notifications";
 import { dispatchMobilePushDeliveries } from "@/lib/mobile/push-store";
 import { processDomainMobilePushProducers } from "@/lib/mobile/push-producers";
-import { processActiveProjectExecutions } from "@/lib/projects/execution";
 import { syncDuePersonalProviders } from "@/lib/connectors/personal-sync";
 import { listDuePersonalSyncTenantIds } from "@/lib/connectors/oauth-store";
 import { processDurableSpecialistQueue } from "@/lib/subagents/worker";
@@ -507,10 +506,6 @@ async function POSTHandler(request: Request) {
       tenantId: context.tenantId,
       limit: 20,
     });
-    const projectExecutions = await processActiveProjectExecutions({
-      tenantId: context.tenantId,
-      limit: 10,
-    });
     const connectedSourceSyncs = await syncDuePersonalProviders({
       tenantId: context.tenantId,
       limit: 2,
@@ -610,7 +605,6 @@ async function POSTHandler(request: Request) {
       personalNotifications,
       domainNotifications,
       mobilePush,
-      projectExecutions,
       connectedSourceSyncs,
       moltbookHeartbeats,
       moltbookAutonomy,
@@ -1041,7 +1035,6 @@ async function runAllTenantScheduledWork({
     mobilePushProcessed: number;
     domainNotificationsQueued: number;
     mobilePushProviderAccepted: number;
-    projectExecutionsProcessed: number;
     connectedSourcesSynced: number;
     moltbookHeartbeatsProcessed: number;
     moltbookAutonomyCyclesProcessed: number;
@@ -1204,7 +1197,6 @@ async function runTenantMaintenance({
     mobilePushProcessed: number;
     domainNotificationsQueued: number;
     mobilePushProviderAccepted: number;
-    projectExecutionsProcessed: number;
     connectedSourcesSynced: number;
     moltbookHeartbeatsProcessed: number;
     moltbookAutonomyCyclesProcessed: number;
@@ -1238,7 +1230,6 @@ async function runTenantMaintenance({
     mobilePushProcessed: 0,
     domainNotificationsQueued: 0,
     mobilePushProviderAccepted: 0,
-    projectExecutionsProcessed: 0,
     connectedSourcesSynced: 0,
     moltbookHeartbeatsProcessed: 0,
     moltbookAutonomyCyclesProcessed: 0,
@@ -1391,11 +1382,6 @@ async function runTenantMaintenance({
     result.mobilePushProcessed = mobilePush.processed;
     result.mobilePushProviderAccepted = mobilePush.providerAccepted;
   }
-  if (Date.now() < deadlineAt) {
-    result.projectExecutionsProcessed = (
-      await processActiveProjectExecutions({ tenantId, limit: 10 })
-    ).length;
-  }
   if (deadlineAt - Date.now() > 30_000) {
     try {
       const adaptationProposals =
@@ -1478,7 +1464,6 @@ function failedTenantMaintenance(
     mobilePushProcessed: 0,
     domainNotificationsQueued: 0,
     mobilePushProviderAccepted: 0,
-    projectExecutionsProcessed: 0,
     connectedSourcesSynced: 0,
     moltbookHeartbeatsProcessed: 0,
     moltbookAutonomyCyclesProcessed: 0,

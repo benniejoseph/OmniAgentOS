@@ -4379,7 +4379,7 @@ function OwnedAgentRunsWorkspace({
                           <div className="flex items-start justify-between gap-4">
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="rounded-full bg-primary/10 px-2 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-primary">{memory.type}</span>
+                                <span className="rounded-full bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">{memory.type}</span>
                                 <span className="text-xs text-muted">{formatRelativeThreadTime(memory.updatedAt)}</span>
                               </div>
                               <h3 className="mt-2 text-sm font-semibold">{memory.title}</h3>
@@ -5186,7 +5186,7 @@ function ContextUseReceiptCard({ receipt }: { receipt: ContextUseReceipt }) {
           ["Actually used", receipt.actualCount],
         ].map(([label, count]) => (
           <div key={String(label)} className="bg-background px-3 py-3">
-            <span className="block text-xs font-semibold uppercase tracking-wide text-muted">{label}</span>
+            <span className="block text-xs font-semibold text-muted">{label}</span>
             <span className="mt-1 block text-lg font-semibold">{count}</span>
           </div>
         ))}
@@ -5540,7 +5540,7 @@ function TaskProgressTimeline({
         </ol>
         {planNodes.length ? (
           <div className="border-t border-line px-3 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Execution plan</p>
+            <p className="text-xs font-semibold text-muted">Execution plan</p>
             <div className="mt-2 space-y-2">
               {planNodes.map((node, index) => {
                 const nodeId = stringValue(node.id);
@@ -5574,7 +5574,7 @@ function TaskProgressTimeline({
         ) : null}
         {workflowEvents.length ? (
           <div className="border-t border-line px-3 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Latest updates</p>
+            <p className="text-xs font-semibold text-muted">Latest updates</p>
             <ul className="mt-2 space-y-1.5 text-xs leading-5 text-muted">
               {workflowEvents.slice(-3).reverse().map((event, index) => (
                 <li key={stringValue(event.id, `${stringValue(event.type)}-${index}`)}>

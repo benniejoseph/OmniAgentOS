@@ -4,6 +4,8 @@ import type { CompanionLanguageStyle } from "@/lib/companion/language-style";
 
 export const ASAEL_VOICE_PROFILE_VERSION = "asael-voice:1" as const;
 export const ASAEL_VOICE_NAME = "cedar" as const;
+/** The voice Gemini reads with; OpenAI's voice names do not exist there. */
+export const ASAEL_GEMINI_VOICE_NAME = "Kore" as const;
 export const ASAEL_VOICE_SAMPLE_RATE = 24_000 as const;
 export const ASAEL_VOICE_ENCODING = "pcm_s16le" as const;
 
@@ -17,9 +19,9 @@ export type AgentSpeechIdentity = Readonly<{
 export type VersionedVoiceProfile = Readonly<{
   schemaVersion: 1;
   profileVersion: typeof ASAEL_VOICE_PROFILE_VERSION;
-  provider: "openai";
+  provider: "openai" | "google";
   model: string;
-  voice: typeof ASAEL_VOICE_NAME;
+  voice: typeof ASAEL_VOICE_NAME | typeof ASAEL_GEMINI_VOICE_NAME;
   sampleRate: typeof ASAEL_VOICE_SAMPLE_RATE;
   encoding: typeof ASAEL_VOICE_ENCODING;
   agentId: string;
@@ -32,7 +34,7 @@ export type VersionedVoiceProfile = Readonly<{
 
 export function versionedVoiceProfile(
   identity: AgentSpeechIdentity,
-  runtime: Readonly<{ provider: "openai"; model: string }>,
+  runtime: Readonly<{ provider: "openai" | "google"; model: string }>,
   languageStyle?: CompanionLanguageStyle,
 ): VersionedVoiceProfile {
   const agentId = boundedToken(identity.id, "asael");
@@ -50,7 +52,7 @@ export function versionedVoiceProfile(
     profileVersion: ASAEL_VOICE_PROFILE_VERSION,
     provider: runtime.provider,
     model,
-    voice: ASAEL_VOICE_NAME,
+    voice: runtime.provider === "google" ? ASAEL_GEMINI_VOICE_NAME : ASAEL_VOICE_NAME,
     sampleRate: ASAEL_VOICE_SAMPLE_RATE,
     encoding: ASAEL_VOICE_ENCODING,
     agentId,

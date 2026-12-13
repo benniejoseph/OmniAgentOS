@@ -4,6 +4,9 @@ import type {
   TranscriptionVerbose,
 } from "openai/resources/audio/transcriptions";
 import {
+  GEMINI_FAST_MODEL,
+  hasGeminiKey,
+  isGeminiOnlyDeployment,
   DIARIZATION_MODEL,
   GOOGLE_TRANSCRIPTION_MODEL,
   TRANSCRIPTION_PROVIDER,
@@ -111,6 +114,33 @@ export async function transcribeCaptureMediaDiarized(
     deploymentModel: DIARIZATION_MODEL,
     deploymentConfigured: hasOpenAIKey(),
   });
+  // Gemini labels speakers in the same pass that transcribes.
+  const geminiDiarizes = isGeminiOnlyDeployment() && hasGeminiKey() &&
+    runtimeModel.source === "deployment_environment";
+  if (geminiDiarizes) {
+    await options.beforeProvider?.(); abortSignal?.throwIfAborted();
+    const result = await transcribeGoogleAudio({
+      audio: media,
+      model: GEMINI_FAST_MODEL,
+      abortSignal,
+      usageScope,
+    });
+    const segments: CaptureDiarizedTranscriptionSegment[] = result.segments.map((segment) => ({
+      text: segment.text,
+      startMilliseconds: segment.startMilliseconds,
+      endMilliseconds: segment.endMilliseconds,
+      speakerLabel: safeSpeakerLabel(segment.speaker || "Unknown"),
+      languageTag,
+    }));
+    return {
+      text: result.text,
+      model: result.model,
+      fallbackUsed: false,
+      durationMs: result.durationMs,
+      segments,
+      ...(!result.text ? { noSpeech: true as const } : {}),
+    };
+  }
   if (!runtimeModel.configured || runtimeModel.provider !== "openai") {
     if (options.singleAttempt) throw new Error("The reviewed recording requires a configured diarization provider; no automatic fallback is allowed.");
     const fallback = await transcribeCaptureMedia(
@@ -531,6 +561,9 @@ function captureDeploymentRoute(mimeType: string): {
   credentialConfigured: boolean;
 } {
   const supportsGoogle = CAPTURE_AUDIO_TYPES.has(mimeType);
+  if (isGeminiOnlyDeployment()) {
+    return { provider: "google", model: GEMINI_FAST_MODEL, credentialConfigured: hasGeminiKey() };
+  }
   const openAiReady = hasOpenAIKey() && Boolean(TRANSCRIPTION_MODEL);
   const googleReady = supportsGoogle && hasGoogleMediaKey() &&
     Boolean(GOOGLE_TRANSCRIPTION_MODEL);

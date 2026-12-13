@@ -49,10 +49,8 @@ code or in a native package.
 
 ## Work and connected sources
 
-My CSM role remains the shared CSM playbook, supplied with the selected client's
-separate context. The general profile can describe the owner's role without
-mixing facts between clients. Client evidence remains subject to its existing
-access, relevance and freshness checks.
+The general profile can describe the owner's role. Source evidence remains
+subject to its existing access, relevance and freshness checks.
 
 Due Google connections receive a bounded maintenance pass independent of the
 historical tenant cursor. Scheduling reads only connection metadata; actual sync

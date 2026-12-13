@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   Database,
   FileText,
-  FolderKanban,
   GitBranch,
   Globe2,
   Layers3,
@@ -51,7 +50,6 @@ export type ProductPage = AppNavItem & {
 };
 
 export const appNav: AppNavItem[] = [
-  { href: "/app/studio", label: "Visual Studio", description: "Create images and videos in reusable visual flows.", icon: GitBranch },
   {
     href: "/app/capture",
     label: "Capture",
@@ -100,13 +98,6 @@ export const appNav: AppNavItem[] = [
     shortLabel: "History",
     description: "Your results and a timeline of work, decisions, and updates.",
     icon: History,
-  },
-  {
-    href: "/app/projects",
-    label: "My work",
-    shortLabel: "My work",
-    description: "Projects, commitments, and the work Asael carries forward.",
-    icon: FolderKanban,
   },
   {
     href: "/app/approvals",
@@ -186,19 +177,16 @@ export const appNav: AppNavItem[] = [
   },
 ];
 
-// Four touch destinations keep the mobile dock focused. Studio is also a
-// first-class workspace in the full navigation and desktop rail.
+// Three touch destinations keep the mobile dock focused.
 // Disabled payment execution keeps its legacy route outside general navigation.
-export const primaryNavHrefs = ["/app", "/app/command", "/app/projects", "/app/memory"];
+export const primaryNavHrefs = ["/app", "/app/command", "/app/memory"];
 export const primaryNavItems = primaryNavHrefs.map((href) => {
   const item = appNav.find((entry) => entry.href === href);
   if (!item) throw new Error(`Missing primary navigation item for ${href}`);
   return item;
 });
 
-export const workspaceNavItems = [
-  "/app", "/app/command", "/app/projects", "/app/studio", "/app/memory",
-].map(appNavItem);
+export const workspaceNavItems = ["/app", "/app/command", "/app/memory"].map(appNavItem);
 
 export const appNavGroups: AppNavGroup[] = [
   { label: "Workspace", items: workspaceNavItems },

@@ -39,7 +39,7 @@ export function parseContentSearchResponse(value: unknown): ContentSearchRespons
         if (!record(item, ["id", "title", "detail", "updatedAt", "href"])
           || !text(item.id, 1, 360) || !text(item.title, 1, 300) || !text(item.detail, 0, 300)
           || !timestamp(item.updatedAt) || !text(item.href, 0, 1600)
-          || !/^\/app\/(command|projects|memory|capture)\?/.test(item.href)) return undefined;
+          || !/^\/app\/(command|memory|capture)\?/.test(item.href)) return undefined;
       }
     }
     return { ...value, query } as ContentSearchResponse;

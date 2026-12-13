@@ -1,3 +1,4 @@
+import { hasGeminiKey, isGeminiOnlyDeployment } from "@/lib/config";
 import { randomUUID } from "node:crypto";
 import { getMcpConnectorStats } from "@/lib/connectors/store";
 import { getOpenApiConnectorStats } from "@/lib/connectors/openapi-store";
@@ -225,7 +226,7 @@ async function runSystemDiagnosticsForTenant(input: DiagnosticsInput) {
         latencyMs: database.latencyMs,
       },
     },
-    openAIHealthComponent(openai),
+    isGeminiOnlyDeployment() ? geminiHealthComponent() : openAIHealthComponent(openai),
     {
       id: "vector_store",
       name: "Vector Store",
@@ -448,6 +449,19 @@ async function checkDatabase() {
       error: error instanceof Error ? error.message : "Database check failed.",
     };
   }
+}
+
+function geminiHealthComponent(): HealthComponent {
+  const configured = hasGeminiKey();
+  return {
+    id: "gemini",
+    name: "Gemini",
+    status: configured ? "healthy" : "unhealthy",
+    summary: configured
+      ? "Gemini is configured as this deployment's model provider."
+      : "GEMINI_API_KEY is not configured.",
+    metrics: { configured },
+  };
 }
 
 export function openAIHealthComponent(

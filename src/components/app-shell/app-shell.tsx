@@ -326,7 +326,7 @@ export function AppShell({
         </main>
       </div>
 
-      <nav ref={mobileDockRef} className={clsx("fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t lg:hidden", styles.mobileDock)} aria-label="Everyday workspace navigation">
+      <nav ref={mobileDockRef} className={clsx("fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t lg:hidden", styles.mobileDock)} aria-label="Everyday workspace navigation">
         {primaryNavItems.map((item) => {
           const Icon = item.icon;
           const active = isActivePath(pathname, item.href);

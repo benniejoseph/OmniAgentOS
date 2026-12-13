@@ -59,16 +59,6 @@ export function conversationControlToolPreferences(query: string | undefined): s
     add("app.personal_profile.show");
     if (changing || /\bcall me\b/.test(text)) add("app.personal_profile.update");
   }
-  if (/\b(?:csm|customer success|my role|role context|role notes|role playbook)\b/.test(text)) {
-    add("app.csm.role.show");
-    if (changing) add("app.csm.role.update");
-    if (/\b(?:link|attach|document|source|evidence)\b/.test(text)) add("app.library.list", "app.library.show", "app.csm.role.sources.link", "app.csm.role.sources.unlink");
-  }
-  if (/\b(?:clients?|customer brief|success plan|stakeholders?)\b/.test(text)) {
-    add("app.csm.clients.list", "app.csm.clients.show");
-    if (changing) add("app.csm.clients.update");
-    if (/\b(?:link|attach|document|source|evidence)\b/.test(text)) add("app.library.list", "app.library.show", "app.csm.clients.sources.link", "app.csm.clients.sources.unlink");
-  }
   if (/\b(?:projects?|tasks?|today|reminders?|checklist|work items?|to.?do|commitments?)\b/.test(text)) {
     add("app.projects.list", "app.projects.show", "app.work_items.show", "app.today.show");
     if (changing) add("app.work_items.update", "app.work_items.create", "app.today.item.update", "app.today.item.create", "app.projects.update");

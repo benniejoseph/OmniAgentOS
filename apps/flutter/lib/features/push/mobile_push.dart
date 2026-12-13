@@ -117,10 +117,7 @@ class MobilePushEnvelope {
     final encodedId = Uri.encodeComponent(id);
     return switch (kind) {
       'approval' => '/inbox/approvals/$encodedId',
-      'work_item' =>
-        parentId == null
-            ? '/today?workItemId=$encodedId'
-            : '/projects/${Uri.encodeComponent(parentId)}?workItemId=$encodedId',
+      'work_item' => '/today?workItemId=$encodedId',
       'meeting' => '/meetings/$encodedId',
       'run' => '/results/${Uri.encodeComponent('agent:$id')}',
       'research' => '/results/${Uri.encodeComponent('workflow:$id')}',

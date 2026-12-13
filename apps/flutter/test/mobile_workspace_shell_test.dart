@@ -71,7 +71,7 @@ void main() {
       ),
       matching: find.byType(Semantics),
     );
-    for (final label in ['Today', 'Assistant', 'My work', 'Library']) {
+    for (final label in ['Today', 'Assistant', 'Library']) {
       expect(find.text(label).hitTestable(), findsOneWidget);
     }
     expect(dock, findsWidgets);
@@ -103,7 +103,7 @@ void main() {
       expect(focusedHiddenRail, isFalse);
     }
     expect(find.text('Keep this'), findsOneWidget);
-    await tester.tap(find.text('My work'));
+    await tester.tap(find.text('Library'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Assistant'));
     await tester.pumpAndSettle();

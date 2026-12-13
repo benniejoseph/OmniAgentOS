@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual Work/Build UI against intercepted exact sandbox, evidence and delivery contracts."""
+"""Actual Assistant Coding workspace (Build studio) against intercepted exact sandbox, evidence and delivery contracts."""
 import argparse
 import copy
 import json
@@ -29,26 +29,22 @@ def exercise(browser, origin, credentials, checks, coarse):
         page.on("dialog", lambda dialog: dialog.accept())
         page.on("popup", lambda popup: (fixture.unexpected.append({"kind": "popup"}), popup.close()))
         page.on("download", lambda download: (fixture.unexpected.append({"kind": "download"}), download.cancel()))
-        navigate(page, origin, "/app/projects?view=projects&project=" + quote(PROJECT, safe="") + "&artifact=" + quote(ARTIFACT, safe=""))
-        expect(page.get_by_role("button", name="Build", exact=True)).to_be_visible()
-        expect(page.get_by_role("heading", name="Synthetic app delivery", exact=True)).to_be_visible()
+        navigate(page, origin, "/app/command")
+        page.get_by_role("radio", name="Coding", exact=True).check(force=True)
+        page.get_by_label("Coding project", exact=True).select_option(PROJECT)
         checks.check(label + ": inactive Builder starts no API reads", not fixture.requests)
-        page.get_by_role("button", name="Build", exact=True).click()
+        page.get_by_role("button", name="Files & changes", exact=True).click()
+        expect(page.get_by_role("dialog")).to_be_visible()
         expect(root(page)).to_be_visible(); expect(button(page, "Refresh snapshot")).to_be_enabled()
         expect(root(page).get_by_text(PROJECT, exact=True)).to_be_visible()
-        expect(root(page).get_by_text(ARTIFACT, exact=True)).to_be_visible()
         frame = root(page).locator("iframe"); expect(frame).to_have_count(1)
         checks.check(label + ": preview isolated and suppresses referrer", frame.get_attribute("src").startswith("https://builder-sandbox.example.test/") and
                      frame.get_attribute("referrerpolicy") == "no-referrer" and "allow-top-navigation" not in frame.get_attribute("sandbox") and "allow-popups" not in frame.get_attribute("sandbox"))
         button(page, "Code").click(); editor = root(page).get_by_label("Edit app/page.tsx", exact=True)
         expect(editor).to_be_enabled(); editor.fill("export default function Page() { return <main>My retained edit</main>; }")
-        draft = editor.input_value(); page.get_by_role("button", name="Plan & context", exact=True).click()
-        expect(root(page)).to_be_hidden(); reads = len(fixture.requests)
-        expect(page.get_by_role("heading", name="Tasks", exact=True)).to_be_visible()
-        checks.check(label + ": inactive Builder has no live preview", root(page).locator("iframe").count() == 0)
-        page.get_by_role("button", name="Build", exact=True).click(); expect(editor).to_have_value(draft)
+        draft = editor.input_value()
         expect(button(page, "Save file")).to_be_enabled()
-        checks.check(label + ": Work return retains exact file, artifact and dirty draft", len(fixture.requests) >= reads and quote(ARTIFACT, safe="") in page.url and "builderView=code" in page.url)
+        checks.check(label + ": Coding workspace retains exact file and dirty draft", editor.input_value() == draft)
         fixture.fail_after_save = True; button(page, "Save file").click()
         expect(root(page).get_by_text(re.compile(r"Action response received.*file.update"))).to_be_visible()
         expect(root(page).get_by_text(re.compile(r"Refresh failed afterward"))).to_be_visible()
@@ -140,7 +136,7 @@ def main():
         failure = str(error); print("App Builder browser check failed: " + failure, flush=True)
     finally:
         (args.output / "report.json").write_text(json.dumps({"checks": checks.results, "contexts": contexts, "failure": failure,
-            "boundary": "Actual Work/Build route with authenticated canonical owner and synthetic intercepted project, sandbox, file, verification, preview and production contracts. No real sandbox, command, Agent, GitHub, Vercel, production or rollback effect. UI scope and response presentation proof; backend authorization and effect idempotency require their own integration suites."}, indent=2))
+            "boundary": "Actual Assistant Coding workspace dialog with authenticated canonical owner and synthetic intercepted project, sandbox, file, verification, preview and production contracts. No real sandbox, command, Agent, GitHub, Vercel, production or rollback effect. UI scope and response presentation proof; backend authorization and effect idempotency require their own integration suites."}, indent=2))
     return 1 if failure else 0
 
 

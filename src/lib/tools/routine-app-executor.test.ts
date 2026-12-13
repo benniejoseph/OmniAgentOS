@@ -48,28 +48,6 @@ const executionScope = createExecutionScope({
 });
 const routineActions: { toolId: string; input: Record<string, unknown> }[] = [
   {
-    toolId: "app.csm.clients.update",
-    input: {
-      projectId: "project-client", expectedRevision: "revision-1",
-      profile: { customerGoals: "Prepare the agreed launch checklist." },
-    },
-  },
-  {
-    toolId: "app.csm.clients.sources.link",
-    input: {
-      projectId: "project-client", expectedRevision: "revision-1",
-      libraryItemId: "library-launch-brief", versionId: "version-2",
-      contentSha256: "a".repeat(64),
-    },
-  },
-  {
-    toolId: "app.csm.clients.sources.unlink",
-    input: {
-      projectId: "project-client", expectedRevision: "revision-1",
-      libraryItemId: "library-launch-brief",
-    },
-  },
-  {
     toolId: "app.workspace_templates.instantiate",
     input: {
       templateId: "workspace-template:11111111-1111-4111-8111-111111111111",

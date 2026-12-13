@@ -62,7 +62,7 @@ beforeEach(() => {
   db.sql.mockImplementation(async (parts: TemplateStringsArray, ...values: unknown[]) => {
     const query = parts.join("?");
     if (query.includes("SELECT membership.role")) return db.admin ? [{ role: "admin" }] : [];
-    if (query.includes("omni_studio_projects_v1")) return db.project ? [{ project_id: "synthetic-project" }] : [];
+    if (query.includes("omni_work_projects")) return db.project ? [{ project_id: "synthetic-project" }] : [];
     if (query.includes("SELECT cycle.*")) return db.row && values[0] === db.row.tenant_id && values[1] === db.row.owner_actor_id && values[2] === db.row.id ? [db.row] : [];
     if (query.includes("SELECT * FROM omni_self_improvement_cycles")) {
       expect(query).toContain("FOR UPDATE");

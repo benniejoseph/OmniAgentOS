@@ -240,7 +240,6 @@ class ReconnectCoordinator extends ChangeNotifier {
     final scope = first == null ? '/' : '/$first';
     return switch (scope) {
       '/quick-entry' || '/ambient-voice' => '/talk',
-      '/missions' => '/projects',
       '/workflows' || '/integrations' || '/tools' => '/automation',
       _ => scope,
     };

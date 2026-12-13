@@ -697,7 +697,7 @@ function MeetingDetail({
       <div className={styles.metadataGrid}>
         <Metadata icon={<Clock3 size={16} />} label="Time" value={`${formatTime(meeting.scheduledStartAt)}–${formatTime(meeting.scheduledEndAt)} · ${meeting.timezone}`} />
         <Metadata icon={<MapPin size={16} />} label="Location" value={meeting.location || "Not specified"} />
-        <Metadata icon={<ListChecks size={16} />} label="Project" value={project?.title || meeting.projectId || "No linked project"} href={meeting.projectId ? `/app/projects?project=${encodeURIComponent(meeting.projectId)}` : undefined} />
+        <Metadata icon={<ListChecks size={16} />} label="Project" value={project?.title || meeting.projectId || "No linked project"} />
         <Metadata icon={<Link2 size={16} />} label="Source policy" value={`${meeting.sourceLinks.length} exact link${meeting.sourceLinks.length === 1 ? "" : "s"} · ${accessLabel(meeting.effectiveAccessClass)}`} />
       </div>
 
@@ -1171,7 +1171,7 @@ function ResolutionEvidence({ proposal, reconciliation }: { proposal: MeetingCom
     <dl><div><dt>Decision</dt><dd>{reconciliation.decision}</dd></div><div><dt>Request digest</dt><dd><code>{reconciliation.requestSha256}</code></dd></div><div><dt>Recorded at</dt><dd><time dateTime={reconciliation.createdAt}>{reconciliation.createdAt}</time></dd></div></dl>
     {reconciliation.phases.length ? <ol className={styles.phaseList}>{reconciliation.phases.map((phase) => {
       const href = meetingResolutionReceiptHref(proposal, phase);
-      return <li key={phase.phase}><strong>{labels[phase.phase]}</strong><time dateTime={phase.at}>{phase.at}</time>{phase.resourceId ? <><span>Resource <code>{phase.resourceId}</code></span><span>Receipt digest <code>{phase.evidenceSha256}</code></span>{href ? <Link href={href}>{phase.phase === "work_completed" ? "Inspect exact WorkItem" : "Open current meeting"}</Link> : null}</> : null}</li>;
+      return <li key={phase.phase}><strong>{labels[phase.phase]}</strong><time dateTime={phase.at}>{phase.at}</time>{phase.resourceId ? <><span>Resource <code>{phase.resourceId}</code></span><span>Receipt digest <code>{phase.evidenceSha256}</code></span>{href ? <Link href={href}>Open current meeting</Link> : null}</> : null}</li>;
     })}</ol> : <p>No child phase receipts have been returned.</p>}
   </section>;
 }

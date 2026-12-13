@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/platform/desktop_host_bridge.dart';
-import '../../core/network/native_workspace_access.dart';
 import '../brand/asael_mark.dart';
 import '../theme/macos_app_theme.dart';
 import '../theme/macos_workspace_backdrop.dart';
@@ -284,16 +283,6 @@ class _MacosSidebar extends StatelessWidget {
                       ),
                   ],
                 ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
-              child: NativeWorkspaceBrowserButton(
-                path: '/app/studio',
-                label: collapsed
-                    ? 'Creative Studio — opens web workspace'
-                    : 'Creative Studio · Web',
-                iconOnly: collapsed,
               ),
             ),
             Divider(height: 1, color: mac.divider),

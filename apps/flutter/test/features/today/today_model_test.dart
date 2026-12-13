@@ -17,7 +17,7 @@ class _TodayRepository implements TodayRepository {
 
   @override
   Future<TodaySnapshot> load() async =>
-      TodaySnapshot(items: [item], threads: const [], projects: const []);
+      TodaySnapshot(items: [item], threads: const []);
 
   @override
   Future<TodayItem> create({

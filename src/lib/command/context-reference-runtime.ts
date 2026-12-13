@@ -20,17 +20,9 @@ import {
 import { redactSensitive } from "@/lib/security/context";
 import type { SecurityContext } from "@/lib/security/types";
 import { canonicalJsonSha256 } from "@/lib/tools/effect-receipt";
-import { resolveCsmProjectPromptContext } from "@/lib/csm/context";
-import { resolveCsmRolePromptContext } from "@/lib/csm/role-context";
-import { hasCsmContextHistory } from "@/lib/csm/store";
-import { CSM_AGENT_NAME } from "@/lib/csm/template";
-import { CsmError } from "@/lib/csm/contracts";
-import { hasDatabaseUrl } from "@/lib/db/client";
 import { mergeCitationSources, type CitationSource } from "@/lib/rag/citations";
 
 const MAX_CONTEXT_BLOCK_CHARS = 18_000;
-const MAX_CSM_ROLE_BLOCK_CHARS = 30_000;
-const MAX_CSM_CONTEXT_BLOCK_CHARS = MAX_CONTEXT_BLOCK_CHARS + MAX_CSM_ROLE_BLOCK_CHARS;
 
 export type ResolvedCommandContextPinV1 = Readonly<{
   kind: CommandContextKind;
@@ -55,7 +47,6 @@ export type ResolvedCommandContextV1 = Readonly<{
   citationSources?: readonly CitationSource[];
   pins: readonly ResolvedCommandContextPinV1[];
   kindCounts: Readonly<Partial<Record<CommandContextKind, number>>>;
-  roleContextPin?: NonNullable<Awaited<ReturnType<typeof resolveCsmRolePromptContext>>>["pin"];
 }>;
 
 export class CommandContextResolutionError extends Error {
@@ -137,37 +128,8 @@ export async function resolveCommandContextReferences(input: {
   }
 
   const [agents, skills, plugins, project, integrations, files] = sources;
-  const selectedAgent = agents?.data.agents.find((agent) => agent.id === input.agentId);
-  const isCsmAgent = selectedAgent?.name === CSM_AGENT_NAME &&
-    selectedAgent.status === "ready" && selectedAgent.selectable !== false;
-  let isCsmProject = false;
-  let roleContext: Awaited<ReturnType<typeof resolveCsmRolePromptContext>> = null;
-  try {
-    // A current owned Project is resolved before probing optional CSM history.
-    // The role record itself is always tenant/canonical-actor private.
-    isCsmProject = Boolean(project?.data.project && hasDatabaseUrl() &&
-      await hasCsmContextHistory(input.context.tenantId, project.data.project.id));
-    if (isCsmAgent || isCsmProject) {
-      if (project?.data.project?.status === "archived") throw changed("Project", "is archived");
-      roleContext = await resolveCsmRolePromptContext({
-        context: input.context, query: input.query || "",
-        maxCharacters: MAX_CSM_ROLE_BLOCK_CHARS - 500,
-      });
-    }
-  } catch (error) {
-    if (error instanceof CommandContextResolutionError) throw error;
-    if (error instanceof CsmError && error.status === 409) {
-      throw new CommandContextResolutionError("command_context_changed", error.message, 409);
-    }
-    throw new CommandContextResolutionError("command_context_unavailable",
-      "Your saved CSM role context could not be revalidated. Refresh your role context and try again.", 503);
-  }
-  // An explicitly selected CSM Project must supply its own current brief even
-  // when an API client omitted the equivalent composer reference.
-  const references: readonly CommandContextReference[] = isCsmProject && !projectReference && selectedProjectId
-    ? [...input.references, { kind: "project", id: selectedProjectId }]
-    : input.references;
-  if (!references.length && !roleContext) return undefined;
+  const references = input.references;
+  if (!references.length) return undefined;
   const contextSlots = Math.max(1, references.length);
   const fileCharacterBudget = Math.max(
     240,
@@ -292,22 +254,11 @@ export async function resolveCommandContextReferences(input: {
         if (selectedProject.status === "archived") {
           throw changed("Project", "is archived");
         }
-        let clientContext;
-        try {
-          clientContext = await resolveCsmProjectPromptContext({
-            context: input.context, projectId: selectedProject.id, query: input.query || "",
-            maxCharacters: Math.max(0, Math.floor((MAX_CONTEXT_BLOCK_CHARS - 500) / contextSlots) - 1_600),
-          });
-        } catch {
-          throw new CommandContextResolutionError("command_context_unavailable",
-            "The selected client's saved context could not be revalidated. Refresh the client and try again.", 503);
-        }
         return resolvedReference(reference, {
           exactPin: {
             id: selectedProject.id,
             status: selectedProject.status,
             updatedAt: selectedProject.updatedAt,
-            ...(clientContext ? { clientContext: clientContext.pin } : {}),
           },
           context: {
             kind: "project",
@@ -315,10 +266,8 @@ export async function resolveCommandContextReferences(input: {
             title: safeText(selectedProject.title, 180),
             objective: safeText(selectedProject.objective, 800),
             status: selectedProject.status,
-            ...(clientContext ? { clientContext: clientContext.context } : {}),
             use: "Primary project scope only; membership and mutation authority are revalidated separately.",
           },
-          citationSources: clientContext?.citationSources,
         });
       }
       case "integration": {
@@ -474,7 +423,7 @@ export async function resolveCommandContextReferences(input: {
     }
   }));
 
-  const { contextBlock, citationSources, fileDeliveries } = buildContextBlock(resolved, roleContext);
+  const { contextBlock, citationSources, fileDeliveries } = buildContextBlock(resolved);
   const pins = resolved.map(({ context: _context, citationSources: _sources, fileReadHint: _readHint, ...pin }) => ({
     ...pin,
     ...(pin.kind === "file" ? fileDeliveries.get(pin.id) : undefined),
@@ -492,7 +441,6 @@ export async function resolveCommandContextReferences(input: {
     actorRefSha256: canonicalJsonSha256(input.context.actorId),
     selectionSha256,
     contextBlockSha256,
-    ...(roleContext ? { roleContextPin: roleContext.pin } : {}),
     ...(citationSources.length
       ? { citationSourcesSha256: canonicalJsonSha256(citationSources) }
       : {}),
@@ -509,7 +457,6 @@ export async function resolveCommandContextReferences(input: {
     citationSources: Object.freeze(citationSources),
     pins: Object.freeze(pins),
     kindCounts: Object.freeze(kindCounts),
-    ...(roleContext ? { roleContextPin: Object.freeze(roleContext.pin) } : {}),
   });
 }
 
@@ -584,7 +531,6 @@ function resolvedReference(
 
 function buildContextBlock(
   references: readonly ReturnType<typeof resolvedReference>[],
-  roleContext: Awaited<ReturnType<typeof resolveCsmRolePromptContext>> = null,
 ) {
   const lines = [
     "Authenticated user-selected command context.",
@@ -606,19 +552,13 @@ function buildContextBlock(
       citationSources: reference.citationSources,
       fileReadHint: reference.fileReadHint,
     })),
-    ...(roleContext ? [{
-      pin: { kind: "csm_role_context", pinSha256: canonicalJsonSha256(roleContext.pin) },
-      context: roleContext.context,
-      citationSources: roleContext.citationSources,
-      fileReadHint: undefined,
-    }] : []),
   ];
   const perReferenceLimit = Math.max(
     320,
     Math.floor((MAX_CONTEXT_BLOCK_CHARS - used - references.length) /
       Math.max(1, references.length)),
   );
-  const maxBlockCharacters = roleContext ? MAX_CSM_CONTEXT_BLOCK_CHARS : MAX_CONTEXT_BLOCK_CHARS;
+  const maxBlockCharacters = MAX_CONTEXT_BLOCK_CHARS;
   for (const reference of entries) {
     const full = JSON.stringify({
       pin: reference.pin,
@@ -628,12 +568,7 @@ function buildContextBlock(
       pin: reference.pin,
       context: { detailOmitted: "Context block character limit reached." },
     });
-    const isRoleContext = reference.pin.kind === "csm_role_context";
-    const entryLimit = isRoleContext ? MAX_CSM_ROLE_BLOCK_CHARS : perReferenceLimit;
-    if (isRoleContext && full.length > entryLimit) {
-      throw new CommandContextResolutionError("command_context_changed",
-        "Your complete CSM role notes exceed the safe context size. Shorten the notes before starting this work.", 409);
-    }
+    const entryLimit = perReferenceLimit;
     const fileId = reference.pin.kind === "file" && "id" in reference.pin
       ? reference.pin.id
       : undefined;

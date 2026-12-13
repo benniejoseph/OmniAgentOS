@@ -79,13 +79,15 @@ import { conversationVoiceTurnsRequestSchema, conversationVoiceTurnsResponseSche
 import { nativeListenSchemas } from "@/lib/capture/listen-contracts";
 
 export const NATIVE_API_CONTRACT_ID = "asael.native-api" as const;
-export const NATIVE_API_CURRENT_VERSION = 64 as const;
-// v64 adds an exact Mac folder selection to Assistant coding requests.
+export const NATIVE_API_CURRENT_VERSION = 65 as const;
+// v65 retires the My work, CSM and Studio surfaces: their operations, the
+// Work search group and the Work companion/open destinations leave the contract.
 // Prior publications and older clients retain their original wire vocabulary.
-export const NATIVE_API_PREVIOUS_VERSION = 63 as const;
+export const NATIVE_API_PREVIOUS_VERSION = 64 as const;
 export const NATIVE_API_SUPPORTED_VERSIONS = [
   NATIVE_API_CURRENT_VERSION,
   NATIVE_API_PREVIOUS_VERSION,
+  63,
   62,
   61,
   60,
@@ -120,6 +122,7 @@ const nativeSupportedVersionsSchema = z.tuple(
     z.literal(NATIVE_API_SUPPORTED_VERSIONS[10]),
     z.literal(NATIVE_API_SUPPORTED_VERSIONS[11]),
     z.literal(NATIVE_API_SUPPORTED_VERSIONS[12]),
+    z.literal(NATIVE_API_SUPPORTED_VERSIONS[13]),
   ] satisfies NativeVersionLiteralSchemas<typeof NATIVE_API_SUPPORTED_VERSIONS>,
 );
 
@@ -2564,7 +2567,19 @@ export const nativeContractSchemas = Object.freeze({
   }).strict(),
 });
 
+const retiredV65OperationIds: ReadonlySet<string> = new Set([
+  "workspaces.plan", "workspaces.tasks.create", "workspaces.tasks.update", "workspaces.execute", "workspaces.artifacts.feedback",
+  "content.search.work.get",
+  "csm.clients.list", "csm.client.get", "csm.client.save", "csm.client.sources.link", "csm.client.sources.unlink",
+  "csm.role.get", "csm.role.save", "csm.role.sources.link", "csm.role.sources.unlink",
+]);
+
 export function nativeOperationsForVersion(version: number): readonly NativeOperation[] | undefined {
+  if (version === 65) return nativeOperationsForVersion(64)!.filter((entry) => !retiredV65OperationIds.has(entry.id)).map((entry) => entry.id === "content.search" ? {
+    ...entry, summary: "Search the current account's readable conversation titles, private Memory and Library with independent provider availability.",
+    queryParameters: entry.queryParameters?.map((parameter) => parameter.name === "provider"
+      ? { ...parameter, enumValues: ["conversations", "memory", "library"] } : parameter),
+  } : entry);
   if (version === 64) return nativeOperationsForVersion(63);
   if (version === 63) return nativeOperationsForVersion(62);
   if (version === 62) {
@@ -2725,7 +2740,7 @@ export function nativeContractDiscovery() {
     previousVersion: NATIVE_API_PREVIOUS_VERSION,
     supportedVersions: [...NATIVE_API_SUPPORTED_VERSIONS] as [
       typeof NATIVE_API_CURRENT_VERSION, typeof NATIVE_API_PREVIOUS_VERSION,
-      62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52,
+      63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52,
     ],
     versions: NATIVE_API_SUPPORTED_VERSIONS.map((version) => ({
       version,

@@ -5,8 +5,7 @@ import { join } from "node:path";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { closeDatabaseClient, getSql, runWithDatabaseActorScope } from "@/lib/db/client";
-import { createStudioProject } from "@/lib/studio/projects";
-import { studioProjectProfileDefaults } from "@/lib/studio/contracts";
+import { createWorkProjectFixture } from "./helpers/work-project-fixture";
 import type { SecurityContext } from "@/lib/security/types";
 import { withAvailabilityOwner } from "@/lib/availability-watches/store";
 import { admitSelfImprovementNotificationWithSql } from "@/lib/self-improvement/notifications";
@@ -85,7 +84,7 @@ candidate("Self-improvement PostgreSQL candidate", () => {
     for (const actor of actors) {
       vi.stubEnv("OMNIAGENT_SELF_IMPROVEMENT_TENANT_ID", tenantId); vi.stubEnv("OMNIAGENT_SELF_IMPROVEMENT_OWNER_ACTOR_ID", actor.ownerActorId);
       await scoped(actor, () => getSql()`SELECT * FROM omni_ensure_personal_workspace_v1(${tenantId},${actor.email})`);
-      const project = await scoped(actor, () => createStudioProject(context(actor), { title: "Self-improvement isolated project", profile: studioProjectProfileDefaults("ai-tech", "Synthetic engineering") }, randomUUID()));
+      const project = await scoped(actor, () => createWorkProjectFixture(context(actor), "Self-improvement isolated project", randomUUID()));
       // Different display names with one immutable provider ID model a repository rename.
       configs.push(await configureSelfImprovement({ tenantId, ownerActorId: actor.ownerActorId, projectId: project.id, repositoryId, repository: { ...repository, name: `${repository.name}-${configs.length}` }, policy: createSelfImprovementPolicy({ maxCycleBudgetUsd: 100 }), now, nextDueAt: now }));
     }
@@ -213,7 +212,7 @@ candidate("Self-improvement PostgreSQL candidate", () => {
     await admin`INSERT INTO omni_auth_memberships(id,tenant_id,user_id,role) VALUES(${randomUUID()},${tenantId},${userId},'admin')`;
     vi.stubEnv("OMNIAGENT_SELF_IMPROVEMENT_OWNER_ACTOR_ID", owner.ownerActorId);
     await scoped(actor, () => getSql()`SELECT * FROM omni_ensure_personal_workspace_v1(${tenantId},${actor.email})`);
-    const project = await scoped(actor, () => createStudioProject(context(actor), { title: "Isolated local schedule", profile: studioProjectProfileDefaults("ai-tech", "Synthetic scheduling") }, randomUUID()));
+    const project = await scoped(actor, () => createWorkProjectFixture(context(actor), "Isolated local schedule", randomUUID()));
     const configuration = await configureSelfImprovement({ ...owner, projectId: project.id, repositoryId: `${repositoryId}2`, repository,
       policy: createSelfImprovementPolicy({ dailyBudgetUsd: 10 }), timeZone: "Asia/Kolkata", dailyHour: 3, now });
     const trialRequest = { owner, configurationId: configuration.id, expectedGeneration: configuration.generation,
@@ -268,7 +267,7 @@ candidate("Self-improvement PostgreSQL candidate", () => {
     await admin`INSERT INTO omni_today_preferences(tenant_id,actor_id,notifications_enabled,quiet_hours_enabled,timezone) VALUES(${tenantId},${actor.ownerActorId},TRUE,FALSE,'UTC')`;
     vi.stubEnv("OMNIAGENT_SELF_IMPROVEMENT_OWNER_ACTOR_ID", owner.ownerActorId);
     await scoped(actor, () => getSql()`SELECT * FROM omni_ensure_personal_workspace_v1(${tenantId},${actor.email})`);
-    const project = await scoped(actor, () => createStudioProject(context(actor), { title: "Isolated silent release trial", profile: studioProjectProfileDefaults("ai-tech", "Synthetic compatibility") }, randomUUID()));
+    const project = await scoped(actor, () => createWorkProjectFixture(context(actor), "Isolated silent release trial", randomUUID()));
     const configuration = await configureSelfImprovement({ ...owner, projectId: project.id, repositoryId: `${repositoryId}3`, repository,
       policy: createSelfImprovementPolicy({ dailyBudgetUsd: 10, notifyOutcomes: false }), now });
     const started = (await claimManualSelfImprovementCycle({ owner, configurationId: configuration.id, expectedGeneration: configuration.generation,
@@ -305,7 +304,7 @@ candidate("Self-improvement PostgreSQL candidate", () => {
     await admin`INSERT INTO omni_auth_memberships(id,tenant_id,user_id,role) VALUES(${randomUUID()},${tenantId},${userId},'admin')`;
     vi.stubEnv("OMNIAGENT_SELF_IMPROVEMENT_OWNER_ACTOR_ID", owner.ownerActorId);
     await scoped(actor, () => getSql()`SELECT * FROM omni_ensure_personal_workspace_v1(${tenantId},${actor.email})`);
-    const project = await scoped(actor, () => createStudioProject(context(actor), { title: "Isolated held candidate", profile: studioProjectProfileDefaults("ai-tech", "Synthetic discard") }, randomUUID()));
+    const project = await scoped(actor, () => createWorkProjectFixture(context(actor), "Isolated held candidate", randomUUID()));
     let config = await configureSelfImprovement({ ...owner, projectId: project.id, repositoryId: `${repositoryId}4`, repository,
       policy: createSelfImprovementPolicy({ dailyBudgetUsd: 10, notifyOutcomes: false }), now: firstDay });
     let held = (await claimManualSelfImprovementCycle({ owner, configurationId: config.id, expectedGeneration: config.generation,
@@ -390,7 +389,7 @@ candidate("Self-improvement PostgreSQL candidate", () => {
     await admin`INSERT INTO omni_auth_memberships(id,tenant_id,user_id,role) VALUES(${randomUUID()},${tenantId},${userId},'admin')`;
     await admin`INSERT INTO omni_today_preferences(tenant_id,actor_id,notifications_enabled,quiet_hours_enabled,timezone,quiet_hours_start,quiet_hours_end) VALUES(${tenantId},${actor.ownerActorId},FALSE,FALSE,'UTC','00:00','23:59')`;
     await scoped(actor, () => getSql()`SELECT * FROM omni_ensure_personal_workspace_v1(${tenantId},${actor.email})`);
-    const project = await scoped(actor, () => createStudioProject(context(actor), { title: "Daily cap fixture", profile: studioProjectProfileDefaults("ai-tech", "Synthetic carry-over verification") }, randomUUID()));
+    const project = await scoped(actor, () => createWorkProjectFixture(context(actor), "Daily cap fixture", randomUUID()));
     const firstDay = "2026-11-01T12:00:00.000Z", secondDay = "2026-11-02T12:00:00.000Z", thirdDay = "2026-11-03T12:00:00.000Z";
     const config = await configureSelfImprovement({ ...owner, projectId: project.id, repositoryId: `${repositoryId}2`, repository: { ...repository, name: `${repository.name}-daily` }, policy: createSelfImprovementPolicy({ maxCycleBudgetUsd: 100 }), now: firstDay });
     let previous = (await claimManualSelfImprovementCycle({ owner, configurationId: config.id, expectedGeneration: config.generation, baseRevision: "b".repeat(40), idempotencyKey: "previous-day", now: firstDay })).cycle!;
@@ -448,7 +447,7 @@ candidate("Self-improvement PostgreSQL candidate", () => {
     await admin`INSERT INTO omni_auth_memberships(id,tenant_id,user_id,role) VALUES(${randomUUID()},${tenantId},${userId},'admin')`;
     vi.stubEnv("OMNIAGENT_SELF_IMPROVEMENT_OWNER_ACTOR_ID", actor.ownerActorId);
     await scoped(actor, () => getSql()`SELECT * FROM omni_ensure_personal_workspace_v1(${tenantId},${actor.email})`);
-    const project = await scoped(actor, () => createStudioProject(context(actor), { title: "Setup retry fixture", profile: studioProjectProfileDefaults("ai-tech", "Synthetic retry") }, randomUUID()));
+    const project = await scoped(actor, () => createWorkProjectFixture(context(actor), "Setup retry fixture", randomUUID()));
     const id = String(100_000 + Number.parseInt(randomBytes(4).toString("hex"), 16));
     // This fixture exercises the already shipped, sealed legacy retry contract.
     const { maxCycleBudgetUsd: _cap, policySha256: _hash, ...legacyBody } = createSelfImprovementPolicy({ dailyBudgetUsd: 10, notifyOutcomes: false });

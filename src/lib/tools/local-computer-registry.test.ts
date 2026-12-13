@@ -10,7 +10,7 @@ describe("local Mac browser navigation registry", () => {
     expect(tool?.inputSchema.required).toEqual(["destination"]);
     expect(tool?.inputSchema.additionalProperties).toBe(false);
     expect(tool?.inputSchema.properties).toEqual({ destination: {
-      type: "string", enum: ["today", "assistant", "work", "library", "history", "watches"],
+      type: "string", enum: ["today", "assistant", "library", "history", "watches"],
     } });
     expect(tool?.description).toContain("does not read its contents");
     expect(tool?.description).toContain("keeping an active voice conversation open");

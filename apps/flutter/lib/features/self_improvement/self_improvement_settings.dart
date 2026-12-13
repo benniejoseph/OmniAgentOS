@@ -33,8 +33,8 @@ class _SelfImprovementSettingsState extends State<SelfImprovementSettings> {
   late final _zone = TextEditingController(
     text: _initial?.timeZone ?? 'Asia/Kolkata',
   );
-  late String? _projectId = _initial?.projectId,
-      _repositoryId = _initial?.repositoryId;
+  late final String? _projectId = _initial?.projectId;
+  late String? _repositoryId = _initial?.repositoryId;
   late int _hour = _initial?.dailyHour ?? 7;
   late bool _automatic = _initial?.policy.autoReleaseRoutineChanges ?? true;
   late bool _notifications = _initial?.policy.notifyOutcomes ?? true;
@@ -68,12 +68,14 @@ class _SelfImprovementSettingsState extends State<SelfImprovementSettings> {
       _error == null;
 
   Future<void> _save() async {
-    if (!_enabled || !_form.currentState!.validate()) return;
+    if (!_enabled || _projectId == null || !_form.currentState!.validate()) {
+      return;
+    }
     final origin = widget.controller;
     try {
       final saved = await origin.configure(
         SelfImprovementConfigureInput(
-          projectId: _projectId!,
+          projectId: _projectId,
           repositoryId: _repositoryId!,
           dailyBudgetUsd: double.parse(_daily.text),
           maxCycleBudgetUsd: double.parse(_cycle.text),
@@ -109,19 +111,6 @@ class _SelfImprovementSettingsState extends State<SelfImprovementSettings> {
     final repositories = controller.repositories
         .where((item) => item.supported)
         .toList();
-    final projectItems = <DropdownMenuItem<String>>[
-      if (_initial != null &&
-          !controller.projects.any((item) => item.id == _initial.projectId))
-        DropdownMenuItem(
-          value: _initial.projectId,
-          child: const Text('Current improvement project'),
-        ),
-      for (final project in controller.projects)
-        DropdownMenuItem(
-          value: project.id,
-          child: Text(project.title, overflow: TextOverflow.ellipsis),
-        ),
-    ];
     final repositoryItems = <DropdownMenuItem<String>>[
       if (_initial != null &&
           !repositories.any(
@@ -170,22 +159,17 @@ class _SelfImprovementSettingsState extends State<SelfImprovementSettings> {
                   ),
                 if (_error != null) ImprovementNotice(_error!, error: true),
                 const SizedBox(height: 24),
-                DropdownButtonFormField<String>(
-                  key: const Key('improvement-project'),
-                  initialValue: _projectId,
-                  isExpanded: true,
-                  items: projectItems,
-                  decoration: const InputDecoration(labelText: 'Work project'),
-                  onChanged: _enabled && _initial == null
-                      ? (value) => setState(() => _projectId = value)
-                      : null,
-                  validator: (value) => value == null
-                      ? 'Choose the project for this work.'
-                      : null,
-                ),
-                if (!controller.setupLoading && projectItems.isEmpty)
+                if (_initial != null)
+                  InputDecorator(
+                    key: const Key('improvement-project'),
+                    decoration: const InputDecoration(
+                      labelText: 'Improvement project',
+                    ),
+                    child: const Text('Current improvement project'),
+                  )
+                else
                   const ImprovementNotice(
-                    'Create a project in My work, then refresh this setup.',
+                    'Daily improvement can only be changed here after it has been set up. A first-time setup is not available from this app.',
                   ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(

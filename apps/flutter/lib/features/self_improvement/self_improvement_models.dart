@@ -926,18 +926,6 @@ class SelfImprovementRepositoryOption {
       defaultBranch == 'main';
 }
 
-class SelfImprovementProject {
-  SelfImprovementProject.fromJson(ImprovementJson value) {
-    id = improvementText(value['id']);
-    title = improvementText(value['title'], 500);
-    objective = improvementText(value['objective'], 100000, true);
-    status = improvementText(value['status']);
-    tenantId = improvementText(value['tenantId']);
-    actorId = improvementText(value['actorId']);
-  }
-  late final String id, title, objective, status, tenantId, actorId;
-}
-
 class SelfImprovementConfigureInput {
   const SelfImprovementConfigureInput({
     required this.projectId,

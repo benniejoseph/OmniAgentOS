@@ -162,7 +162,7 @@ export async function readListenConversation(context: SecurityContext, recording
   return { conversation: { ...await conversationSummary(context, recording), transcript: recording.transcript,
     media: media?.output ?? null, clientContext: { status: clientStatus,
       message: clientStatus === "linked" ? "Added to the selected client's context." : clientStatus === "pending" ? "This conversation will join the selected client's context after processing." :
-        clientStatus === "needs_attention" ? "Your conversation is saved. Its client link needs attention; add the transcript from Work when the client is available." : "Saved in your private conversations." } } };
+        clientStatus === "needs_attention" ? "Your conversation is saved. Its client link is no longer available." : "Saved in your private conversations." } } };
 }
 
 async function conversationSummary(context: SecurityContext, recording: CaptureRecordingDetail) {

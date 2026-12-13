@@ -166,7 +166,6 @@ class NativeWorkspaceBrowserButton extends ConsumerWidget {
     '/app/connectors',
     '/app/agents',
     '/app/improvement',
-    '/app/studio',
   };
   @override
   Widget build(BuildContext context, WidgetRef ref) {

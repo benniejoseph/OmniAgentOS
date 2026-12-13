@@ -16,6 +16,8 @@ import {
   hasGeminiKey,
   hasGoogleMediaKey,
   hasOpenAIKey,
+  geminiReasoningModel,
+  isGeminiOnlyDeployment,
 } from "@/lib/config";
 import { getOpenApiConnectorStats } from "@/lib/connectors/openapi-store";
 import { getMcpConnectorStats } from "@/lib/connectors/store";
@@ -124,9 +126,9 @@ async function GETHandler(request: Request) {
       actorId: securityContext.actorId,
       scope: "computer_use",
       requiredCapability: "computer_use",
-      deploymentProvider: "openai",
-      deploymentModel: COMPUTER_USE_MODEL,
-      deploymentConfigured: hasOpenAIKey(),
+      ...(isGeminiOnlyDeployment()
+        ? { deploymentProvider: "google" as const, deploymentModel: geminiReasoningModel(), deploymentConfigured: hasGeminiKey() }
+        : { deploymentProvider: "openai" as const, deploymentModel: COMPUTER_USE_MODEL, deploymentConfigured: hasOpenAIKey() }),
     });
     const capabilities = settingsCapabilities(snapshot);
     return Response.json(
@@ -249,7 +251,7 @@ function settingsCapabilities({
       fast: ANTHROPIC_FAST_MODEL,
       reasoning: ANTHROPIC_REASONING_MODEL,
     },
-    liveWebSearchConfigured: hasOpenAIKey(),
+    liveWebSearchConfigured: hasOpenAIKey() || (isGeminiOnlyDeployment() && hasGeminiKey()),
     databaseConfigured: hasDatabaseUrl(),
     storageBackend: getStorageBackend(),
     vectorStore,

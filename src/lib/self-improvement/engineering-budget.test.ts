@@ -24,8 +24,8 @@ const trajectory = [
 const estimate = (input: number) => ({ tokens: input + 4_000, followUpTokens: input + 18_000,
   costMicrousd: 100_000, followUpCostMicrousd: 120_000 });
 const plan = { decision: "repair", plan: { summary: "Synthetic nominated dependency inspection.",
-  sourcePaths: ["src/components/studio/state.ts", "src/lib/studio/contracts.ts"], newSourcePaths: [],
-  focusedTestPaths: ["src/components/studio/capacity-regression.test.ts"], adjacentTestPaths: ["src/components/studio/state.test.ts"],
+  sourcePaths: ["src/components/capture/reindex-state.ts", "src/components/capture/recording-selection.ts"], newSourcePaths: [],
+  focusedTestPaths: ["src/components/capture/reindex-capacity-regression.test.ts"], adjacentTestPaths: ["src/components/capture/reindex-state.test.ts"],
   acceptanceCriteria: ["Validate the bounded graph before any history change."] } };
 const text = JSON.stringify(plan);
 const sourceRead = (path: string, index: number): InspectionReadReceipt => ({ path, executionId: `synthetic-read-${index}`,
@@ -93,7 +93,7 @@ describe("bounded engineering cumulative budgets", () => {
     const { gate } = completion();
     const rejected = await gate.assessFinal({ text, incomplete: false, canCorrect: !planned.finalTurn });
     expect(rejected).toMatchObject({ receipt: { outcome: "rejected", reason: "completion_budget_unavailable", correctionUsed: false,
-      missingSourcePaths: ["src/lib/studio/contracts.ts"], adjacentCandidates: plan.plan.adjacentTestPaths } });
+      missingSourcePaths: ["src/components/capture/recording-selection.ts"], adjacentCandidates: plan.plan.adjacentTestPaths } });
     expect(rejected.feedback).toBeUndefined();
   });
   it("uses the same bounded run and planner for one dependency read and an accepted unchanged plan", async () => {
@@ -101,12 +101,12 @@ describe("bounded engineering cumulative budgets", () => {
     expect(state.used).toMatchObject({ modelTurns: 7, tokens: 74_337, costMicrousd: 63_053, toolCalls: 7 });
     const { gate, reads } = completion();
     const first = await gate.assessFinal({ text, incomplete: false, canCorrect: true });
-    expect(first).toMatchObject({ receipt: { outcome: "needs_reads", correctionUsed: true, missingSourcePaths: ["src/lib/studio/contracts.ts"] } });
+    expect(first).toMatchObject({ receipt: { outcome: "needs_reads", correctionUsed: true, missingSourcePaths: ["src/components/capture/recording-selection.ts"] } });
     const correction = planModelTurnBudget(state, { estimate: estimate(18_000), toolsEnabled: true });
     expect(correction.finalTurn).toBe(false);
     state = settleModelTurnBudget(correction.state, correction.reserved, { tokens: 18_120, costMicrousd: 23_700, retries: 0 });
     state = reserveRunBudget(state, { toolCalls: 1 });
-    reads.push(sourceRead("src/lib/studio/contracts.ts", 4));
+    reads.push(sourceRead("src/components/capture/recording-selection.ts", 4));
     const final = planModelTurnBudget(state, { estimate: estimate(20_000), toolsEnabled: true });
     expect(final.finalTurn).toBe(false);
     state = settleModelTurnBudget(final.state, final.reserved, { tokens: 21_308, costMicrousd: 38_080, retries: 0 });
@@ -132,7 +132,7 @@ describe("bounded engineering cumulative budgets", () => {
     expect(state).toEqual(before);
     const { gate } = completion();
     expect(await gate.assessFinal({ text, incomplete: false, canCorrect })).toMatchObject({ receipt: {
-      outcome: "rejected", reason: "completion_budget_unavailable", correctionUsed: false, missingSourcePaths: ["src/lib/studio/contracts.ts"],
+      outcome: "rejected", reason: "completion_budget_unavailable", correctionUsed: false, missingSourcePaths: ["src/components/capture/recording-selection.ts"],
     } });
     expect(gate.accepted()).toBeUndefined();
   });

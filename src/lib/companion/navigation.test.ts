@@ -56,7 +56,7 @@ describe("Companion entry navigation", () => {
   it("skips all preference requests for explicit destinations and reads only GET otherwise", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json(preferences));
     const controller = new AbortController();
-    expect(await readCompanionEntryDestination("?next=%2Fapp%2Fprojects", controller.signal, fetcher)).toBe("/app/projects");
+    expect(await readCompanionEntryDestination("?next=%2Fapp%2Fhistory", controller.signal, fetcher)).toBe("/app/history");
     expect(fetcher).not.toHaveBeenCalled();
     expect(await readCompanionEntryDestination("", controller.signal, fetcher)).toBe("/app/command");
     expect(fetcher).toHaveBeenCalledWith("/api/companion/preferences", expect.objectContaining({ cache: "no-store", headers: { accept: "application/json" } }));

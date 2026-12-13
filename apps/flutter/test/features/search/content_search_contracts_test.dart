@@ -1,5 +1,4 @@
 import 'package:asael/app/router/app_router.dart';
-import 'package:asael/core/platform/desktop_host_bridge.dart';
 import 'package:asael/features/search/content_search_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,23 +29,11 @@ void main() {
       );
     }
   });
-  test('native targets preserve exact legacy task and encoded identity once', () {
-    const id = 'legacy/with%2Fencoded:Ω', task = 'task/selected%value';
+  test('the retired Work search destination is rejected', () {
     final href =
-        '/app/projects?${Uri(queryParameters: {'project': id, 'task': task, 'fromSearch': '1'}).query}';
-    final item = ContentSearchItem.parse({
-      ...searchItemJson(ContentSearchProvider.work),
-      'id': 'canonical-task:unrelated',
-      'href': href,
-    }, ContentSearchProvider.work);
-    expect(item.target.id, id);
-    expect(item.target.taskId, task);
-    final native = Uri.parse(item.target.location);
-    expect(native.pathSegments.last, id);
-    expect(native.queryParameters, {'workItemId': task, 'fromSearch': '1'});
-    expect(isNativeContentSearchLocation(item.target.location), isTrue);
-    expect(DesktopHostBridge.isWorkspaceRoute(item.target.location), isTrue);
-    expect(isSafeInitialAppLocation(item.target.location), isTrue);
+        '/app/projects?${Uri(queryParameters: {'project': 'one', 'task': 'two', 'fromSearch': '1'}).query}';
+    expect(() => ContentSearchTarget.parse(href), throwsFormatException);
+    expect(isNativeContentSearchLocation('/projects/one?fromSearch=1'), isFalse);
   });
   test(
     'each source lands on its exact native route and preserves search intent',
@@ -59,7 +46,6 @@ void main() {
         final route = Uri.parse(item.target.location);
         expect(route.pathSegments.first, switch (provider) {
           ContentSearchProvider.conversations => 'talk',
-          ContentSearchProvider.work => 'projects',
           ContentSearchProvider.memory => 'knowledge',
           ContentSearchProvider.library => 'capture',
         });
@@ -89,7 +75,7 @@ void main() {
     },
   );
   test('response binds query, source, live consistency and exact non-Work identity', () {
-    expect(searchResponse().groups, hasLength(4));
+    expect(searchResponse().groups, hasLength(3));
     expect(
       () => ContentSearchResponse.parse(searchResponseJson(), query: 'other'),
       throwsFormatException,

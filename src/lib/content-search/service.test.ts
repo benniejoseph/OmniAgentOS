@@ -2,29 +2,28 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/threads/store", () => ({ searchOwnedThreadsPage: vi.fn() }));
 vi.mock("@/lib/memory/store", () => ({ searchPrivateMemoryPage: vi.fn() }));
 vi.mock("@/lib/library/store", () => ({ listWorkspaceLibrary: vi.fn() }));
-vi.mock("./work-reader", () => ({ searchOwnedWorkPage: vi.fn() }));
 import { searchContent, type ContentSearchReaders } from "./service";
 import { searchContext, searchTimestamp, searchThreadId } from "./test-fixtures";
 function readers() {
   return {
     conversations: vi.fn().mockResolvedValue({ items: [{ id: searchThreadId, title: "Report conversation", updatedAt: searchTimestamp }], next: null }),
-    work: vi.fn().mockResolvedValue({ items: [], next: null }), memory: vi.fn().mockResolvedValue({ items: [], next: null }),
+    memory: vi.fn().mockResolvedValue({ items: [], next: null }),
     library: vi.fn().mockResolvedValue({ items: [], nextOffset: null }),
   } as unknown as ContentSearchReaders;
 }
 describe("scoped content search aggregation", () => {
   it("serializes provider reads, isolates an unavailable provider and uses canonical private scope", async () => {
     const deps = readers(); const order: string[] = [];
-    for (const provider of ["conversations", "work", "memory", "library"] as const) {
+    for (const provider of ["conversations", "memory", "library"] as const) {
       const previous = deps[provider];
       deps[provider] = vi.fn(async (...args: Parameters<typeof previous>) => {
-        order.push(provider); if (provider === "work") throw new Error("internal database detail");
+        order.push(provider); if (provider === "memory") throw new Error("internal database detail");
         return Reflect.apply(previous, undefined, args);
       }) as never;
     }
     const result = await searchContent(searchContext, { query: "report", limit: 8 }, deps);
-    expect(order).toEqual(["conversations", "work", "memory", "library"]);
-    expect(result.groups.map((group) => group.status)).toEqual(["ready", "unavailable", "ready", "ready"]);
+    expect(order).toEqual(["conversations", "memory", "library"]);
+    expect(result.groups.map((group) => group.status)).toEqual(["ready", "unavailable", "ready"]);
     expect(JSON.stringify(result)).not.toContain("internal database detail");
     expect(result.groups[0].items[0].href).toBe(`/app/command?thread=${searchThreadId}`);
     expect(deps.memory).toHaveBeenCalledWith(expect.objectContaining({ accessScope: expect.objectContaining({
@@ -47,6 +46,6 @@ describe("scoped content search aggregation", () => {
     const deps = readers(); vi.mocked(deps.conversations).mockResolvedValue({ items: [], next: { id: searchThreadId, updatedAt: searchTimestamp } });
     const result = await searchContent(searchContext, { query: "report", limit: 8, provider: "conversations" }, deps);
     expect(result.groups).toHaveLength(1); expect(result.groups[0].nextCursor).toBeTruthy();
-    expect(deps.work).not.toHaveBeenCalled(); expect(deps.memory).not.toHaveBeenCalled(); expect(deps.library).not.toHaveBeenCalled();
+    expect(deps.memory).not.toHaveBeenCalled(); expect(deps.library).not.toHaveBeenCalled();
   });
 });

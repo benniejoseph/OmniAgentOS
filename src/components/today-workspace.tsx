@@ -623,7 +623,7 @@ export function TodayWorkspace({
             </Link>
           )) : null}
           {today.projects?.length ? today.projects.slice(0, 4).map((project) => (
-            <Link key={project.id} href="/app/projects" className={styles["today-project-row"]}><div><strong>{project.title}</strong><p>{project.nextTask || project.objective}{project.nextTaskStatus ? ` · ${project.nextTaskStatus}` : ""}</p><span><i style={{ width: `${project.totalTasks ? project.closedTasks / project.totalTasks * 100 : 0}%` }} /></span></div><small>{project.closedTasks}/{project.totalTasks} closed{project.unverifiedTasks ? ` · ${project.unverifiedTasks} unverified` : ""}</small></Link>
+            <div key={project.id} className={styles["today-project-row"]}><div><strong>{project.title}</strong><p>{project.nextTask || project.objective}{project.nextTaskStatus ? ` · ${project.nextTaskStatus}` : ""}</p><span><i style={{ width: `${project.totalTasks ? project.closedTasks / project.totalTasks * 100 : 0}%` }} /></span></div><small>{project.closedTasks}/{project.totalTasks} closed{project.unverifiedTasks ? ` · ${project.unverifiedTasks} unverified` : ""}</small></div>
           )) : !visibleWorkflowWork.length ? <ContextEmpty>{sourceIsCurrent("work") ? "No active workflow or project is in view." : "Workflow status could not be checked."}</ContextEmpty> : null}
           {sourceErrors.filter(({ source }) => source === "workflows").map(({ source, error }) => (
             <details key={source} className={styles["today-source-error"]}><summary><AlertTriangle size={12} aria-hidden="true" />Could not refresh {source}</summary><p>{error}</p></details>

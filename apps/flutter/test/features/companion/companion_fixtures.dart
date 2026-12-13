@@ -40,7 +40,6 @@ CompanionJson companionFixture({
       'href': switch (preferences.defaultDestination) {
         'today' => '/app',
         'activity' => '/app/activity',
-        'work' => '/app/projects',
         _ => href ?? '/app/command',
       },
       'state':

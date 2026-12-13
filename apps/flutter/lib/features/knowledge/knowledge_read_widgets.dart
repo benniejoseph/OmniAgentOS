@@ -359,7 +359,7 @@ class _KnowledgeMemoryInspectorState extends State<KnowledgeMemoryInspector> {
               Text(
                 role.sourceCount == 0
                     ? 'No role documents linked yet.'
-                    : '${role.sourceCount} linked ${role.sourceCount == 1 ? 'document' : 'documents'}. View the saved sources in Work → My CSM role.',
+                    : '${role.sourceCount} linked ${role.sourceCount == 1 ? 'document' : 'documents'}.',
               ),
             ],
             const SizedBox(height: 16),

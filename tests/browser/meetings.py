@@ -400,7 +400,7 @@ def reconciliation_lifecycle(page, fixture, checks, coarse):
     ready(page, fixture)
     expect(lost.get_by_text("Resolution uncertain", exact=True)).to_be_visible()
     expect(lost.get_by_role("button")).to_have_count(0)
-    expect(lost.get_by_role("link", name="Inspect exact WorkItem", exact=True)).to_have_attribute("href", f"/app/projects?project={PROJECT}&task={KNOWN_WORK}")
+    expect(lost.get_by_role("link", name="Inspect exact WorkItem", exact=True)).to_have_count(0)
     expect(lost.get_by_text(KNOWN_WORK, exact=True)).to_be_visible()
     lost_proposal = next(row for row in fixture.proposals if row["proposal"]["proposalId"] == "proposal:5")
     expect(lost.get_by_text(lost_proposal["reconciliation"]["requestSha256"], exact=True)).to_be_visible()

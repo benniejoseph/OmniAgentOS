@@ -6,7 +6,6 @@ import 'package:asael/features/search/content_search_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../projects/projects_fixture.dart';
 import 'search_test_support.dart';
 
 void main() {
@@ -17,66 +16,24 @@ void main() {
       const query = '100% _draft & plan? 漢字', cursor = 'opaque/+%?cursor';
       api.reader = (_) async => searchResponseJson(
         query: query,
-        provider: ContentSearchProvider.work,
+        provider: ContentSearchProvider.memory,
       );
       final access = searchAccess(api);
       final repo = ApiContentSearchRepository(access);
       await repo.search(
         query,
         cancel,
-        provider: ContentSearchProvider.work,
+        provider: ContentSearchProvider.memory,
         cursor: cursor,
       );
       expect(Uri.parse(api.paths.single).queryParameters, {
         'q': query,
         'limit': '8',
-        'provider': 'work',
+        'provider': 'memory',
         'cursor': cursor,
       });
       expect(api.authorities.single, same(access.authority));
       expect(api.tokens.single, same(cancel));
-      repo.dispose();
-    },
-  );
-  test(
-    'exact Work preserves requested task beyond the normal 200-row page',
-    () async {
-      final api = SearchTestApi();
-      final repo = ApiContentSearchRepository(searchAccess(api));
-      api.reader = (_) async => {
-        'project': {
-          ...projectJson(),
-          'tasks': [
-            taskJson(),
-            for (var i = 0; i < 200; i++) taskJson(id: 'other-$i'),
-          ],
-        },
-      };
-      final project = await repo.work(projectId, taskId, CancelToken());
-      expect(project.tasks, hasLength(201));
-      expect(project.tasks.first.id, taskId);
-      expect(Uri.parse(api.paths.single).pathSegments.last, projectId);
-      expect(Uri.parse(api.paths.single).queryParameters, {'task': taskId});
-      api.reader = (_) async => {
-        'project': {
-          ...projectJson(),
-          'tasks': [taskJson(id: 'wrong')],
-        },
-      };
-      await expectLater(
-        repo.work(projectId, taskId, CancelToken()),
-        throwsFormatException,
-      );
-      api.reader = (_) async =>
-          throw const ApiException('gone', statusCode: 404);
-      await expectLater(
-        repo.work(projectId, taskId, CancelToken()),
-        throwsA(isA<ApiException>()),
-      );
-      expect(
-        api.paths.every((path) => path.startsWith('/api/content-search/work/')),
-        isTrue,
-      );
       repo.dispose();
     },
   );

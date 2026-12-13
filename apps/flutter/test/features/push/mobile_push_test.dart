@@ -223,7 +223,7 @@ void main() {
       MobilePushEnvelope.fromData(
         _data('work_item', 'task/one', parentId: 'project one'),
       ).deepLink,
-      '/projects/project%20one?workItemId=task%2Fone',
+      '/today?workItemId=task%2Fone',
     );
     expect(
       MobilePushEnvelope.fromData(_data('meeting', 'meeting/one')).deepLink,

@@ -101,7 +101,7 @@ export const localComputerClaimRequestSchema = z.object({
 }).strict();
 
 export const localComputerOpenAsaelInputSchema = z.object({
-  destination: z.enum(["today", "assistant", "work", "library", "history", "watches"]),
+  destination: z.enum(["today", "assistant", "library", "history", "watches"]),
 }).strict();
 
 export const localComputerOpenUrlInputSchema = z.object({

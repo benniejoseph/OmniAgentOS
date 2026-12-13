@@ -2,20 +2,17 @@ import { describe, expect, it } from "vitest";
 import { appNav, appNavGroups, navigationItems, primaryNavItems, workspaceNavItems } from "@/lib/navigation";
 
 describe("personal partner navigation", () => {
-  it("puts the four everyday places in a consistent order", () => {
+  it("puts the three everyday places in a consistent order", () => {
     expect(primaryNavItems.map(({ label, href }) => [label, href])).toEqual([
-      ["Today", "/app"], ["Assistant", "/app/command"],
-      ["My work", "/app/projects"], ["Library", "/app/memory"],
+      ["Today", "/app"], ["Assistant", "/app/command"], ["Library", "/app/memory"],
     ]);
   });
 
-  it("promotes Studio in the full workspace without crowding the touch dock", () => {
-    expect(workspaceNavItems.map(({ href }) => href)).toEqual([
-      "/app", "/app/command", "/app/projects", "/app/studio", "/app/memory",
-    ]);
-    expect(primaryNavItems).toHaveLength(4);
+  it("keeps the workspace group and touch dock on the same everyday destinations", () => {
+    expect(workspaceNavItems.map(({ href }) => href)).toEqual(["/app", "/app/command", "/app/memory"]);
+    expect(primaryNavItems).toHaveLength(3);
     expect(appNavGroups.find(({ label }) => label === "Workspace")?.items).toEqual(workspaceNavItems);
-    expect(appNavGroups.find(({ label }) => label === "More")?.items.some(({ href }) => href === "/app/studio")).toBe(false);
+    expect(appNav.some(({ href }) => href === "/app/projects" || href === "/app/studio")).toBe(false);
   });
 
   it("keeps canonical destinations reachable exactly once without duplicating nested tools", () => {

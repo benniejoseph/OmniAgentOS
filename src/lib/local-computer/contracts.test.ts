@@ -22,18 +22,18 @@ describe("local computer protocol", () => {
 
   it("accepts only bounded ordinary Asael screens, without arbitrary navigation or approval inputs", () => {
     expect(LOCAL_COMPUTER_ASAEL_NAVIGATION_CONTRACT_VERSION).toBe(58);
-    for (const destination of ["today", "assistant", "work", "library", "history"]) {
+    for (const destination of ["today", "assistant", "library", "history", "watches"]) {
       expect(localComputerOpenAsaelInputSchema.safeParse({ destination }).success).toBe(true);
     }
     for (const input of [
       { destination: "settings" }, { destination: "approvals" }, { destination: "/talk" },
-      { destination: "https://example.com" }, { destination: "work", route: "/inbox" },
-      { destination: "work", approve: true }, {},
+      { destination: "https://example.com" }, { destination: "work" }, { destination: "library", route: "/inbox" },
+      { destination: "library", approve: true }, {},
     ]) expect(localComputerOpenAsaelInputSchema.safeParse(input).success).toBe(false);
     const command = {
       schemaVersion: 1, id: `local_computer_command_${"b".repeat(48)}`,
       runId: "run-native-navigation", executionId: "run-native-navigation:open",
-      action: "open_asael", input: { destination: "work" }, presentScreenshot: false,
+      action: "open_asael", input: { destination: "library" }, presentScreenshot: false,
       claimToken: "c".repeat(32), claimGeneration: 1, expiresAt: "2026-10-15T18:00:00Z",
     };
     expect(localComputerCommandSchema.safeParse(command).success).toBe(true);

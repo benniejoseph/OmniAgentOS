@@ -9,6 +9,7 @@ import {
   type CaptureMediaOutput,
 } from "@/lib/capture/media-contracts";
 import { AGENT_MODEL } from "@/lib/config";
+import { isGeminiOnlyDeployment } from "@/lib/config";
 import { generateModelStructured } from "@/lib/models/gateway";
 import { createStructuredResponse } from "@/lib/openai/client";
 import { escapeUntrustedPromptText } from "@/lib/orchestration/prompts";
@@ -132,7 +133,9 @@ export async function extractCaptureMediaWindow(input: CaptureMediaExtractionInp
     generatedModel = generated.model;
   } else {
     await input.beforeProvider?.(); input.abortSignal?.throwIfAborted();
-    response = await createStructuredResponse(request);
+    response = isGeminiOnlyDeployment()
+      ? (await generateModelStructured(request)).text
+      : await createStructuredResponse(request);
   }
   const decoded = JSON.parse(response);
   const warnings: string[] = [];

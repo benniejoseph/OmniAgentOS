@@ -104,7 +104,7 @@ export function parseHistoryEvents(value: unknown, afterSeq: number): HistoryEve
 }
 export function historyId(value: string | undefined) { return value && id.safeParse(value).success ? value : undefined; }
 export function historyReturnTo(value: string | null) {
-  if (!value || !/^\/app\/(?:projects|results|activity)(?:\?|$)/.test(value) || /[\\\r\n]/.test(value)) return "/app/projects?view=execution";
+  if (!value || !/^\/app\/(?:history|results|activity)(?:\?|$)/.test(value) || /[\\\r\n]/.test(value)) return "/app/history";
   return value;
 }
 export function historyHref(missionId: string | undefined, query: string) {

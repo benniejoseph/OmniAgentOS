@@ -2,7 +2,7 @@
 
 Asael's core is the personal work loop: Assistant and voice, governed tools and
 specialist agents, Projects and knowledge, Follow-ups and watches, notifications,
-Creative Studio and brand projects, and native Mac/Android clients. Self-improvement
+and native Mac/Android clients. Self-improvement
 uses the same reviewed execution and release boundaries.
 
 ## October 2026 cleanup

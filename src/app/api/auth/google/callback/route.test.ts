@@ -17,7 +17,7 @@ describe("Google authenticated entry", () => {
     expect(mocks.exchange).toHaveBeenCalledWith("code", "sealed");
   });
   it("uses only the verified sealed target, never callback query targets", async () => {
-    const destination = "/app/projects?project=project-a#tasks";
+    const destination = "/app/command?project=project-a#tasks";
     mocks.exchange.mockResolvedValue({ email: "owner@example.test", name: "Owner", returnTo: destination });
     const response = await GET(new Request("https://asael.example/api/auth/google/callback?code=code&state=sealed&returnTo=%2Fapp%2Factivity"));
     expect(response.headers.get("location")).toBe(`https://asael.example/login?next=${encodeURIComponent(destination)}`);

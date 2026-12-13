@@ -3,9 +3,9 @@
 
 abstract final class NativeContract {
   static const id = 'asael.native-api';
-  static const currentVersion = 64;
-  static const previousVersion = 63;
-  static const supportedVersions = <int>[64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52];
+  static const currentVersion = 65;
+  static const previousVersion = 64;
+  static const supportedVersions = <int>[65, 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52];
   static const discoveryPath = '/api/mobile/contracts';
   static const operationIds = <String>{
     'auth.login',
@@ -46,11 +46,6 @@ abstract final class NativeContract {
     'missions.list',
     'missions.get',
     'missions.events',
-    'workspaces.plan',
-    'workspaces.tasks.create',
-    'workspaces.tasks.update',
-    'workspaces.execute',
-    'workspaces.artifacts.feedback',
     'admin.workflows',
     'admin.triggers',
     'admin.operations',
@@ -227,7 +222,6 @@ abstract final class NativeContract {
     'knowledge.cognification.build',
     'knowledge.cognification.builds.get',
     'content.search',
-    'content.search.work.get',
     'content.search.memory.get',
     'google.personal.actions.review',
     'google.personal.actions.submit',
@@ -278,15 +272,6 @@ abstract final class NativeContract {
     'listen.ingest',
     'listen.conversations.list',
     'listen.conversations.get',
-    'csm.clients.list',
-    'csm.client.get',
-    'csm.client.save',
-    'csm.client.sources.link',
-    'csm.client.sources.unlink',
-    'csm.role.get',
-    'csm.role.save',
-    'csm.role.sources.link',
-    'csm.role.sources.unlink',
     'availabilityWatches.list',
     'availabilityWatches.create',
     'availabilityWatches.get',
@@ -366,11 +351,6 @@ abstract final class NativePaths {
   static const missionsList = '/api/missions';
   static String missionsGet(String id) => '/api/missions/${Uri.encodeComponent(id)}';
   static String missionsEvents(String id) => '/api/missions/${Uri.encodeComponent(id)}/events';
-  static String workspacesPlan(String id) => '/api/projects/${Uri.encodeComponent(id)}/plan';
-  static String workspacesTasksCreate(String id) => '/api/projects/${Uri.encodeComponent(id)}/tasks';
-  static String workspacesTasksUpdate(String id, String taskId) => '/api/projects/${Uri.encodeComponent(id)}/tasks/${Uri.encodeComponent(taskId)}';
-  static String workspacesExecute(String id) => '/api/projects/${Uri.encodeComponent(id)}/execution';
-  static String workspacesArtifactsFeedback(String id, String artifactId) => '/api/projects/${Uri.encodeComponent(id)}/artifacts/${Uri.encodeComponent(artifactId)}/feedback';
   static const adminWorkflows = '/api/workflows';
   static const adminTriggers = '/api/triggers';
   static const adminOperations = '/api/operations';
@@ -1025,17 +1005,6 @@ abstract final class NativePaths {
         .join('&');
     return '$path?$encoded';
   }
-  static String contentSearchWorkGet(String id, {String? task}) {
-    final path = '/api/content-search/work/${Uri.encodeComponent(id)}';
-    final query = <String, String>{
-      'task': ?task,
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
   static String contentSearchMemoryGet(String id) => '/api/content-search/memory/${Uri.encodeComponent(id)}';
   static const googlePersonalActionsReview = '/api/oauth/google/actions';
   static const googlePersonalActionsSubmit = '/api/oauth/google/actions';
@@ -1086,15 +1055,6 @@ abstract final class NativePaths {
   static const listenIngest = '/api/mobile/listen/ingest';
   static const listenConversationsList = '/api/mobile/listen/conversations';
   static String listenConversationsGet(String id) => '/api/mobile/listen/conversations/${Uri.encodeComponent(id)}';
-  static const csmClientsList = '/api/csm/clients';
-  static String csmClientGet(String id) => '/api/projects/${Uri.encodeComponent(id)}/csm';
-  static String csmClientSave(String id) => '/api/projects/${Uri.encodeComponent(id)}/csm';
-  static String csmClientSourcesLink(String id) => '/api/projects/${Uri.encodeComponent(id)}/csm/sources';
-  static String csmClientSourcesUnlink(String id) => '/api/projects/${Uri.encodeComponent(id)}/csm/sources';
-  static const csmRoleGet = '/api/csm/role-context';
-  static const csmRoleSave = '/api/csm/role-context';
-  static const csmRoleSourcesLink = '/api/csm/role-context/sources';
-  static const csmRoleSourcesUnlink = '/api/csm/role-context/sources';
   static String availabilityWatchesList({int? limit}) {
     final path = '/api/availability-watches';
     final query = <String, String>{

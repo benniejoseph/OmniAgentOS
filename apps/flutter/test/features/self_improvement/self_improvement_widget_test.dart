@@ -51,17 +51,6 @@ class _Repository implements SelfImprovementRepositoryApi {
     }),
   ];
   @override
-  Future<List<SelfImprovementProject>> loadProjects() async => [
-    SelfImprovementProject.fromJson({
-      'id': 'project-one',
-      'title': 'Asael engineering',
-      'objective': 'Synthetic widget verification only.',
-      'status': 'active',
-      'tenantId': 'default',
-      'actorId': improvementActor,
-    }),
-  ];
-  @override
   Future<SelfImprovementMutationResult> mutate(
     String action,
     ImprovementJson input,

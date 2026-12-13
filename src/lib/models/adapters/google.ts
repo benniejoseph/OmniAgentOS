@@ -1,4 +1,4 @@
-import { GEMINI_FAST_MODEL, hasGeminiKey } from "@/lib/config";
+import { GEMINI_FAST_MODEL, geminiReasoningModel, hasGeminiKey } from "@/lib/config";
 import { generateGeminiText, generateGeminiToolTurn } from "@/lib/google/ai";
 import { classifyProviderError } from "@/lib/models/provider-errors";
 import type { ModelProviderAdapter } from "@/lib/models/types";
@@ -14,11 +14,9 @@ export const googleModelAdapter: ModelProviderAdapter = {
   targets(tier) {
     return [{
       provider: "google",
-      model: tier === "reasoning"
-        ? process.env.GEMINI_REASONING_MODEL?.trim() || GEMINI_FAST_MODEL
-        : GEMINI_FAST_MODEL,
+      model: tier === "reasoning" ? geminiReasoningModel() : GEMINI_FAST_MODEL,
       tier,
-      features: ["text", "tools", "vision", "audio"],
+      features: ["text", "tools", "json_schema", "vision", "audio"],
     }];
   },
   async generateText(request, target) {
@@ -29,6 +27,27 @@ export const googleModelAdapter: ModelProviderAdapter = {
       maxOutputTokens: request.maxOutputTokens,
       abortSignal: request.abortSignal,
       apiKey: getModelRuntimeApiKey(request, "google"),
+    });
+    return {
+      text: result.text,
+      provider: "google",
+      model: result.model,
+      usage: result.usage,
+      latencyMs: result.latencyMs,
+      estimatedCostUsd: result.estimatedCostUsd,
+      costKnown: result.estimatedCostUsd !== undefined,
+      providerRequestId: result.responseId,
+    };
+  },
+  async generateStructured(request, target) {
+    const result = await generateGeminiText({
+      prompt: request.input,
+      instructions: request.instructions,
+      model: target.model,
+      maxOutputTokens: request.maxOutputTokens,
+      abortSignal: request.abortSignal,
+      apiKey: getModelRuntimeApiKey(request, "google"),
+      responseSchema: request.schema,
     });
     return {
       text: result.text,

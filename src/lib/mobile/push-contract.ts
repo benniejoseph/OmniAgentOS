@@ -83,9 +83,8 @@ export function mobilePushDeepLink(input: MobilePushTarget) {
     case "approval":
       return `/inbox/approvals/${id}`;
     case "work_item":
-      return target.parentId
-        ? `/projects/${encodeURIComponent(target.parentId)}?workItemId=${id}`
-        : `/today?workItemId=${id}`;
+      // The My work page is retired; every work item opens from Today.
+      return `/today?workItemId=${id}`;
     case "meeting":
       return `/meetings/${id}`;
     case "run":

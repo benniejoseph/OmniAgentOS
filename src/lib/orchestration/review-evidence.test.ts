@@ -24,7 +24,7 @@ async function libraryEvidenceFixture(contents?: string[], warningCodes: string[
       mediaType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", sourceRevisionId: "revision:aster-brief", createdAt: "2026-10-13T00:00:00Z" },
     versionCount: 1, citationRefs: ["capture-asset:aster-brief", "knowledge:aster-document"],
     links: [{ kind: "knowledge_document", id: "aster-document", label: "Indexed onboarding brief", href: null },
-      { kind: "project", id: "aster-project", label: "Aster Vale client onboarding", href: "/app/projects/aster-project" }],
+      { kind: "project", id: "aster-project", label: "Aster Vale client onboarding", href: "/app/command?project=aster-project" }],
     openHref: "/api/capture/assets/aster-brief?content=1", createdAt: "2026-10-13T00:00:00Z", updatedAt: "2026-10-13T00:00:00Z",
   });
   const sourceUnits = contents || Array.from({ length: 4 }, (_, index) =>

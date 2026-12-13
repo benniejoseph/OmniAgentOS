@@ -48,7 +48,7 @@ export function parseCompanionResponse(value: unknown, submission?: CompanionSub
   const id = snapshot.preferences.preferredThreadId;
   if (home.preferredThreadId !== id || (id === null) !== (home.state === "not_set")) return undefined;
   if (home.href !== (home.state === "available" && id !== null ? `/app/command?thread=${id}` : null)) return undefined;
-  const expectedHref = { assistant: home.href ?? "/app/command", today: "/app", activity: "/app/activity", work: "/app/projects" }[snapshot.preferences.defaultDestination];
+  const expectedHref = { assistant: home.href ?? "/app/command", today: "/app", activity: "/app/activity" }[snapshot.preferences.defaultDestination];
   const expectedState = snapshot.preferences.defaultDestination === "assistant" && id !== null && home.href === null ? "fallback" : "configured";
   if (destination.href !== expectedHref || destination.state !== expectedState) return undefined;
   if (!submission) return mutation ? undefined : response;

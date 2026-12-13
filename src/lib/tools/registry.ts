@@ -1328,12 +1328,12 @@ function localMacComputerTools(): ToolDefinition[] {
       id: "local.macos.open_asael",
       name: "Open an Asael Screen on This Mac",
       description:
-        "Open Today, Assistant, Work, Library, History or Watches in a separate ordinary Asael window on the selected Mac, keeping an active voice conversation open. Requires native v58 (v60 for Watches) and an enabled This Mac session. This only opens a screen: it does not read its contents, complete work, submit forms, change settings, or approve anything. Use app tools for saved work and project actions. No URLs, arbitrary routes, settings or approval destinations are accepted.",
+        "Open Today, Assistant, Library, History or Watches in a separate ordinary Asael window on the selected Mac, keeping an active voice conversation open. Requires native v58 (v60 for Watches) and an enabled This Mac session. This only opens a screen: it does not read its contents, complete work, submit forms, change settings, or approve anything. Use app tools for saved work and project actions. No URLs, arbitrary routes, settings or approval destinations are accepted.",
       riskLevel: 1,
       approvalRequired: false,
       operationClass: "mutation",
       properties: {
-        destination: { type: "string", enum: ["today", "assistant", "work", "library", "history", "watches"] },
+        destination: { type: "string", enum: ["today", "assistant", "library", "history", "watches"] },
       },
       required: ["destination"],
     }),

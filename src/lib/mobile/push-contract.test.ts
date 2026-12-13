@@ -11,7 +11,7 @@ import {
 describe("mobile push causal contract", () => {
   it.each([
     [{ kind: "approval", id: "approval/one" }, "/inbox/approvals/approval%2Fone"],
-    [{ kind: "work_item", id: "task/one", parentId: "project one" }, "/projects/project%20one?workItemId=task%2Fone"],
+    [{ kind: "work_item", id: "task/one", parentId: "project one" }, "/today?workItemId=task%2Fone"],
     [{ kind: "work_item", id: "today/one" }, "/today?workItemId=today%2Fone"],
     [{ kind: "meeting", id: "meeting/one" }, "/meetings/meeting%2Fone"],
     [{ kind: "run", id: "run/one" }, "/results/agent%3Arun%2Fone"],

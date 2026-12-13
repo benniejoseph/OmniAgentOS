@@ -33,12 +33,6 @@ import {
 } from "./forward-schema-recovery.mjs";
 import { readOwnerBudgetOverride } from "./release-owner-budget-override.mjs";
 import {
-  parseStudioReadbackRecovery,
-  STUDIO_READBACK_ENV,
-  studioProbePhaseEnvironment,
-  verifyStudioReadbackRecovery,
-} from "./studio-readback-recovery.mjs";
-import {
   OWNER_LIVE_AUTHORIZATION_ENV,
   OWNER_LIVE_DEFERRED_COMMANDS,
   OWNER_LIVE_LOCAL_COMMANDS,
@@ -135,7 +129,7 @@ delete process.env.SMOKE_PAID_AGENT_PASSWORD;
 const rawHeldReleaseReconciliation = process.env[HELD_RELEASE_RECONCILIATION_ENV];
 delete process.env[HELD_RELEASE_RECONCILIATION_ENV];
 const featureProbe = process.env.OMNIAGENT_RELEASE_FEATURE_PROBE?.trim() || "";
-if (featureProbe && !["agent_completion_v1", "studio_flow_v1", "self_improvement_v1", "assistant_workspace_v1", "command_catalog_v1", "project_repositories_v1"].includes(featureProbe)) fail("Unknown release feature probe.");
+if (featureProbe && !["agent_completion_v1", "self_improvement_v1", "assistant_workspace_v1", "command_catalog_v1", "project_repositories_v1"].includes(featureProbe)) fail("Unknown release feature probe.");
 if (featureProbe === "project_repositories_v1") {
   if (!process.env.SMOKE_PROJECT_REPOSITORIES_EVIDENCE_FILE?.trim()) fail("The project repository probe requires its evidence file.");
   let projects;
@@ -155,11 +149,6 @@ if (featureProbe === "command_catalog_v1") {
 if (featureProbe === "assistant_workspace_v1" && !process.env.SMOKE_ASSISTANT_WORKSPACE_EVIDENCE_FILE?.trim()) fail("The Assistant workspace probe requires its evidence file.");
 if (featureProbe === "self_improvement_v1" && (!process.env.SMOKE_SELF_IMPROVEMENT_EVIDENCE_FILE?.trim() || process.env.LIVE_VERIFY_SELF_IMPROVEMENT !== "CONFIRMED")) fail("The self-improvement probe requires one explicit $10 engineering attempt and its evidence file.");
 if (featureProbe === "agent_completion_v1" && !process.env.SMOKE_AGENT_COMPLETION_EVIDENCE_FILE?.trim()) fail("The agent completion probe requires its evidence file.");
-if (featureProbe === "studio_flow_v1") {
-  if (!process.env.SMOKE_STUDIO_FLOW_EVIDENCE_FILE?.trim()) fail("The Studio probe requires its evidence file.");
-  if (!["demo", "live"].includes(process.env.STUDIO_SMOKE_MODE)) fail("The Studio probe requires an explicit demo/live mode.");
-  if (!process.env[STUDIO_READBACK_ENV]?.trim() && process.env.STUDIO_SMOKE_MODE === "live" && process.env.LIVE_VERIFY_STUDIO_GENERATION !== "CONFIRMED") fail("The Studio live probe requires explicit paid generation admission.");
-}
 const revision =
   process.env.OMNIAGENT_RELEASE_SHA?.trim() ||
   await capture("git", ["rev-parse", "HEAD"]);
@@ -167,18 +156,6 @@ let heldReleaseReconciliation;
 try {
   heldReleaseReconciliation = parseHeldReleaseReconciliation(rawHeldReleaseReconciliation, revision,
     ownerLiveVerification ? ownerLiveAuthorization : undefined);
-} catch (error) { fail(errorMessage(error)); }
-let studioReadbackRecovery;
-try {
-  studioReadbackRecovery = parseStudioReadbackRecovery(process.env[STUDIO_READBACK_ENV], revision);
-  if (studioReadbackRecovery) {
-    if (featureProbe !== "studio_flow_v1") fail("Studio recovery requires the selected Studio feature probe.");
-    if (process.env.LIVE_VERIFY_STUDIO_GENERATION?.trim()) fail("Studio recovery cannot authorize new generation.");
-    await verifyStudioReadbackRecovery(studioReadbackRecovery, {
-      mode: process.env.STUDIO_SMOKE_MODE,
-      outputFile: process.env.SMOKE_STUDIO_FLOW_EVIDENCE_FILE,
-    });
-  }
 } catch (error) { fail(errorMessage(error)); }
 const readinessTimeoutMs = boundedInteger(
   process.env.OMNIAGENT_DEPLOY_READINESS_TIMEOUT_MS,
@@ -381,7 +358,7 @@ if (dryRun) {
   printDryRunWorkerStartupWait("staged worker");
   printDryRunPaidAgentVerification(staged, revision);
   printVerificationCommands(staged);
-  if (featureProbe) console.log(`Selected feature probe: ${featureProbe} on staging before promotion; canonical readback reuses its exact records.${studioReadbackRecovery ? " Staged and canonical phases are readback-only; no Studio generation or queue advance." : ""}`);
+  if (featureProbe) console.log(`Selected feature probe: ${featureProbe} on staging before promotion; canonical readback reuses its exact records.`);
   printDryRun(
     "vercel",
     ["promote", staged, "--yes", "--scope", VERCEL_SCOPE],
@@ -1916,16 +1893,6 @@ async function runSelectedFeatureProbe(baseUrl, mode, workerActivatedAt) {
     await run(process.execPath, ["scripts/smoke-self-improvement.mjs"], {
       environment: { BASE_URL: baseUrl, EXPECTED_REVISION: revision, SMOKE_SELF_IMPROVEMENT_MODE: mode,
         ...(mode === "queue_readback" ? { SMOKE_SELF_IMPROVEMENT_ACTIVATED_AT: workerActivatedAt } : {}),
-        SMOKE_INTERNAL_AUTH_SECRET: process.env.SMOKE_INTERNAL_AUTH_SECRET || process.env.OMNIAGENT_INTERNAL_AUTH_SECRET,
-        SMOKE_PAID_AGENT_PASSWORD: paidAgentPassword },
-    });
-    return;
-  }
-  if (featureProbe === "studio_flow_v1") {
-    await run(process.execPath, ["scripts/smoke-studio-flow.mjs"], {
-      environment: { BASE_URL: baseUrl, EXPECTED_REVISION: revision,
-        LIVE_VERIFY_STUDIO_FLOW: "CONFIRMED",
-        ...studioProbePhaseEnvironment(studioReadbackRecovery, mode),
         SMOKE_INTERNAL_AUTH_SECRET: process.env.SMOKE_INTERNAL_AUTH_SECRET || process.env.OMNIAGENT_INTERNAL_AUTH_SECRET,
         SMOKE_PAID_AGENT_PASSWORD: paidAgentPassword },
     });

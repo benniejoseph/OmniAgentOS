@@ -66,9 +66,7 @@ class ContentSearchItem {
     });
     final target = ContentSearchTarget.parse(searchText(row['href'], 1600));
     searchRequire(target.provider == provider);
-    searchRequire(
-      provider == ContentSearchProvider.work || target.id == row['id'],
-    );
+    searchRequire(target.id == row['id']);
     return ContentSearchItem(
       id: searchText(row['id'], 360),
       title: searchText(row['title'], 300),

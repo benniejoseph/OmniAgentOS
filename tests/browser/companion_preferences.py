@@ -169,7 +169,7 @@ def uncertain_replay_and_conflict(page, fixture, checks, label):
     expect(style(page, "Quiet")).to_be_checked()
     expect(style(page, "Off")).to_be_checked()
     button(page, "Keep draft against current revision").click()
-    fixture.advance(defaultDestination="work")
+    fixture.advance(defaultDestination="today")
     conflict_body = save_body(3, intensity="quiet", visible=False, motion="off")
     fixture.expect_patch(conflict_body)
     button(page, "Save preferences").click()
