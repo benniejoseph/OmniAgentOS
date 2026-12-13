@@ -18,7 +18,6 @@ export const AGENT_PROMPT_CONTRACT_VERSION_ID =
 export type BuiltInAgentId =
   | "atlas"
   | "scout"
-  | "meridian"
   | "forge"
   | "sentinel"
   | "mnemosyne";
@@ -224,7 +223,7 @@ function localClock(now: Date, timeZone: string) {
 }
 
 export function isBuiltInPromptAgentId(value: string): value is BuiltInAgentId {
-  return ["atlas", "scout", "meridian", "forge", "sentinel", "mnemosyne"].includes(value);
+  return ["atlas", "scout", "forge", "sentinel", "mnemosyne"].includes(value);
 }
 
 export function getBuiltInAgentPromptIdentity(agentId: BuiltInAgentId) {

@@ -66,7 +66,6 @@ export async function listNotificationDispositions(input: {
   ownerActorId: string;
   limit?: number;
   before?: string;
-  includeResponsibilityChanges?: boolean;
   includeResearchWorkflows?: boolean;
   includeAvailabilityWatches?: boolean;
   includeSelfImprovements?: boolean;
@@ -76,7 +75,6 @@ export async function listNotificationDispositions(input: {
   const ownerActorId = requiredText(input.ownerActorId, 320, "actor");
   const limit = Math.min(Math.max(Math.trunc(input.limit || 50), 1), 200);
   const before = input.before ? timestamp(input.before) : undefined;
-  const includeResponsibilityChanges = input.includeResponsibilityChanges !== false;
   const includeResearchWorkflows = input.includeResearchWorkflows !== false;
   const includeAvailabilityWatches = input.includeAvailabilityWatches !== false;
   const includeSelfImprovements = input.includeSelfImprovements !== false;
@@ -88,7 +86,7 @@ export async function listNotificationDispositions(input: {
           WHERE tenant_id = ${tenantId}
             AND owner_actor_id = ${ownerActorId}
             AND source_kind = ANY(${notificationDispositionSourceKindSchema.options}::TEXT[])
-            AND (${includeResponsibilityChanges} OR source_kind <> 'responsibility_change')
+            AND source_kind <> 'responsibility_change'
             AND (${includeResearchWorkflows} OR source_kind <> 'research_workflow')
             AND (${includeAvailabilityWatches} OR source_kind <> 'availability_watch')
             AND (${includeSelfImprovements} OR source_kind <> 'self_improvement')
@@ -101,7 +99,7 @@ export async function listNotificationDispositions(input: {
           WHERE tenant_id = ${tenantId}
             AND owner_actor_id = ${ownerActorId}
             AND source_kind = ANY(${notificationDispositionSourceKindSchema.options}::TEXT[])
-            AND (${includeResponsibilityChanges} OR source_kind <> 'responsibility_change')
+            AND source_kind <> 'responsibility_change'
             AND (${includeResearchWorkflows} OR source_kind <> 'research_workflow')
             AND (${includeAvailabilityWatches} OR source_kind <> 'availability_watch')
             AND (${includeSelfImprovements} OR source_kind <> 'self_improvement')

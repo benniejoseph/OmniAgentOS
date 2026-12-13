@@ -138,9 +138,9 @@ only for a non-web macOS target.
 The macOS route families are:
 
 - **Work:** Today command desk, Conversation cockpit, focused Capture intake,
-  Project browser/detail/Build Studio, Meeting agenda/detail, and Results ledger.
+  Project browser/detail/Build Studio, and Results ledger.
 - **Knowledge:** practical indexed Memory browser with stable pan/zoom graph,
-  Agent roster/capabilities/outcomes, and the market research terminal.
+  and Agent roster/capabilities/outcomes.
 - **Review:** attention Inbox and approval detail, trusted read-only Payments,
   and evidence inspectors.
 - **Control:** Workflows, Integrations, Tools, Security, and Settings containing

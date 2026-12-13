@@ -16,10 +16,8 @@ const privateNoStoreHeaders = { "cache-control": "private, no-store" };
 async function GETHandler(request: Request) {
   const url = new URL(request.url);
   const parsed = cohesiveTodayServiceInputSchema.safeParse({
-    workspaceId: url.searchParams.get("workspaceId") || undefined,
     workLimit: numberQuery(url, "workLimit", 16),
     approvalLimit: numberQuery(url, "approvalLimit", 12),
-    meetingLimit: numberQuery(url, "meetingLimit", 50),
   });
   if (!parsed.success) return Response.json(
     { error: "Invalid cohesive Today request.", details: parsed.error.flatten() },

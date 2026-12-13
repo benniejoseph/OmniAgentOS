@@ -24,8 +24,7 @@ describe("personal partner navigation", () => {
     const more = appNavGroups.find(({ label }) => label === "More")!;
     expect(more.collapsible).toBe(true);
     expect(more.items.map(({ href }) => href)).toEqual(expect.arrayContaining([
-      "/app/capture", "/app/automation", "/app/responsibilities",
-      "/app/meetings", "/app/markets", "/app/agents",
+      "/app/capture", "/app/automation", "/app/watches", "/app/agents",
     ]));
     expect(more.items.some(({ href }) => primaryNavItems.some((item) => item.href === href))).toBe(false);
   });
@@ -33,6 +32,5 @@ describe("personal partner navigation", () => {
   it("uses one Needs you inbox and keeps disabled Payments out of navigation and command search", () => {
     expect(appNav.filter(({ href }) => href === "/app/approvals").map(({ label }) => label)).toEqual(["Needs you"]);
     expect(appNav.some(({ href }) => href === "/app/payments")).toBe(false);
-    expect(appNav.filter(({ href }) => href === "/app/responsibilities")).toHaveLength(1);
   });
 });

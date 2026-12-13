@@ -25,7 +25,7 @@ vi.mock("@/components/use-live-refresh", () => ({ useLiveRefresh: () => undefine
 const { TodayWorkspace } = await import("@/components/today-workspace");
 const timestamp = "2026-10-13T12:00:00.000Z";
 const initialProjection: CohesiveTodayProjection = {
-  policyVersion: "p11.1-cohesive-today:1", generatedAt: timestamp, timezone: "UTC",
+  policyVersion: "p11.1-cohesive-today:2", generatedAt: timestamp, timezone: "UTC",
   visibleSections: ["focus"],
   today: {
     generatedAt: timestamp, items: [], threads: [], memories: [], projects: [],
@@ -36,8 +36,8 @@ const initialProjection: CohesiveTodayProjection = {
       quietHoursStart: "22:00", quietHoursEnd: "07:00", visibleSections: ["focus"],
     },
   },
-  workspaceSummary: null, meetings: [], usage: null, agenda: [], sources: [],
-  counts: { needsAttention: 0, meetingsToday: 0, openCommitments: 0, approvals: 0,
+  workspaceSummary: null, usage: null, agenda: [], sources: [],
+  counts: { needsAttention: 0, approvals: 0,
     activeAgents: 0, activeWork: 0, unknownSources: 0 },
   projectionSha256: "synthetic-benchmark-projection",
 };

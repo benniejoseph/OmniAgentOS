@@ -54,9 +54,6 @@ jobs:
           /tmp/asael-browser-venv/bin/python tests/browser/companion_preferences.py \
             --axe /tmp/asael-browser-tools/node_modules/axe-core/axe.min.js \
             --output test-results/browser/companion-preferences
-          /tmp/asael-browser-venv/bin/python tests/browser/meetings.py \
-            --axe /tmp/asael-browser-tools/node_modules/axe-core/axe.min.js \
-            --output test-results/browser/meetings
           /tmp/asael-browser-venv/bin/python tests/browser/companion_presence.py \
             --axe /tmp/asael-browser-tools/node_modules/axe-core/axe.min.js \
             --output test-results/browser/companion-presence
@@ -78,9 +75,9 @@ jobs:
       matrix:
         include:
           - group: work
-            suites: app_builder content_search responsibilities responsibility_work_item missions capture_library
+            suites: app_builder content_search missions capture_library
           - group: specialists
-            suites: markets agents capabilities workflows
+            suites: agents capabilities workflows
           - group: operations
             suites: payments operational_views settings_advanced
           - group: public

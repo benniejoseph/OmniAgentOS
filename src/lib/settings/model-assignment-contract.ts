@@ -60,13 +60,6 @@ export const modelAssignmentRoleContracts: Readonly<
     supportedProviders: ["openai", "anthropic"],
     acceptedCapabilities: ["text"],
   }),
-  market_research: assignmentRoleContract({
-    title: "Market research",
-    description: "Evidence-bound macro, news-impact, and trading research",
-    runtimePurpose: "Structured market research and scenario analysis",
-    supportedProviders: ["openai", "google", "anthropic", "aws_bedrock"],
-    acceptedCapabilities: ["text"],
-  }),
   code_builder: assignmentRoleContract({
     title: "Code builder",
     description: "Governed application planning, implementation, and verification",

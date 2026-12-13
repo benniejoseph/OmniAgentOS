@@ -3,7 +3,11 @@ import {
   type OperationJobRecord,
 } from "@/lib/operations/job-queue";
 
+// Includes retired market job types, whose older rows stay owner-only.
 const ACTOR_OWNED_OPERATION_JOB_TYPES = new Set([
+  "market.events.backfill",
+  "market.replays.backfill",
+  "market.backtest.run",
   "asset.object.commit",
   "asset.object.delete",
   "asset.object.backfill",
@@ -13,9 +17,6 @@ const ACTOR_OWNED_OPERATION_JOB_TYPES = new Set([
   "knowledge.cognify",
   "self_improvement.cycle.tick",
   "conversation.summary.enrich",
-  "market.events.backfill",
-  "market.replays.backfill",
-  "market.backtest.run",
 ]);
 
 const PUBLIC_SEMANTIC_SUMMARY_STAGES = new Set([

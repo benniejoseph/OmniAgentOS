@@ -292,7 +292,6 @@ class PersonalNotification {
 
   bool get isUnread => status == 'unread';
   bool get isOverdue => urgency == 'overdue';
-  bool get isResponsibilityChange => kind == 'responsibility_change';
   bool get isSelfImprovement => kind == 'self_improvement';
   String? get improvementLocation =>
       isSelfImprovement &&
@@ -302,7 +301,6 @@ class PersonalNotification {
       : null;
   bool get isAvailabilityWatch => kind == 'availability_watch';
   String? get watchId => isAvailabilityWatch ? sourceId : null;
-  String? get responsibilityId => isResponsibilityChange ? sourceId : null;
   bool allows(NotificationAction action) =>
       action == NotificationAction.read ||
       action == NotificationAction.dismiss ||
@@ -318,7 +316,6 @@ class PersonalNotification {
     final kind = json.containsKey('kind') ? json['kind'] : 'reminder';
     if (!const {
       'reminder',
-      'responsibility_change',
       'availability_watch',
       'self_improvement',
     }.contains(kind)) {
@@ -328,21 +325,6 @@ class PersonalNotification {
         json.containsKey('sourceType') &&
         json['sourceType'] != 'today_item') {
       throw const FormatException('Reminder notification source is invalid.');
-    }
-    if (kind == 'responsibility_change' &&
-        (json['sourceType'] != 'responsibility_change' ||
-            json['sourceId'] is! String ||
-            !RegExp(r'^responsibility:[a-f0-9]{64}$')
-                .hasMatch(json['sourceId'] as String) ||
-            json['occurrenceKey'] is! String ||
-            !RegExp(r'^responsibility-notification:[a-f0-9]{64}$')
-                .hasMatch(json['occurrenceKey'] as String) ||
-            json['urgency'] != 'update' ||
-            !const {'unread', 'read', 'dismissed'}.contains(json['status']) ||
-            json['snoozedUntil'] != null)) {
-      throw const FormatException(
-        'Responsibility notification coordinates are invalid.',
-      );
     }
     if (kind == 'availability_watch' &&
         (json['sourceType'] != 'availability_watch' ||
@@ -521,7 +503,7 @@ class InboxController extends ChangeNotifier {
   }) async {
     if (!notification.allows(action)) {
       actionError = const FormatException(
-        'This notice supports only read and dismiss. Open the Responsibility to review its current state.',
+        'This notice supports only read and dismiss. Open the item to review its current state.',
       );
       notifyListeners();
       return;
@@ -567,12 +549,10 @@ class InboxView extends StatelessWidget {
     required this.controller,
     this.focusApprovalId,
     this.focusApprovalKind,
-    this.onOpenResponsibility,
   });
   final InboxController controller;
   final String? focusApprovalId;
   final String? focusApprovalKind;
-  final ValueChanged<String>? onOpenResponsibility;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: controller,
@@ -611,7 +591,6 @@ class InboxView extends StatelessWidget {
           approvals: approvals,
           focusApprovalId: focusApprovalId,
           focusApprovalKind: focusApprovalKind,
-          onOpenResponsibility: onOpenResponsibility,
         );
       }
       return RefreshIndicator(
@@ -679,7 +658,6 @@ class InboxView extends StatelessWidget {
                   return NotificationCard(
                     notification: item,
                     busy: controller.updatingNotifications.contains(item.id),
-                    onOpenResponsibility: onOpenResponsibility,
                     onAction: (action, {snoozeMinutes}) =>
                         controller.updateNotification(
                           item,
@@ -816,12 +794,10 @@ class _MobileInbox extends StatefulWidget {
     required this.approvals,
     this.focusApprovalId,
     this.focusApprovalKind,
-    this.onOpenResponsibility,
   });
   final InboxController controller;
   final List<ApprovalItem> approvals;
   final String? focusApprovalId, focusApprovalKind;
-  final ValueChanged<String>? onOpenResponsibility;
   @override
   State<_MobileInbox> createState() => _MobileInboxState();
 }
@@ -1146,7 +1122,6 @@ class _MobileInboxState extends State<_MobileInbox> {
                         return NotificationCard(
                           notification: item,
                           busy: c.updatingNotifications.contains(item.id),
-                          onOpenResponsibility: widget.onOpenResponsibility,
                           onAction: (action, {snoozeMinutes}) =>
                               c.updateNotification(
                                 item,
@@ -1261,12 +1236,10 @@ class NotificationCard extends StatelessWidget {
     required this.notification,
     required this.busy,
     required this.onAction,
-    this.onOpenResponsibility,
   });
   final PersonalNotification notification;
   final bool busy;
   final NotificationActionCallback onAction;
-  final ValueChanged<String>? onOpenResponsibility;
 
   @override
   Widget build(BuildContext context) {
@@ -1312,8 +1285,7 @@ class NotificationCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              (notification.isResponsibilityChange ||
-                      notification.isAvailabilityWatch ||
+              (notification.isAvailabilityWatch ||
                       notification.isSelfImprovement)
                   ? 'Recorded in this inbox · $due'
                   : notification.isOverdue
@@ -1374,16 +1346,6 @@ class NotificationCard extends StatelessWidget {
                           ),
                     icon: const Icon(Icons.open_in_new),
                     label: const Text('View booking details'),
-                  ),
-                if (notification.responsibilityId != null)
-                  OutlinedButton.icon(
-                    onPressed: busy || onOpenResponsibility == null
-                        ? null
-                        : () => onOpenResponsibility!(
-                            notification.responsibilityId!,
-                          ),
-                    icon: const Icon(Icons.open_in_new),
-                    label: const Text('Open Responsibility'),
                   ),
                 IconButton(
                   tooltip: 'Dismiss notification',

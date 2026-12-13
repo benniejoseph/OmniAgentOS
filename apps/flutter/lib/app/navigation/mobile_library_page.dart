@@ -49,12 +49,6 @@ class _MobileLibraryPageState extends State<MobileLibraryPage> {
           path: '/activity',
           icon: Icons.history_rounded,
         ),
-        (
-          title: 'Markets',
-          subtitle: 'Gold research, evidence and market context',
-          path: '/markets',
-          icon: Icons.candlestick_chart_outlined,
-        ),
       ],
     ),
     (
@@ -67,22 +61,10 @@ class _MobileLibraryPageState extends State<MobileLibraryPage> {
           icon: Icons.inbox_outlined,
         ),
         (
-          title: 'Meetings',
-          subtitle: 'Your agenda, notes and follow-ups',
-          path: '/meetings',
-          icon: Icons.event_note_rounded,
-        ),
-        (
           title: 'Watches',
           subtitle: 'Booking openings and scheduled checks',
           path: '/watches',
           icon: Icons.visibility_outlined,
-        ),
-        (
-          title: 'Follow-ups',
-          subtitle: 'Ongoing checks and commitments',
-          path: '/responsibilities',
-          icon: Icons.event_repeat_rounded,
         ),
       ],
     ),

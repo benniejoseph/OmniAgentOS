@@ -5,8 +5,7 @@ import { DEFAULT_TODAY_SECTIONS } from "@/lib/today/sections";
 
 const NOW = "2026-09-07T10:00:00.000Z";
 const dependencies = {
-  loadToday: vi.fn(), loadWorkspace: vi.fn(), listMeetings: vi.fn(),
-  loadUsage: vi.fn(),
+  loadToday: vi.fn(), loadWorkspace: vi.fn(),   loadUsage: vi.fn(),
 };
 const caller = {
   context: {
@@ -25,7 +24,6 @@ beforeEach(() => {
       runs: { status: "ready", data: [] }, workflows: { status: "ready", data: [] }, approvals: { status: "ready", data: [] },
     },
   });
-  dependencies.listMeetings.mockResolvedValue({ data: { meetings: [] } });
   dependencies.loadUsage.mockResolvedValue(usageFixture());
 });
 
@@ -33,13 +31,11 @@ describe("cohesive Today application service", () => {
   it("composes every selected source under the authenticated caller", async () => {
     dependencies.loadToday.mockResolvedValue(todayFixture([...DEFAULT_TODAY_SECTIONS, "active_agents", "memory", "conversations", "consumption"]));
     const result = await showCohesiveTodayService(caller, {
-      workspaceId: "workspace:personal:test", workLimit: 8, approvalLimit: 6,
-      meetingLimit: 20,
+      workLimit: 8, approvalLimit: 6,
     }, dependencies as never);
 
     expect(result.receipt.operation).toBe("app.today.agenda.show");
     expect(dependencies.loadWorkspace).toHaveBeenCalledWith(expect.objectContaining({ tenantId: "tenant:test", role: "admin", limit: 8 }));
-    expect(dependencies.listMeetings).toHaveBeenCalledWith(caller, { workspaceId: "workspace:personal:test", limit: 20 });
     expect(result.data.projection.sources.every((source) => source.status === "ready")).toBe(true);
   });
 
@@ -48,18 +44,18 @@ describe("cohesive Today application service", () => {
     const result = await showCohesiveTodayService(caller, {}, dependencies as never);
 
     expect(dependencies.loadWorkspace).not.toHaveBeenCalled();
-    expect(dependencies.listMeetings).not.toHaveBeenCalled();
     expect(dependencies.loadUsage).not.toHaveBeenCalled();
-    expect(result.data.projection.sources.find((source) => source.source === "meetings")?.status).toBe("hidden");
+    expect(result.data.projection.sources.find((source) => source.source === "work")?.status).toBe("hidden");
   });
 
   it("keeps one failed optional domain explicit while returning healthy siblings", async () => {
-    dependencies.listMeetings.mockRejectedValue(new Error("database detail must not leak"));
+    dependencies.loadToday.mockResolvedValue(todayFixture([...DEFAULT_TODAY_SECTIONS, "consumption"]));
+    dependencies.loadUsage.mockRejectedValue(new Error("database detail must not leak"));
     const result = await showCohesiveTodayService(caller, {}, dependencies as never);
 
-    expect(result.data.projection.meetings).toEqual([]);
-    expect(result.data.projection.sources.find((source) => source.source === "meetings")).toMatchObject({
-      status: "error", detail: "Meetings and commitments are temporarily unavailable.",
+    expect(result.data.projection.usage).toBeNull();
+    expect(result.data.projection.sources.find((source) => source.source === "consumption")).toMatchObject({
+      status: "error", detail: "AI consumption is temporarily unavailable.",
     });
     expect(JSON.stringify(result.data)).not.toContain("database detail");
   });

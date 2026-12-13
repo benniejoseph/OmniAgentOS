@@ -3,10 +3,9 @@ import { authorizeAppServiceCall, completeAppServiceCall, type AppServiceCaller 
 import { getAppServiceOperationContract } from "./registry";
 import { getSql, runWithDatabaseActorScope } from "@/lib/db/client";
 import type { SqlClient } from "@/lib/db/sql-types";
-import { responsibilityWorkSchema } from "@/lib/responsibilities/contracts";
-import { readOwnedWorkItemWithSql } from "@/lib/responsibilities/work-item-source";
+import { readOwnedWorkItemWithSql, workItemLocatorSchema } from "@/lib/workspaces/work-item-read";
 
-export const workItemShowServiceInputSchema = responsibilityWorkSchema;
+export const workItemShowServiceInputSchema = workItemLocatorSchema;
 export async function showWorkItemService(caller: AppServiceCaller, input: unknown) {
   const work = workItemShowServiceInputSchema.parse(input);
   const authorized = authorizeAppServiceCall(caller, getAppServiceOperationContract("app.work_items.show"));

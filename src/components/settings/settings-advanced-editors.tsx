@@ -21,7 +21,7 @@ const providerFields: Record<SettingsModelProvider, Array<{ name: string; label:
   aws_bedrock: [{ name: "accessKeyId", label: "Access key ID" }, { name: "secretAccessKey", label: "Secret access key", secret: true }, { name: "region", label: "Region" }, { name: "sessionToken", label: "Session token (optional)", secret: true, optional: true }],
 };
 const roleNames: Record<ModelAssignmentScope, string> = {
-  main_agent: "Main agent", orchestrator: "Orchestrator", planner: "Planner", verifier: "Verifier", council: "Agent council", market_research: "Market research",
+  main_agent: "Main agent", orchestrator: "Orchestrator", planner: "Planner", verifier: "Verifier", council: "Agent council",
   code_builder: "Code builder", memory: "Memory reasoning", embeddings: "Embeddings", vision: "Vision", audio: "Audio transcription", audio_diarization: "Speaker diarization",
   web_search: "Web search", image_generation: "Image generation", video_generation: "Video generation", computer_use: "Computer use", speech_synthesis: "Speech synthesis",
   realtime_transcription: "Realtime transcription", semantic_decision: "Semantic decisions",
@@ -196,7 +196,7 @@ export function modelSupportsUiRole(scope: ModelAssignmentScope, model: Pick<Req
   const generic: SettingsModelProvider[] = ["openai", "google", "anthropic", "aws_bedrock"];
   const contract = scope === "semantic_decision" ? { providers: ["typesafe"], capabilities: ["semantic_decision"] }
     : scope === "main_agent" || scope === "code_builder" ? { providers: generic, capabilities: ["tools", "text"] }
-      : scope === "orchestrator" || scope === "market_research" ? { providers: generic, capabilities: ["text"] }
+      : scope === "orchestrator" ? { providers: generic, capabilities: ["text"] }
         : ["planner", "verifier", "council", "memory"].includes(scope) ? { providers: ["openai", "anthropic"], capabilities: ["text"] }
           : scope === "embeddings" ? { providers: ["openai"], capabilities: ["embeddings"] }
             : scope === "vision" ? { providers: ["openai"], capabilities: ["vision"] }

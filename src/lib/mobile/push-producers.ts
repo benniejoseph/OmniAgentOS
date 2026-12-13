@@ -333,7 +333,6 @@ async function readCandidatePage(
   now: Date,
 ) {
   const nowIso = now.toISOString();
-  const meetingHorizon = new Date(now.getTime() + 2 * 60 * 60_000).toISOString();
   const recentThirtyDays = new Date(now.getTime() - 30 * 24 * 60 * 60_000).toISOString();
   const recentDay = new Date(now.getTime() - 24 * 60 * 60_000).toISOString();
   const cooldownFloor = new Date(
@@ -364,23 +363,6 @@ async function readCandidatePage(
           AND execution.status = 'approval_required'
           AND execution.approval_required
           AND execution.created_at >= ${recentThirtyDays}
-      ) UNION ALL (
-        SELECT 'meeting', 'meeting', meeting.owner_actor_id,
-          meeting.meeting_id,
-          meeting.current_revision_id || ':' || meeting.scheduled_start_at::TEXT,
-          meeting.scheduled_start_at, 'scheduled', 'meeting', meeting.meeting_id,
-          EXISTS (
-            SELECT 1 FROM omni_mobile_push_deliveries delivery
-            WHERE delivery.tenant_id = ${tenantId}
-              AND delivery.owner_actor_id = meeting.owner_actor_id
-              AND delivery.status IN ('queued', 'running', 'delivered', 'acknowledged')
-              AND delivery.created_at >= ${cooldownFloor}
-          )
-        FROM omni_meetings meeting
-        WHERE meeting.tenant_id = ${tenantId}
-          AND meeting.status = 'scheduled'
-          AND meeting.scheduled_start_at >= ${nowIso}
-          AND meeting.scheduled_start_at <= ${meetingHorizon}
       ) UNION ALL (
         SELECT 'run', 'agent_run', run.owner_actor_id, run.id,
           run.status || ':' || run.completed_at::TEXT, run.completed_at,

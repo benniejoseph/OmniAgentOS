@@ -21,42 +21,6 @@ class LibraryCommandSelection {
       access.current && access.identity == workspaceIdentity;
 }
 
-class LibraryMeetingSelection {
-  const LibraryMeetingSelection(this.item, this.workspaceIdentity);
-  final LibraryItem item;
-  final Object workspaceIdentity;
-  bool matchesCurrent(NativeWorkspaceAccess access) =>
-      access.current && access.identity == workspaceIdentity;
-}
-
-/// Meeting source requests accept current Capture or immutable source revisions.
-/// Project/Mission artifact identities have different authority and cannot be
-/// relabelled as source revisions by this selector.
-bool libraryMeetingSourceAvailable(LibraryItem item) {
-  bool sourceId(Object? value) =>
-      value is String &&
-      value.length <= 240 &&
-      RegExp(r'^[A-Za-z0-9][A-Za-z0-9._:@/+~-]*$').hasMatch(value);
-  return item.raw['status'] == 'ready' &&
-      const {
-        'capture_asset',
-        'capture_recording',
-        'capture_transcript',
-        'source_item',
-      }.contains(item.authority) &&
-      sourceId(item.sourceId) &&
-      (item.authority != 'source_item' ||
-          sourceId(item.version['sourceRevisionId']));
-}
-
-Future<LibraryMeetingSelection?> showNativeMeetingLibraryPicker(
-  BuildContext context,
-) => Navigator.of(context).push<LibraryMeetingSelection>(
-  MaterialPageRoute(
-    builder: (_) => const NativeLibraryPage(selectForMeeting: true),
-  ),
-);
-
 Future<LibraryCommandSelection?> showNativeLibraryPicker(
   BuildContext context,
 ) => Navigator.of(context).push<LibraryCommandSelection>(
@@ -71,11 +35,9 @@ class NativeLibraryPage extends StatelessWidget {
     super.key,
     this.initialLibraryItemId,
     this.selectForCommand = false,
-    this.selectForMeeting = false,
-  }) : assert(!selectForCommand || !selectForMeeting);
+  });
   final String? initialLibraryItemId;
   final bool selectForCommand;
-  final bool selectForMeeting;
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
@@ -93,9 +55,7 @@ class NativeLibraryPage extends StatelessWidget {
             )
           : null,
       title: Text(
-        selectForMeeting
-            ? 'Choose a meeting source'
-            : selectForCommand
+        selectForCommand
             ? 'Attach a saved file'
             : usesMobilePresentation()
             ? 'Saved files'
@@ -114,24 +74,13 @@ class NativeLibraryPage extends StatelessWidget {
                   key: ObjectKey(controller),
                   controller: controller,
                   initialLibraryItemId: initialLibraryItemId,
-                  selectForMeeting: selectForMeeting,
-                  onSelectedCurrent: selectForCommand || selectForMeeting
+                  onSelectedCurrent: selectForCommand
                       ? (item) {
                           if (access.current &&
                               controller.available &&
-                              identical(controller.detail, item) &&
-                              (!selectForMeeting ||
-                                  libraryMeetingSourceAvailable(item))) {
+                              identical(controller.detail, item)) {
                             Navigator.of(context).pop(
-                              selectForMeeting
-                                  ? LibraryMeetingSelection(
-                                      item,
-                                      access.identity,
-                                    )
-                                  : LibraryCommandSelection(
-                                      item,
-                                      access.identity,
-                                    ),
+                              LibraryCommandSelection(item, access.identity),
                             );
                           }
                         }
@@ -149,12 +98,10 @@ class LibraryView extends StatefulWidget {
     required this.controller,
     this.initialLibraryItemId,
     this.onSelectedCurrent,
-    this.selectForMeeting = false,
   });
   final LibraryController controller;
   final String? initialLibraryItemId;
   final ValueChanged<LibraryItem>? onSelectedCurrent;
-  final bool selectForMeeting;
   @override
   State<LibraryView> createState() => _LibraryViewState();
 }
@@ -199,12 +146,9 @@ class _LibraryViewState extends State<LibraryView> with WidgetsBindingObserver {
     if (!RegExp(
           r'^library:(capture_asset|capture_recording|capture_transcript|project_artifact|source_item):.+$',
         ).hasMatch(id) ||
-        id.length > 320 ||
-        widget.selectForMeeting && id.startsWith('library:project_artifact:')) {
+        id.length > 320) {
       setState(
-        () => _formError = widget.selectForMeeting
-            ? 'Choose an exact Capture or connected source ID. Project and Mission artifacts cannot be linked as Meeting sources.'
-            : 'Enter an exact current Library ID from a saved source. Legacy Mission artifacts do not support exact opening.',
+        () => _formError = 'Enter an exact current Library ID from a saved source. Legacy Mission artifacts do not support exact opening.',
       );
       return;
     }
@@ -229,7 +173,6 @@ class _LibraryViewState extends State<LibraryView> with WidgetsBindingObserver {
 
   Future<void> _attach(LibraryItem reviewed) async {
     final c = widget.controller;
-    final meetingSelection = widget.selectForMeeting;
     if (_attaching ||
         !c.available ||
         widget.onSelectedCurrent == null ||
@@ -247,8 +190,7 @@ class _LibraryViewState extends State<LibraryView> with WidgetsBindingObserver {
       return;
     }
     try {
-      if (!identical(c, widget.controller) ||
-          meetingSelection != widget.selectForMeeting) {
+      if (!identical(c, widget.controller)) {
         return;
       }
       final current = c.detail;
@@ -275,12 +217,9 @@ class _LibraryViewState extends State<LibraryView> with WidgetsBindingObserver {
     }
   }
 
-  bool _selectable(LibraryItem item) => widget.selectForMeeting
-      ? libraryMeetingSourceAvailable(item)
-      : item.commandAvailable;
-  String _selectionBinding(LibraryItem item) => libraryCanonical(
-    widget.selectForMeeting ? item.raw : item.commandReference(),
-  );
+  bool _selectable(LibraryItem item) => item.commandAvailable;
+  String _selectionBinding(LibraryItem item) =>
+      libraryCanonical(item.commandReference());
 
   Widget _button(
     String label,
@@ -317,9 +256,7 @@ class _LibraryViewState extends State<LibraryView> with WidgetsBindingObserver {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    widget.selectForMeeting
-                        ? 'Choose a ready source for your meeting.'
-                        : widget.onSelectedCurrent != null
+                    widget.onSelectedCurrent != null
                         ? 'Bring a saved source into this conversation.'
                         : 'Your notes, documents and recordings in one place.',
                   ),
@@ -744,10 +681,8 @@ class _LibraryViewState extends State<LibraryView> with WidgetsBindingObserver {
                         child: Text(_attachmentNotice!),
                       ),
                     if (!_selectable(item))
-                      Text(
-                        widget.selectForMeeting
-                            ? 'Choose a ready recording, capture or connected source for this meeting.'
-                            : 'This source is not ready to attach to a conversation.',
+                      const Text(
+                        'This source is not ready to attach to a conversation.',
                       ),
                     FilledButton.icon(
                       onPressed:
@@ -761,16 +696,12 @@ class _LibraryViewState extends State<LibraryView> with WidgetsBindingObserver {
                       label: Text(
                         _attaching
                             ? 'Checking current version…'
-                            : widget.selectForMeeting
-                            ? 'Use for this meeting'
                             : 'Attach to conversation',
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      widget.selectForMeeting
-                          ? 'Adds this source to your private meeting draft. Access and consent are checked again when you save.'
-                          : 'The current version is checked again before it is attached and when you send.',
+                      'The current version is checked again before it is attached and when you send.',
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -805,15 +736,7 @@ class _LibraryViewState extends State<LibraryView> with WidgetsBindingObserver {
         );
       }
       final page = c.page;
-      final rows =
-          page?.items
-              .where(
-                (item) =>
-                    !widget.selectForMeeting ||
-                    libraryMeetingSourceAvailable(item),
-              )
-              .toList() ??
-          const <LibraryItem>[];
+      final rows = page?.items ?? const <LibraryItem>[];
       if (usesMobilePresentation()) return _mobileLibrary(context, c, rows);
       return SingleChildScrollView(
         key: const Key('library-scroll'),
@@ -830,9 +753,7 @@ class _LibraryViewState extends State<LibraryView> with WidgetsBindingObserver {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  widget.selectForMeeting
-                      ? 'Choose a ready current Capture or connected source. Project and Mission artifacts are excluded. The exact current source is read again before returning to the Meeting draft.'
-                      : 'Read the source identity, current revision and exact citations. History contains retained metadata; it does not grant access to historical file bytes or attach an older version to Command.',
+                  'Read the source identity, current revision and exact citations. History contains retained metadata; it does not grant access to historical file bytes or attach an older version to Command.',
                 ),
                 const SizedBox(height: 16),
                 TextField(
@@ -958,10 +879,6 @@ class _LibraryViewState extends State<LibraryView> with WidgetsBindingObserver {
                   Text(
                     'Counts ${page.countsLowerBound ? 'are lower bounds' : 'describe the returned search window'}. Read at ${page.generatedAt}.',
                   ),
-                  if (widget.selectForMeeting)
-                    Text(
-                      '${rows.length} suitable Meeting sources in this loaded page. Library totals include other source types; use the next page or narrow the search to continue.',
-                    ),
                   if (page.items.isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 20),
@@ -1202,10 +1119,8 @@ class _LibraryViewState extends State<LibraryView> with WidgetsBindingObserver {
             c.detail?.id == item.id,
       ),
       if (widget.onSelectedCurrent != null && !usesMobilePresentation()) ...[
-        Text(
-          widget.selectForMeeting
-              ? 'This exact current source is read again now. Linking only changes your private Meeting draft; the server revalidates access and consent when you save the reviewed Meeting.'
-              : 'Only this exact current version can be selected. The source is read again now and revalidated again by the server when you explicitly send the conversation.',
+        const Text(
+          'Only this exact current version can be selected. The source is read again now and revalidated again by the server when you explicitly send the conversation.',
         ),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -1224,10 +1139,8 @@ class _LibraryViewState extends State<LibraryView> with WidgetsBindingObserver {
           ),
         ),
         if (!_selectable(item))
-          Text(
-            widget.selectForMeeting
-                ? 'This source cannot be linked to a Meeting. Choose a ready Capture or connected source with an exact supported identity.'
-                : 'This source is not ready for current-version conversation context.',
+          const Text(
+            'This source is not ready for current-version conversation context.',
           ),
         if (_attachmentNotice != null)
           Semantics(liveRegion: true, child: Text(_attachmentNotice!)),

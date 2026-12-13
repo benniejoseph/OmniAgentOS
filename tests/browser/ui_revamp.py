@@ -21,7 +21,7 @@ TODAY_RUN_ID = "b6df7a27-386d-4ae9-9793-b4d18c0ebc84"
 def today_projection():
     sections = ["focus", "agenda", "active_agents", "work", "memory", "conversations"]
     return {
-        "policyVersion": "p11.1-cohesive-today:1", "generatedAt": STAMP, "timezone": "UTC", "visibleSections": sections,
+        "policyVersion": "p11.1-cohesive-today:2", "generatedAt": STAMP, "timezone": "UTC", "visibleSections": sections,
         "today": {"generatedAt": STAMP, "items": [], "threads": [],
                   "memories": [{"id": "memory-synthetic", "title": "Creative launch context", "content": "Keep claims tied to their sources.", "type": "fact"}],
                   "projects": [], "briefLocalDate": "2026-10-03", "briefGenerationDue": False,
@@ -30,10 +30,10 @@ def today_projection():
         "workspaceSummary": {"sources": {
             "runs": {"status": "ready", "data": [{"id": TODAY_RUN_ID, "prompt": LONG_WORK_TITLE, "status": "running"}]}, "approvals": {"status": "ready", "data": []},
             "workflows": {"status": "ready", "data": []}}},
-        "meetings": [], "usage": None, "agenda": [],
+        "usage": None, "agenda": [],
         "sources": [{"source": source, "status": "ready", "freshness": "current", "observedAt": STAMP, "lastChangedAt": None,
-                     "detail": "Synthetic presentation fixture."} for source in ["personal_reminders", "meetings", "commitments", "approvals", "active_agents", "work"]],
-        "counts": {"needsAttention": 0, "meetingsToday": 0, "openCommitments": 0, "approvals": 0, "activeAgents": 1, "activeWork": 1, "unknownSources": 0},
+                     "detail": "Synthetic presentation fixture."} for source in ["personal_reminders", "approvals", "active_agents", "work"]],
+        "counts": {"needsAttention": 0, "approvals": 0, "activeAgents": 1, "activeWork": 1, "unknownSources": 0},
         "projectionSha256": "synthetic-presentation-projection",
     }
 

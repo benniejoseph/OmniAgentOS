@@ -969,7 +969,7 @@ function delegationPurpose(input: ParsedDelegateAgentTaskInput) {
 function assertPreferredAgentCompatible(input: ParsedDelegateAgentTaskInput) {
   if (!input.preferredAgentId || !arsenalAgents.some(agent => agent.id === input.preferredAgentId)) return;
   const compatible: Record<ParsedDelegateAgentTaskInput["taskKind"], readonly DynamicAgentId[]> = {
-    research: ["scout", "meridian"],
+    research: ["scout"],
     build: ["forge"],
     verify: ["sentinel"],
     memory: ["mnemosyne"],

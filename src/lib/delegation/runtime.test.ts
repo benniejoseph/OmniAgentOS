@@ -157,7 +157,7 @@ describe("dynamic delegation runtime", () => {
 
     await expect(delegateAgentTask(harness.request({
       taskKind: "verify",
-      preferredAgentId: "meridian",
+      preferredAgentId: "scout",
     }), harness.dependencies)).rejects.toThrow(
       /use sentinel, or omit preferredAgentId/i,
     );

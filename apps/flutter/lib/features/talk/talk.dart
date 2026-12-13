@@ -4242,7 +4242,6 @@ class TalkView extends StatefulWidget {
     this.companionController,
     this.requestedThreadId,
     this.onThreadAdopted,
-    this.onOpenResponsibilities,
     this.draftHandoff,
     this.onDraftHandoffHandled,
   });
@@ -4271,7 +4270,6 @@ class TalkView extends StatefulWidget {
   final CompanionController? companionController;
   final String? requestedThreadId;
   final ValueChanged<String>? onThreadAdopted;
-  final VoidCallback? onOpenResponsibilities;
   final TalkDraftHandoff? draftHandoff;
   final ValueChanged<String>? onDraftHandoffHandled;
   @override
@@ -5684,14 +5682,6 @@ class _TalkViewState extends State<TalkView>
                     current: current,
                     guard: widget.workspaceLocked,
                     onClose: () => Navigator.of(sheetContext).pop(),
-                    onOpenResponsibilities:
-                        widget.onOpenResponsibilities == null
-                        ? null
-                        : () {
-                            if (!current()) return;
-                            Navigator.of(sheetContext).pop();
-                            widget.onOpenResponsibilities?.call();
-                          },
                   ),
           ),
         ),
@@ -5710,12 +5700,6 @@ class _TalkViewState extends State<TalkView>
           builder: (_, _) => _TalkActivityPane(
             controller: widget.controller,
             initialSection: initialSection,
-            onOpenResponsibilities: widget.onOpenResponsibilities == null
-                ? null
-                : () {
-                    Navigator.of(context).pop();
-                    widget.onOpenResponsibilities?.call();
-                  },
           ),
         ),
       ),
@@ -9207,7 +9191,6 @@ class _TalkActivityPane extends StatefulWidget {
   const _TalkActivityPane({
     required this.controller,
     this.initialSection = _TalkRailSection.activity,
-    this.onOpenResponsibilities,
     this.onClose,
     this.current,
     this.guard,
@@ -9215,7 +9198,6 @@ class _TalkActivityPane extends StatefulWidget {
 
   final TalkController controller;
   final _TalkRailSection initialSection;
-  final VoidCallback? onOpenResponsibilities;
   final VoidCallback? onClose;
   final bool Function()? current;
   final Listenable? guard;
@@ -9408,16 +9390,6 @@ class _TalkActivityPaneState extends State<_TalkActivityPane> {
                       },
                     ),
             ),
-            if (widget.onOpenResponsibilities != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                child: TextButton.icon(
-                  key: const Key('talk-responsibilities'),
-                  onPressed: widget.onOpenResponsibilities,
-                  icon: const Icon(Icons.event_repeat_outlined),
-                  label: const Text('Open Responsibilities'),
-                ),
-              ),
             Divider(height: 1, color: scheme.outlineVariant),
             Expanded(
               child: switch (section) {

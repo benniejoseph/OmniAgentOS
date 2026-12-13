@@ -2959,7 +2959,7 @@ source controls behind the original exact-owner mutation routes.
 | UI shell + workspaces | `src/components/`, `src/app/app/` |
 
 
-## Bounded ongoing responsibilities
+## Project task commitments
 
 Project task commitments keep named human accountability separate from access
 ownership and Agent assignment. Migration 256 adds nullable `human_owner`,
@@ -2971,59 +2971,7 @@ No migration infers facts from task titles or prose.
 
 The read-only current commitment summary counts the returned canonical outcomes
 and explicit task fields. The saved project brief stays separate; the summary
-does not rewrite or certify it. Date-only Follow-up checks compare local calendar
-dates only when an explicit zone is available. With no zone, overdue state is
-unknown. The existing deadline/owner comparison categories include newly saved
-values while preserving exact historical policy and semantic digests when those
-values are absent. Saving new structured facts can therefore be a material
-change; deploying the adapter alone does not manufacture one.
-
-`src/lib/responsibilities/` owns versioned private drafts, immutable review pins,
-accepted observation baselines, finite checking lifecycle and a separate finite
-notification admission. `/api/responsibilities` authorizes the current canonical
-account and never accepts an owner chosen by a caller. Draft/review receipts
-have no activation authority. The initial read-only Meeting pilot pins the
-existing `app.meetings.show` tool and goes through the governed executor; it
-cannot dispatch an arbitrary procedure, model, approval or external effect.
-
-
-The work-item lane added in migration 252 pins `app.work_items.show` and the
-built-in `responsibility.work_item.followthrough.v1` procedure. Its provenance
-is an explicit v3 built-in procedure snapshot, not a fabricated memory record.
-Activation pins the reviewed projection; later checks retain that configuration
-while re-proving current ownership, membership and authoritative source hashes.
-Status, deadline, clock-derived overdue state, priority, owners, readable
-dependencies and output references are deterministic comparison fields. Expiry
-is the executable stop, so done/reopened transitions remain observable. Marked
-done is not independently verified. Web and native v56 support this lane;
-supported v55–v52 clients keep meeting support and receive an explicit upgrade
-conflict for work-item records. A list containing such records is rejected rather
-than silently filtered.
-
-A checked managed transaction in `src/lib/db/client.ts` allows the existing
-scoped stores to join the runtime transaction without acquiring another pool
-connection. Context identity, lifetime and pending operations remain checked;
-any nested failure prevents the outer commit, including a caught or falsy thrown
-value. The runtime coordinates owner/source/procedure locks, cumulative budget
-reservations and generation checks before persisting each typed decision.
-Wakes and completed receipts never become new execution authority on their own.
-
-The separately reviewed notification admission consumes a finite allowance.
-Semantic change identities survive quiet-hour holds and retries. A confirmed
-delivery co-commits the actual private inbox record, notification disposition
-and immutable receipt. Explicit stop releases pending reservations and retains
-committed usage; existing read-only runtime records keep their original
-none-authority fields. Web and native v32 consume the same typed projections.
-Older native clients omit the new notification kind before limits, counts and
-bulk updates are evaluated. There is no external delivery in this contract.
-
-
-The checked managed transaction adapter also joins the closed, reviewed native
-Account workflow graph (project, tasks, canonical Work, run and events), and the
-native Agent/Skill catalog graph (definition, identity lifecycle, Trash,
-immutable acceptance and events). Callers use the adopted client inside the
-callback. No provider call or new execution authority enters those transactions;
-current owner, membership and review pins are rechecked under their domain locks.
+does not rewrite or certify it.
 
 ## Measured text guidance comparisons
 

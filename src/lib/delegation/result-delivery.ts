@@ -164,7 +164,7 @@ function plain(value: string) {
   return value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/[\\`*_{}\[\]<>#]/g, "").trim();
 }
 function displayName(value: string) {
-  return ({ atlas: "Atlas", scout: "Scout", meridian: "Meridian", forge: "Forge",
+  return ({ atlas: "Atlas", scout: "Scout", forge: "Forge",
     sentinel: "Sentinel", mnemosyne: "Mnemosyne" } as Record<string, string>)[value] || "Your Agent";
 }
 function deliveryTurnId(eventId: string) {

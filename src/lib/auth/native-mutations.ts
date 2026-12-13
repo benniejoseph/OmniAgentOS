@@ -17,29 +17,19 @@ export const NATIVE_MUTATION_CAPABILITIES = [
   "approvals.decide",
   "today.update",
   "workspaces.update",
-  "markets.update",
-  "markets.backtest.run",
   "settings.update",
   "companion.preferences.update",
   "personal.profile.update",
-  "responsibilities.drafts.manage",
-  "responsibilities.lifecycle.manage",
-  "responsibilities.notifications.manage",
-  "meetings.records.manage",
   "knowledge.cognification.decide",
   "knowledge.cognification.build",
   "knowledge.sources.delete",
   "memory.maintenance.run",
   "memory.graph.rebuild",
-  "meetings.recordings.process",
   "memory.records.write",
   "memory.lifecycle.write",
   "memory.reconciliation.resolve",
   "memory.promotions.decide",
   "memory.personal-context-consent.manage",
-  "meetings.calendar.sync",
-  "meetings.commitments.propose",
-  "meetings.commitments.resolve",
   "evidence.cancel",
   "push.registration.update",
   "push.delivery.acknowledge",
@@ -154,18 +144,13 @@ function minimumVersion(capability: NativeMutationCapability) {
   if (capability === "memory.maintenance.run" || capability === "memory.graph.rebuild") return 38;
   if (capability === "knowledge.sources.delete") return 38;
   if (capability === "knowledge.cognification.decide" || capability === "knowledge.cognification.build") return 38;
-  if (capability === "meetings.recordings.process") return 38;
   if (capability === "agents.delete" || capability === "skills.create" ||
     capability === "skills.update" || capability === "skills.delete") return 38;
   if (capability === "memory.promotions.decide") return 38;
-  if (capability === "memory.personal-context-consent.manage" || capability === "meetings.calendar.sync") return 36;
+  if (capability === "memory.personal-context-consent.manage") return 36;
   if (capability === "memory.reconciliation.resolve") return 35;
   if (capability === "memory.records.write" ||
     capability === "memory.lifecycle.write") return 34;
-  if (capability === "meetings.records.manage" || capability === "meetings.commitments.propose" ||
-    capability === "meetings.commitments.resolve") return 33;
-  if (capability === "responsibilities.drafts.manage" || capability === "responsibilities.lifecycle.manage" ||
-    capability === "responsibilities.notifications.manage") return 32;
   if (capability === "companion.preferences.update") return 31;
   if (
     capability === "voice.session.manage" ||
@@ -178,10 +163,6 @@ function minimumVersion(capability: NativeMutationCapability) {
   ) return 25;
   if (capability.startsWith("android.control.")) return 53;
   if (capability.startsWith("computer.use.")) return 11;
-  // Backtests were enrolled in v7. Keep that capability floor stable when the
-  // current document advances; compatibility still independently limits calls
-  // to the current and immediately previous native contracts.
-  if (capability === "markets.backtest.run") return 7;
   if (
     capability === "push.registration.update" ||
     capability === "push.delivery.acknowledge"
@@ -197,7 +178,7 @@ function minimumVersion(capability: NativeMutationCapability) {
     capability === "agents.moltbook.manage"
   ) return 19;
   if (capability === "agents.tasks.cancel") return 22;
-  if (capability === "markets.update" || capability === "settings.update") return 6;
+  if (capability === "settings.update") return 6;
   return 3;
 }
 

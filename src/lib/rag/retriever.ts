@@ -184,7 +184,7 @@ export async function ingestTextDocument({
         embedding: embeddings?.[chunk.index],
       })),
     });
-  if (canonicalSourceWrite && !captureIngestGuard?.nativeRecording) {
+  if (canonicalSourceWrite) {
     await onProgress?.({ stage: "entities", chunkCount: chunks.length });
     abortSignal?.throwIfAborted();
     await projectCanonicalEvidenceEntities({

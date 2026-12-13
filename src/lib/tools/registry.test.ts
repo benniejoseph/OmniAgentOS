@@ -146,8 +146,6 @@ describe("governed native tool schemas", () => {
   });
 
   it.each([
-    "app.meetings.create",
-    "app.meetings.update",
     "app.workspace_templates.publish",
     "app.memory.shared.write",
     "app.communications.deliver",

@@ -29,7 +29,7 @@ export async function rememberProcessedConversation(input: ConversationMemoryInp
 }
 
 async function rememberWithinOwnerScope(input: ConversationMemoryInput) {
-  if (input.guard.kind !== "recording" || input.guard.nativeRecording) return 0;
+  if (input.guard.kind !== "recording") return 0;
   const { tenantId, actorId, captureId: recordingId } = input.guard;
   const owner = { tenantId, actorId };
   const recording = await getCaptureRecording(recordingId, owner);

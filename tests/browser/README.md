@@ -75,19 +75,6 @@ No real preference is saved and previews request no audio or execution. Durable
 persistence is covered separately by PostgreSQL integration tests; native
 adoption and final ATLAS rendering retain their own gates.
 
-`meetings.py` covers the list and exact detail route, independent unavailable or
-malformed sources, an outside-window meeting, repeated pending-media polls,
-A→B→A read races, frozen editor revisions, accepted receipts during failed reads,
-proposal digest drift, exact owner/due-date/recipient/draft review, consent, media
-identity, Calendar status and disposal. Desktop declares eleven business effects
-and thirteen Calendar requests; phone declares one creation and four Calendar
-requests. Every effect is fulfilled by the synthetic fixture. Six page-wide axe
-scans and desktop/phone detail/editor images accompany the assertions. Long source
-labels must reflow, transcripts retain list semantics, and editor controls expose
-stable names independently of option or textarea contents. The shared snapshot
-check records overflow geometry to make future failures actionable. Live calendar,
-media, WorkItem creation and message sending are outside this browser boundary.
-
 `companion_presence.py` exercises the static ATLAS SVG portrait and eight-state
 presentation adapter on Assistant. Exact synthetic run receipts distinguish
 verified completion, partial/unverified outcomes, queued work and failures.
@@ -113,7 +100,6 @@ traffic and exact intercepted effects as the core harness.
 
 | Suite | Main interaction boundary |
 | --- | --- |
-| `markets.py` | Five views; exact instrument, interval and snapshot; retained evidence, pending jobs and chart adapter fallback |
 | `agents.py` | Roster, outcomes and exact Agent identity; release, grant and adaptation inspectors; independent stale sources |
 | `capabilities.py` | Seven independent source reads; connection/manifest review, extension lifecycle and exclusive actions |
 | `workflows.py` | Plan/schedules/history; immutable policy and procedure pins, quarantine, recovery and exact schedule controls |
@@ -154,14 +140,6 @@ checks before and after; element captures must not resize touch contexts.
 Historical content availability and durable unknown-result recovery across page
 reload remain separate server/native acceptance gates.
 
-
-`responsibility_work_item.py` covers work-item quick setup, exact saved review,
-work pilot acknowledgement, lost-response same-key recovery and separately
-enabled owner inbox delivery. Desktop and phone each allow exactly five
-intercepted writes. Both themes plus 320px/200% text produce axe and screenshot
-evidence. Every tracking effect is synthetic; PostgreSQL integration separately
-proves actual source checks, completion/reopening, overdue changes and delivery.
-The work-family CI job runs this suite serially beside the retained meeting lane.
 
 The Agents adaptation browser flow also exercises three independently authored
 text examples and four paired comparison receipts: tie, regression, incomplete

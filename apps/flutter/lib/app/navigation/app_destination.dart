@@ -77,15 +77,6 @@ const appDestinations = <AppDestination>[
     group: AppDestinationGroup.workspace,
   ),
   AppDestination(
-    label: 'Follow-ups',
-    path: '/responsibilities',
-    icon: Icons.event_repeat_outlined,
-    selectedIcon: Icons.event_repeat,
-    eyebrow: 'BOUNDED CHECKS',
-    description: 'Ongoing checks and follow-through on your commitments.',
-    group: AppDestinationGroup.workspace,
-  ),
-  AppDestination(
     label: 'Library',
     path: '/knowledge',
     icon: Icons.account_tree_outlined,
@@ -103,24 +94,6 @@ const appDestinations = <AppDestination>[
     eyebrow: 'YOUR SPECIALISTS',
     description:
         'Your specialists, their Skills, and how they improve with use.',
-    group: AppDestinationGroup.workspace,
-  ),
-  AppDestination(
-    label: 'Meetings',
-    path: '/meetings',
-    icon: Icons.groups_2_outlined,
-    selectedIcon: Icons.groups_2_rounded,
-    eyebrow: 'DECISION MEMORY',
-    description: 'Calendar context, consent, decisions, and follow-through.',
-    group: AppDestinationGroup.workspace,
-  ),
-  AppDestination(
-    label: 'Markets',
-    path: '/markets',
-    icon: Icons.candlestick_chart_outlined,
-    selectedIcon: Icons.candlestick_chart_rounded,
-    eyebrow: 'MARKET INTELLIGENCE',
-    description: 'Evidence-bound news, price structure, and ICT analysis.',
     group: AppDestinationGroup.workspace,
   ),
   AppDestination(

@@ -6,7 +6,6 @@ import {
   completeAppServiceCall,
   type AppServiceCaller,
 } from "@/lib/app-services/contracts";
-import { listMeetingsService } from "@/lib/app-services/meetings";
 import { getAppServiceOperationContract } from "@/lib/app-services/registry";
 import { runWithDatabaseActorScope } from "@/lib/db/client";
 import {
@@ -19,23 +18,19 @@ import { loadUsageSummary } from "@/lib/usage/summary";
 import { loadWorkspaceSummary } from "@/lib/workspace/summary";
 
 export const cohesiveTodayServiceInputSchema = z.object({
-  workspaceId: z.string().trim().min(1).max(240).optional(),
   workLimit: z.number().int().min(1).max(50).default(16),
   approvalLimit: z.number().int().min(1).max(25).default(12),
-  meetingLimit: z.number().int().min(1).max(200).default(50),
 }).strict();
 
 type CohesiveTodayDependencies = Readonly<{
   loadToday: typeof loadTodaySnapshot;
   loadWorkspace: typeof loadWorkspaceSummary;
-  listMeetings: typeof listMeetingsService;
   loadUsage: typeof loadUsageSummary;
 }>;
 
 const defaultDependencies: CohesiveTodayDependencies = Object.freeze({
   loadToday: loadTodaySnapshot,
   loadWorkspace: loadWorkspaceSummary,
-  listMeetings: listMeetingsService,
   loadUsage: loadUsageSummary,
 });
 
@@ -60,7 +55,7 @@ export async function showCohesiveTodayService(
         requestActorBinding: actorBinding,
       });
       const visible = new Set(normalizeTodaySections(today.preferences.visibleSections));
-      const [workspaceSummary, meetings, usage] = await Promise.all([
+      const [workspaceSummary, usage] = await Promise.all([
         visible.has("approvals") || visible.has("active_agents") || visible.has("work")
           ? optionalSource(
               "workspace",
@@ -73,16 +68,6 @@ export async function showCohesiveTodayService(
               "Work, agents, or approvals are temporarily unavailable.",
             )
           : hiddenSource("Work, agents, and approvals are hidden in Today preferences."),
-        visible.has("agenda")
-          ? optionalSource(
-              "meetings",
-              async () => (await dependencies.listMeetings(caller, {
-                workspaceId: value.workspaceId,
-                limit: value.meetingLimit,
-              })).data.meetings,
-              "Meetings and commitments are temporarily unavailable.",
-            )
-          : hiddenSource("Meetings and commitments are hidden in Today preferences."),
         visible.has("consumption")
           ? optionalSource(
               "consumption",
@@ -94,7 +79,6 @@ export async function showCohesiveTodayService(
       const projection = buildCohesiveTodayProjection({
         today,
         workspaceSummary,
-        meetings,
         usage,
       });
       return completeAppServiceCall(authorized, { projection }, {
@@ -104,7 +88,7 @@ export async function showCohesiveTodayService(
   );
 }
 
-type OptionalSourceName = "workspace" | "meetings" | "consumption";
+type OptionalSourceName = "workspace" | "consumption";
 
 async function optionalSource<T>(
   source: OptionalSourceName,

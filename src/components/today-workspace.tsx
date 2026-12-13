@@ -157,10 +157,10 @@ export function TodayWorkspace({
   const sourceIsCurrent = (key: TodayProjectionSourceState["source"]) => sourceStates.some(
     (source) => source.source === key && source.status === "ready" && source.freshness === "current",
   );
-  const agendaSources = ["personal_reminders", "meetings", "commitments"] as const;
+  const agendaSources = ["personal_reminders"] as const;
   const uncheckedAgendaSources = agendaSources.filter((source) => !sourceIsCurrent(source));
   const agendaIsCurrent = uncheckedAgendaSources.length === 0;
-  const agendaItems = agenda.filter((item) => ["reminder", "meeting", "commitment"].includes(item.kind));
+  const agendaItems = agenda.filter((item) => item.kind === "reminder");
   const uncheckedAgendaStates = uncheckedAgendaSources.map((key) => sourceStates.find((source) => source.source === key));
   const agendaHidden = uncheckedAgendaStates.length > 0 && uncheckedAgendaStates.every((source) => source?.status === "hidden");
   const agendaRestricted = uncheckedAgendaStates.length > 0 && uncheckedAgendaStates.every((source) => source?.status === "restricted");
@@ -183,16 +183,12 @@ export function TodayWorkspace({
     return urgency(b) - urgency(a) || (a.dueAt ? Date.parse(a.dueAt) : Infinity) - (b.dueAt ? Date.parse(b.dueAt) : Infinity);
   });
   const focusItems = showCompleted ? [...rankedOpen, ...visibleItems.filter((item) => item.status === "done")] : rankedOpen;
-  const nextMeeting = agendaItems.filter((item) => item.kind === "meeting" && item.scheduledAt && Date.parse(item.scheduledAt) >= relativeAsOf)
-    .sort((a, b) => Date.parse(a.scheduledAt!) - Date.parse(b.scheduledAt!))[0];
   const currentRun = visibleSections.has("active_agents") && sourceIsCurrent("active_agents") ? activeRuns[0] : undefined;
   const nextMove = approvalsCurrent && approvals.length && visibleSections.has("approvals")
     ? { label: "Needs your decision", title: text(approvals[0].title, "Review a proposed action"), detail: "Your approval is needed before this can continue.", href: approvalInboxHref({ id: text(approvals[0].id), kind: parseApprovalKind(approvals[0].kind), returnTo: "/app" }), action: "Review action", attention: true }
     : rankedOpen[0] && visibleSections.has("focus")
       ? { label: rankedOpen[0].reminderState === "overdue" ? "Overdue" : "Start here", title: rankedOpen[0].title, detail: rankedOpen[0].dueAt ? `Due ${formatTodayDue(rankedOpen[0].dueAt, presentationTimezone)}` : "One useful thing to move forward today.", href: "#today-focus", action: "See your tasks", attention: rankedOpen[0].reminderState === "overdue" }
-      : nextMeeting && visibleSections.has("agenda")
-        ? { label: "Coming up", title: nextMeeting.title, detail: formatTodayTime(nextMeeting.scheduledAt!, presentationTimezone), href: nextMeeting.href, action: "Open meeting", attention: false }
-        : currentRun
+      : currentRun
           ? { label: "Current work", title: text(currentRun.prompt, "Assistant task"), detail: friendlyLabel(text(currentRun.status)), href: text(currentRun.id) ? `/app/command?run=${encodeURIComponent(text(currentRun.id))}` : "/app/command", action: "Open conversation", attention: false }
           : { label: "Make room for what matters", title: "What would you like to move forward?", detail: "Ask Asael to research, plan, or help you take the next step.", href: "/app/command", action: "Talk to Asael", attention: false };
   const firstName = session?.user?.name?.trim().split(/\s+/)[0];
@@ -233,7 +229,7 @@ export function TodayWorkspace({
     setUsageLoading(true);
     try {
       const payload = await readJson(
-        "/api/today/agenda?workLimit=16&approvalLimit=12&meetingLimit=50",
+        "/api/today/agenda?workLimit=16&approvalLimit=12",
       );
       const projection = payload.projection as CohesiveTodayProjection;
       if (!projection?.today || !Array.isArray(projection.sources)) {
@@ -573,7 +569,7 @@ export function TodayWorkspace({
         </div> : null}
 
         {visibleSections.has("agenda") ? <aside className={styles["today-agenda"]} id="today-agenda">
-          <div className={clsx(styles["today-section-heading"], styles["compact"])}><div><h2>Agenda</h2><p className={styles["today-section-copy"]}>Meetings, confirmed commitments, and personal reminders.</p></div></div>
+          <div className={clsx(styles["today-section-heading"], styles["compact"])}><div><h2>Agenda</h2><p className={styles["today-section-copy"]}>Personal reminders with a due time.</p></div></div>
           <div className={styles["today-timeline"]}>
             {agendaItems.length
               ? agendaItems.slice(0, 8).map((item) => (
@@ -582,7 +578,7 @@ export function TodayWorkspace({
                   <div><strong>{item.title}</strong><small>{agendaKindLabel(item.kind)} · {item.detail}</small></div>
                 </Link>
               ))
-              : <p className={styles["today-context-empty"]}>{agendaIsCurrent ? "No meetings, commitments, or reminders in this view." : agendaStatus}</p>}
+              : <p className={styles["today-context-empty"]}>{agendaIsCurrent ? "No reminders in this view." : agendaStatus}</p>}
             {!agendaIsCurrent && !(loading && !hasInitialWorkspace) ? <p className={styles.sourceNotice}>{uncheckedAgendaSources.map((key) => {
               const source = sourceStates.find((candidate) => candidate.source === key);
               return `${sourceLabel(key)}: ${source ? sourceStatusLabel(source.status).toLowerCase() : "not available"}`;
@@ -656,7 +652,7 @@ export function TodayWorkspace({
       </details> : null}
 
       <details className={styles.detailSection} id="today-sources">
-        <summary><span>About this view</span><span>{sourceIssueCount ? `${sourceIssueCount} sources need attention` : sourceStates.length ? "Source freshness and coverage" : "Waiting for sources"}</span></summary>
+        <summary><span>About this view</span><span>{sourceIssueCount ? `${sourceIssueCount} ${sourceIssueCount === 1 ? "source needs" : "sources need"} attention` : sourceStates.length ? "Source freshness and coverage" : "Waiting for sources"}</span></summary>
         <section className={styles.projectionStatus} aria-labelledby="today-projection-status-title">
           <div>
             <p className={styles.projectionKicker}>About this view</p>
@@ -1145,14 +1141,12 @@ function formatUpdatedAt(value: string) {
 }
 
 function agendaKindLabel(kind: TodayAgendaItem["kind"]) {
-  return kind === "meeting" ? "Meeting" : kind === "commitment" ? "Commitment" : "Reminder";
+  return kind === "approval" ? "Approval" : "Reminder";
 }
 
 function sourceLabel(source: TodayProjectionSourceState["source"]) {
   const labels: Record<TodayProjectionSourceState["source"], string> = {
     personal_reminders: "Personal reminders",
-    meetings: "Meetings",
-    commitments: "Commitments",
     approvals: "Approvals",
     active_agents: "Active agents",
     work: "Canonical work",
@@ -1174,7 +1168,7 @@ function sourceStatusLabel(status: TodayProjectionSourceState["status"]) {
 function sectionLabel(section: TodaySectionKey) {
   const labels: Record<TodaySectionKey, string> = {
     focus: "Tasks and reminders",
-    agenda: "Meetings and commitments",
+    agenda: "Agenda",
     approvals: "Approvals",
     active_agents: "Active agents",
     work: "Canonical work",

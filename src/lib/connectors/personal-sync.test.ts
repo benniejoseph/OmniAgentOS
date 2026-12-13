@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  claimLease: vi.fn(), getSecrets: vi.fn(), saveGrant: vi.fn(), updateState: vi.fn(), refresh: vi.fn(), ingest: vi.fn(), remove: vi.fn(), getDocument: vi.fn(), projectCalendar: vi.fn(), cancelCalendar: vi.fn(), mapInbound: vi.fn(), observeDrive: vi.fn(), observeCanonicalDrive: vi.fn(), fetch: vi.fn(), driveFence: vi.fn(), listGrants: vi.fn(), listDocuments: vi.fn(async () => []),
+  claimLease: vi.fn(), getSecrets: vi.fn(), saveGrant: vi.fn(), updateState: vi.fn(), refresh: vi.fn(), ingest: vi.fn(), remove: vi.fn(), getDocument: vi.fn(), mapInbound: vi.fn(), observeDrive: vi.fn(), observeCanonicalDrive: vi.fn(), fetch: vi.fn(), driveFence: vi.fn(), listGrants: vi.fn(), listDocuments: vi.fn(async () => []),
 }));
 vi.mock("@/lib/connectors/oauth-store", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/connectors/oauth-store")>(),
@@ -28,7 +28,6 @@ vi.mock("@/lib/rag/store", async (importOriginal) => ({
   getKnowledgeDocumentByIdempotencyKey: mocks.getDocument,
   listKnowledgeDocumentsBySourcePrefix: mocks.listDocuments,
 }));
-vi.mock("@/lib/meetings/google-calendar-projection", () => ({ projectGoogleCalendarMeeting: mocks.projectCalendar, cancelGoogleCalendarMeeting: mocks.cancelCalendar }));
 vi.mock("@/lib/communications/store", () => ({ mapInboundCommunication: mocks.mapInbound }));
 
 import {
@@ -101,7 +100,7 @@ describe("personal OAuth synchronization", () => {
     });
     mocks.observeDrive.mockResolvedValue({ status: "shadow_observed" });
     mocks.observeCanonicalDrive.mockResolvedValue({ status: "settled" });
-    mocks.ingest.mockResolvedValue({}); mocks.remove.mockResolvedValue("removed"); mocks.getDocument.mockResolvedValue(undefined); mocks.projectCalendar.mockResolvedValue({}); mocks.cancelCalendar.mockResolvedValue({});
+    mocks.ingest.mockResolvedValue({}); mocks.remove.mockResolvedValue("removed"); mocks.getDocument.mockResolvedValue(undefined);
   });
 
   it("keeps a native accepted lease and checks authority before every provider request",async () => {
@@ -786,7 +785,7 @@ describe("personal OAuth synchronization", () => {
     expect(mocks.observeDrive).not.toHaveBeenCalled();
   });
 
-  it("replays existing Calendar events once before returning to incremental tokens", async () => {
+  it("keeps reading Calendar changes from the saved incremental token", async () => {
     mocks.getSecrets.mockResolvedValue({
       grant: {
         id: "google-grant",
@@ -807,8 +806,7 @@ describe("personal OAuth synchronization", () => {
       const url = new URL(String(input));
       expect(url.hostname).toBe("www.googleapis.com");
       expect(url.pathname).toContain("/calendar/v3/");
-      expect(url.searchParams.has("syncToken")).toBe(false);
-      expect(url.searchParams.has("timeMin")).toBe(true);
+      expect(url.searchParams.get("syncToken")).toBe("old-incremental-token");
       return json({ nextSyncToken: "fresh-incremental-token", items: [] });
     });
 
@@ -820,58 +818,11 @@ describe("personal OAuth synchronization", () => {
     })).resolves.toMatchObject({ status: "healthy", imported: 0 });
 
     expect(mocks.updateState).toHaveBeenCalledWith(expect.objectContaining({
-      cursor: expect.stringContaining('"calendarMeetingProjectionVersion":1'),
+      cursor: expect.stringContaining('"calendar":"fresh-incremental-token"'),
     }));
     expect(mocks.fetch).toHaveBeenCalledTimes(1);
   });
 
-  it("projects existing Calendar evidence before the heavier knowledge refresh", async () => {
-    mocks.getDocument.mockResolvedValue({
-      sourceItemId: "source-item-existing",
-      sourceRevisionId: "source-revision-existing",
-    });
-    mocks.fetch.mockResolvedValue(json({
-      nextSyncToken: "calendar-complete",
-      items: [{
-        id: "event-existing",
-        etag: "event-existing-v1",
-        created: "2026-09-10T10:00:00Z",
-        updated: "2026-09-11T09:00:00Z",
-        summary: "Existing calendar meeting",
-        status: "confirmed",
-        start: { dateTime: "2026-09-12T10:00:00Z" },
-        end: { dateTime: "2026-09-12T11:00:00Z" },
-      }],
-    }));
-    const order: string[] = [];
-    mocks.projectCalendar.mockImplementation(async () => {
-      order.push("project");
-      return {};
-    });
-    mocks.ingest.mockImplementation(async () => {
-      order.push("ingest");
-      return {
-        document: {
-          sourceItemId: "source-item-existing",
-          sourceRevisionId: "source-revision-existing",
-        },
-      };
-    });
-
-    await syncPersonalProvider({
-      tenantId: "personal",
-      actorId: "owner",
-      provider: "google",
-      sources: ["calendar"],
-    });
-
-    expect(order[0]).toBe("project");
-    expect(mocks.projectCalendar).toHaveBeenCalledWith(expect.objectContaining({
-      sourceItemId: "source-item-existing",
-      sourceRevisionId: "source-revision-existing",
-      providerRevisionId: "event-existing-v1",
-    }));
-  });
 
   it("reads only Drive files the account owns", async () => {
     const requestedUrls: string[] = [];

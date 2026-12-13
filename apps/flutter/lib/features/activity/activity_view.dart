@@ -765,8 +765,6 @@ class _ActivityRow extends StatelessWidget {
         ? 'Review action'
         : item.source == 'runs'
         ? 'Open full task'
-        : item.responsibilityId != null
-        ? 'View update'
         : 'Open reminder';
     return Container(
       key: ValueKey('activity-record-${item.id}'),

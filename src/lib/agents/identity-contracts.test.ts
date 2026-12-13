@@ -107,7 +107,6 @@ describe("P7.1 agent identity contracts", () => {
         "creation.document-studio",
       ],
       scout: ["core.research", "learning.knowledge-synthesis"],
-      meridian: ["core.research", "learning.knowledge-synthesis"],
       forge: [
         "core.builder",
         "engineering.implementation",
@@ -155,25 +154,6 @@ describe("P7.1 agent identity contracts", () => {
     }
   });
 
-  it("publishes Meridian as a read-only market-research identity", () => {
-    const identity = buildBuiltInAgentIdentityV1({
-      agentId: "meridian",
-      tenantId: "tenant-one",
-      controllerActorId: "actor-one",
-    });
-
-    expect(identity.definition).toMatchObject({
-      logicalAgentId: "meridian",
-      name: "Meridian",
-      role: "Market research",
-    });
-    expect(identity.definition.persona.allowedDomains).toContain("ICT model research");
-    expect(identity.principal).toMatchObject({
-      authorityMode: "server_policy",
-      autonomy: "governed",
-      toolGrantIds: [],
-    });
-  });
 
   it("keeps definition edits independent from an unchanged principal", () => {
     const first = buildCustomAgentIdentityV1({

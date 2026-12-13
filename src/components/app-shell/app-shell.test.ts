@@ -176,9 +176,9 @@ describe("personal partner shell", () => {
   });
 
   it("keeps the active specialist visible without duplicating it in More", () => {
-    const html = renderToStaticMarkup(createElement(CompactNavigation, { pathname: "/app/responsibilities/check-1" }));
-    expect(linkTo(html, "/app/responsibilities")).toHaveLength(1);
-    expect(linkTo(html.slice(0, html.indexOf("<details")), "/app/responsibilities")[0]).toContain('aria-current="page"');
+    const html = renderToStaticMarkup(createElement(CompactNavigation, { pathname: "/app/watches/check-1" }));
+    expect(linkTo(html, "/app/watches")).toHaveLength(1);
+    expect(linkTo(html.slice(0, html.indexOf("<details")), "/app/watches")[0]).toContain('aria-current="page"');
   });
 
   it("retains a truthful title for legacy payment deep links", () => {

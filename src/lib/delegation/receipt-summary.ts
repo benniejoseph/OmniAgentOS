@@ -188,7 +188,7 @@ function contradictsQueuedAssignment(text: string, receipts: readonly Delegation
 }
 
 function agentName(id: string) {
-  return ({ atlas: "Atlas", scout: "Scout", meridian: "Meridian", forge: "Forge",
+  return ({ atlas: "Atlas", scout: "Scout", forge: "Forge",
     sentinel: "Sentinel", mnemosyne: "Mnemosyne" } as Record<string, string>)[id] || "Specialist";
 }
 

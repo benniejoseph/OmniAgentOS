@@ -141,12 +141,9 @@ describe("native mutation capability enrollment", () => {
       }
     }
   });
-  it("retains existing Companion, Responsibility and Meeting floors for supported clients", () => {
+  it("retains the Companion floor for supported clients", () => {
     const capabilities = {
       "companion.preferences.update": 31,
-      "responsibilities.drafts.manage": 32, "responsibilities.lifecycle.manage": 32,
-      "responsibilities.notifications.manage": 32,
-      "meetings.records.manage": 33, "meetings.commitments.propose": 33, "meetings.commitments.resolve": 33,
     } as const;
     for (const platform of ["android", "ios", "macos"] as const) {
       for (const capability of Object.keys(capabilities) as Array<keyof typeof capabilities>) {
@@ -182,7 +179,7 @@ describe("native mutation capability enrollment", () => {
         expect(nativeMutationEnrollment(context(version, undefined, platform), "memory.reconciliation.resolve", asOf))
           .toEqual({ state: "active", minimumContractVersion: 35 });
       }
-      for (const capability of ["memory.personal-context-consent.manage", "meetings.calendar.sync"] as const) {
+      for (const capability of ["memory.personal-context-consent.manage"] as const) {
         for (const version of NATIVE_API_SUPPORTED_VERSIONS) {
           expect(nativeMutationEnrollment(context(version, undefined, platform), capability, asOf))
             .toEqual({ state: "active", minimumContractVersion: 36 });
@@ -198,7 +195,7 @@ describe("native mutation capability enrollment", () => {
   });
   it("requires v38 and fresh native authority for the new reviewed mutations", () => {
     for (const capability of ["memory.promotions.decide",
-      "agents.delete", "skills.create", "skills.update", "skills.delete", "meetings.recordings.process", "knowledge.cognification.decide", "knowledge.cognification.build", "knowledge.sources.delete", "memory.maintenance.run", "memory.graph.rebuild"] as const) {
+      "agents.delete", "skills.create", "skills.update", "skills.delete", "knowledge.cognification.decide", "knowledge.cognification.build", "knowledge.sources.delete", "memory.maintenance.run", "memory.graph.rebuild"] as const) {
       for (const platform of ["android", "ios", "macos"] as const) {
         for (const version of NATIVE_API_SUPPORTED_VERSIONS) {
           expect(nativeMutationEnrollment(context(version, undefined, platform), capability, asOf))
@@ -213,29 +210,13 @@ describe("native mutation capability enrollment", () => {
     }
   });
   it("retains existing capability floors on supported clients", () => {
-    expect(nativeMutationEnrollment(context(NATIVE_API_PREVIOUS_VERSION), "markets.update", asOf)).toMatchObject({
-      state: "active",
-      minimumContractVersion: 6,
-    });
     expect(nativeMutationEnrollment(context(NATIVE_API_CURRENT_VERSION), "settings.update", asOf)).toMatchObject({
       state: "active",
       minimumContractVersion: 6,
     });
-    expect(nativeMutationEnrollment(context(expiredContractVersion), "markets.update", asOf)).toMatchObject({
+    expect(nativeMutationEnrollment(context(expiredContractVersion), "settings.update", asOf)).toMatchObject({
       state: "held",
       minimumContractVersion: 6,
-    });
-    expect(nativeMutationEnrollment(context(NATIVE_API_PREVIOUS_VERSION), "markets.backtest.run", asOf)).toMatchObject({
-      state: "active",
-      minimumContractVersion: 7,
-    });
-    expect(nativeMutationEnrollment(context(NATIVE_API_CURRENT_VERSION), "markets.backtest.run", asOf)).toMatchObject({
-      state: "active",
-      minimumContractVersion: 7,
-    });
-    expect(nativeMutationEnrollment(context(expiredContractVersion), "markets.backtest.run", asOf)).toMatchObject({
-      state: "held",
-      minimumContractVersion: 7,
     });
   });
 

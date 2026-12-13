@@ -757,7 +757,6 @@ class _MacosWorkspaceViewport extends StatelessWidget {
   static const _fullBleed = {
     '/talk',
     '/knowledge',
-    '/markets',
     '/automation',
     '/workflows',
     '/integrations',

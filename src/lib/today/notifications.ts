@@ -56,7 +56,6 @@ export async function getNotificationCenter(options: {
   now?: Date;
   processDue?: boolean;
   requestActorBinding?: CanonicalRequestActorBindingV1;
-  includeResponsibilityChanges?: boolean;
   includeAvailabilityWatches?: boolean;
   includeSelfImprovements?: boolean;
 }) {
@@ -74,7 +73,6 @@ export async function getNotificationCenter(options: {
       listNotifications(60, {
         ...ownerScope,
         requestActorBinding: options.requestActorBinding,
-        includeResponsibilityChanges: options.includeResponsibilityChanges,
         includeSelfImprovements: options.includeSelfImprovements, includeAvailabilityWatches: options.includeAvailabilityWatches,
       }),
     ]);
@@ -85,7 +83,7 @@ export async function getNotificationCenter(options: {
       now,
       requestActorBinding: options.requestActorBinding,
     });
-    notifications = await listNotifications(60, { ...ownerScope, requestActorBinding: options.requestActorBinding, includeResponsibilityChanges: options.includeResponsibilityChanges, includeSelfImprovements: options.includeSelfImprovements, includeAvailabilityWatches: options.includeAvailabilityWatches });
+    notifications = await listNotifications(60, { ...ownerScope, requestActorBinding: options.requestActorBinding, includeSelfImprovements: options.includeSelfImprovements, includeAvailabilityWatches: options.includeAvailabilityWatches });
   }
   return {
     generatedAt: now.toISOString(),
@@ -162,14 +160,12 @@ export async function listNotifications(
     tenantId?: string;
     actorId: string;
     requestActorBinding?: CanonicalRequestActorBindingV1;
-    includeResponsibilityChanges?: boolean;
     includeAvailabilityWatches?: boolean;
   includeSelfImprovements?: boolean;
   },
 ) {
   const tenantId = normalizeTenantId(options.tenantId);
   const actorId = safeText(options.actorId, 200);
-  const includeResponsibilityChanges = options.includeResponsibilityChanges !== false;
   const includeAvailabilityWatches = options.includeAvailabilityWatches !== false;
   const includeSelfImprovements = options.includeSelfImprovements !== false;
   const bounded = Math.min(Math.max(limit, 1), 200);
@@ -187,7 +183,7 @@ export async function listNotifications(
         SELECT * FROM omni_personal_notifications
         WHERE tenant_id = ${tenantId}
           AND (actor_id = ${canonicalActorId} OR actor_id = ${exactActorId})
-          AND (${includeResponsibilityChanges} OR kind <> 'responsibility_change')
+          AND kind <> 'responsibility_change'
           AND (${includeAvailabilityWatches} OR kind <> 'availability_watch')
           AND (${includeSelfImprovements} OR kind <> 'self_improvement')
       ), logical_occurrence_collision AS (
@@ -220,7 +216,7 @@ export async function listNotifications(
   }
   const ledger = await readLedger();
   return ledger.notifications
-    .filter((item) => item.tenantId === tenantId && item.actorId === actorId && (includeResponsibilityChanges || item.kind !== "responsibility_change") && (includeAvailabilityWatches || item.kind !== "availability_watch") && (includeSelfImprovements || item.kind !== "self_improvement"))
+    .filter((item) => item.tenantId === tenantId && item.actorId === actorId && !isRetiredNotification(item) && (includeAvailabilityWatches || item.kind !== "availability_watch") && (includeSelfImprovements || item.kind !== "self_improvement"))
     .sort(compareNotifications)
     .slice(0, bounded);
 }
@@ -236,7 +232,6 @@ export async function updatePersonalNotification(
     mutation?: NotificationMutationContext;
     onlyIfUnread?: boolean;
     requestActorBinding?: CanonicalRequestActorBindingV1;
-    includeResponsibilityChanges?: boolean;
     includeAvailabilityWatches?: boolean;
   includeSelfImprovements?: boolean;
   },
@@ -255,7 +250,7 @@ export async function updatePersonalNotification(
       forUpdate: Boolean(sql),
       requestActorBinding: options.requestActorBinding,
     });
-    if (!notification || (options.includeResponsibilityChanges === false && notification.kind === "responsibility_change") || (options.includeAvailabilityWatches === false && notification.kind === "availability_watch") || (options.includeSelfImprovements === false && notification.kind === "self_improvement")) return undefined;
+    if (!notification || isRetiredNotification(notification) || (options.includeAvailabilityWatches === false && notification.kind === "availability_watch") || (options.includeSelfImprovements === false && notification.kind === "self_improvement")) return undefined;
     if (notification.kind !== "reminder" && action !== "read" && action !== "dismiss") {
       throw new Error("Source updates support only read and dismiss; their work is managed at the source.");
     }
@@ -332,13 +327,11 @@ export async function markAllNotificationsRead(options: {
   now?: Date;
   mutation?: NotificationMutationContext;
   requestActorBinding?: CanonicalRequestActorBindingV1;
-  includeResponsibilityChanges?: boolean;
   includeAvailabilityWatches?: boolean;
   includeSelfImprovements?: boolean;
 }) {
   const tenantId = normalizeTenantId(options.tenantId);
   const actorId = safeText(options.actorId, 200);
-  const includeResponsibilityChanges = options.includeResponsibilityChanges !== false;
   const includeAvailabilityWatches = options.includeAvailabilityWatches !== false;
   const includeSelfImprovements = options.includeSelfImprovements !== false;
   const now = (options.now || new Date()).toISOString();
@@ -362,7 +355,7 @@ export async function markAllNotificationsRead(options: {
         UPDATE omni_personal_notifications
         SET status = 'read', read_at = ${now}, updated_at = ${now}
         WHERE tenant_id = ${tenantId} AND (actor_id = ${canonicalActorId} OR actor_id = ${exactActorId}) AND status = 'unread'
-          AND (${includeResponsibilityChanges} OR kind <> 'responsibility_change')
+          AND kind <> 'responsibility_change'
           AND (${includeAvailabilityWatches} OR kind <> 'availability_watch')
           AND (${includeSelfImprovements} OR kind <> 'self_improvement')
         RETURNING *
@@ -379,7 +372,7 @@ export async function markAllNotificationsRead(options: {
   const updated: PersonalNotification[] = [];
   await updateLedger((ledger) => ({
     notifications: ledger.notifications.map((item) => {
-      if (item.tenantId !== tenantId || item.actorId !== actorId || item.status !== "unread" || (!includeResponsibilityChanges && item.kind === "responsibility_change") || (!includeAvailabilityWatches && item.kind === "availability_watch") || (!includeSelfImprovements && item.kind === "self_improvement")) return item;
+      if (item.tenantId !== tenantId || item.actorId !== actorId || item.status !== "unread" || isRetiredNotification(item) || (!includeAvailabilityWatches && item.kind === "availability_watch") || (!includeSelfImprovements && item.kind === "self_improvement")) return item;
       const next = { ...item, status: "read" as const, readAt: now, updatedAt: now };
       updated.push(next);
       return next;
@@ -400,30 +393,6 @@ export function isQuietHoursActive(preferences: TodayPreferences, now = new Date
   return start < end
     ? current >= start && current < end
     : current >= start || current < end;
-}
-
-/** The reviewed Responsibility writer supplies an already locked candidate.
- * This ledger-only path never calls the Today reminder or mobile push producer. */
-export async function recordResponsibilityInboxNotificationWithSql(sql: NotificationSqlClient, input: {
-  tenantId: string; actorId: string; responsibilityId: string; candidateId: string; now: string;
-}) {
-  if (!sql.transactionScoped || !/^actor:[a-f0-9-]{36}$/.test(input.actorId) ||
-    !/^responsibility:[a-f0-9]{64}$/.test(input.responsibilityId) || !/^responsibility-notification:[a-f0-9]{64}$/.test(input.candidateId) ||
-    !Number.isFinite(Date.parse(input.now))) throw new Error("Responsibility inbox coordinates are invalid.");
-  const id = `notification_${notificationSha256([input.tenantId, input.actorId, input.responsibilityId, input.candidateId]).slice(0, 48)}`;
-  const rows = await sql`INSERT INTO omni_personal_notifications
-    (id,tenant_id,actor_id,title,kind,source_type,source_id,occurrence_key,urgency,status,due_at,snoozed_until,read_at,created_at,updated_at)
-    VALUES (${id},${input.tenantId},${input.actorId},'Responsibility change','responsibility_change','responsibility_change',${input.responsibilityId},${input.candidateId},'update','unread',${input.now},NULL,NULL,${input.now},${input.now})
-    ON CONFLICT (tenant_id,actor_id,source_type,source_id,occurrence_key) DO NOTHING RETURNING *`;
-  const existing = rows.length ? rows : await sql`SELECT * FROM omni_personal_notifications
-    WHERE tenant_id = ${input.tenantId} AND actor_id = ${input.actorId} AND source_type = 'responsibility_change'
-      AND source_id = ${input.responsibilityId} AND occurrence_key = ${input.candidateId} FOR UPDATE`;
-  if (existing.length !== 1) throw new Error("Responsibility inbox receipt is unavailable.");
-  const notification = notificationFromRow(existing[0]);
-  if (notification.id !== id || notification.tenantId !== input.tenantId || notification.actorId !== input.actorId ||
-    notification.kind !== "responsibility_change" || notification.sourceId !== input.responsibilityId ||
-    notification.occurrenceKey !== input.candidateId || notification.title !== "Responsibility change") throw new Error("Responsibility inbox receipt does not match its candidate.");
-  return notification;
 }
 
 async function upsertNotification(input: {
@@ -887,7 +856,7 @@ async function appendNotificationMutationEvent(
   const requestActorId = mutation.executionScope.initiatingActorId;
   if (!requestActorId) throw new Error("Notification mutation requires its authenticated request actor.");
   const payload = notificationMutationEventPayloadSchema.parse({
-    schemaVersion: notification.kind === "self_improvement" ? 4 : notification.kind === "availability_watch" ? 3 : notification.kind === "responsibility_change" ? 2 : NOTIFICATION_EVENT_SCHEMA_VERSION,
+    schemaVersion: notification.kind === "self_improvement" ? 4 : notification.kind === "availability_watch" ? 3  : NOTIFICATION_EVENT_SCHEMA_VERSION,
     notificationId: notification.id,
     sourceType: notification.sourceType,
     sourceId: notification.sourceId,
@@ -1002,10 +971,9 @@ function updateLedger(mutate: (ledger: PersonalNotificationLedger) => PersonalNo
 
 function notificationFromRow(row: Record<string, unknown>): PersonalNotification {
   const improvement = row.kind === "self_improvement" && row.source_type === "self_improvement";
-  const responsibility = row.kind === "responsibility_change" && row.source_type === "responsibility_change";
   const watch = row.kind === "availability_watch" && row.source_type === "availability_watch";
-  if (!improvement && !responsibility && !watch && (row.kind !== "reminder" || row.source_type !== "today_item")) throw new Error("Stored notification kind is unsupported.");
-  if ((improvement || responsibility || watch) && (row.urgency !== "update" || !["unread", "read", "dismissed"].includes(String(row.status)) || row.snoozed_until !== null)) {
+  if (!improvement && !watch && (row.kind !== "reminder" || row.source_type !== "today_item")) throw new Error("Stored notification kind is unsupported.");
+  if ((improvement || watch) && (row.urgency !== "update" || !["unread", "read", "dismissed"].includes(String(row.status)) || row.snoozed_until !== null)) {
     throw new Error("Stored source notification state is invalid.");
   }
   return {
@@ -1015,7 +983,6 @@ function notificationFromRow(row: Record<string, unknown>): PersonalNotification
     title: safeText(row.title, 280),
     ...(improvement ? { kind: "self_improvement" as const, sourceType: "self_improvement" as const, urgency: "update" as const }
       : watch ? { kind: "availability_watch" as const, sourceType: "availability_watch" as const, urgency: "update" as const }
-      : responsibility ? { kind: "responsibility_change" as const, sourceType: "responsibility_change" as const, urgency: "update" as const }
       : { kind: "reminder" as const, sourceType: "today_item" as const, urgency: String(row.urgency) === "overdue" ? "overdue" as const : "due_soon" as const }),
     sourceId: String(row.source_id),
     occurrenceKey: String(row.occurrence_key),
@@ -1026,6 +993,11 @@ function notificationFromRow(row: Record<string, unknown>): PersonalNotification
     createdAt: dateValue(row.created_at),
     updatedAt: dateValue(row.updated_at),
   };
+}
+
+// Rows written by the removed Follow-ups feature stay stored but are never read.
+function isRetiredNotification(item: { kind: string }) {
+  return item.kind === "responsibility_change";
 }
 
 function compareNotifications(left: PersonalNotification, right: PersonalNotification) {

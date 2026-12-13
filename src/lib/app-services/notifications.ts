@@ -93,7 +93,6 @@ function notificationCompatibility(caller: AppServiceCaller) {
   if (caller.context.source !== "mobile") return {};
   const version = caller.context.native?.clientContractVersion ?? 0;
   return {
-    ...(version < 32 ? { includeResponsibilityChanges: false as const } : {}),
     ...(version < 49 ? { includeResearchWorkflows: false as const } : {}),
     ...(version < 60 ? { includeAvailabilityWatches: false as const } : {}),
     ...(version < 62 ? { includeSelfImprovements: false as const } : {}),

@@ -14,7 +14,6 @@ export const MODEL_ASSIGNMENT_SCOPES = [
   "planner",
   "verifier",
   "council",
-  "market_research",
   "code_builder",
   "memory",
   "embeddings",

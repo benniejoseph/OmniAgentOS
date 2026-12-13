@@ -707,6 +707,10 @@ export async function saveModelCatalog(input: {
   });
 }
 
+// Saved routes for the removed market research feature stay in the table and are
+// skipped on read, because an unsupported scope fails the whole listing.
+const RETIRED_ASSIGNMENT_SCOPE = "market_research";
+
 export async function listModelAssignments(input: { tenantId: string; actorId: string }) {
   return inTenant(input.tenantId, async () => {
     if (hasDatabaseUrl()) {
@@ -714,13 +718,15 @@ export async function listModelAssignments(input: { tenantId: string; actorId: s
       const rows = await getSql()`
         SELECT * FROM omni_model_assignments
         WHERE tenant_id = ${input.tenantId} AND actor_id = ${input.actorId}
+          AND scope <> 'market_research'
         ORDER BY scope
       `;
       return rows.map(assignmentFromRow);
     }
     const ledger = await readLedger();
     return ledger.assignments
-      .filter((item) => item.tenantId === input.tenantId && item.actorId === input.actorId)
+      .filter((item) => item.tenantId === input.tenantId && item.actorId === input.actorId &&
+        String(item.scope) !== RETIRED_ASSIGNMENT_SCOPE)
       .map(normalizeLedgerAssignment);
   });
 }
@@ -739,7 +745,8 @@ export async function listModelAssignmentsForRequest(input: {
       const ledger = await readLedger();
       const records = ledger.assignments
         .filter((item) =>
-          item.tenantId === input.tenantId && item.actorId === input.actorId
+          item.tenantId === input.tenantId && item.actorId === input.actorId &&
+          String(item.scope) !== RETIRED_ASSIGNMENT_SCOPE
         )
         .map((record) => {
           const row = modelAssignmentLedgerRow(normalizeLedgerAssignment(record));
@@ -781,6 +788,7 @@ export async function listModelAssignmentsForRequest(input: {
           actor_id COLLATE "C" = ${canonicalActorId}::text COLLATE "C"
           OR actor_id COLLATE "C" = ${exactActorId}::text COLLATE "C"
         )
+        AND scope <> 'market_research'
       ORDER BY scope COLLATE "C", id COLLATE "C"
     `;
     const records = rows.map((row) => {

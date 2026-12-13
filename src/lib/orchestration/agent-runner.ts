@@ -4636,7 +4636,6 @@ function agentDisplayName(agentId: string) {
   return ({
     atlas: "Atlas",
     scout: "Scout",
-    meridian: "Meridian",
     forge: "Forge",
     sentinel: "Sentinel",
     mnemosyne: "Mnemosyne",

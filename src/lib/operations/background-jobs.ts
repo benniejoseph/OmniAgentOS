@@ -124,9 +124,6 @@ import {
   resolveSemanticSummaryGenerationId,
   SEMANTIC_EPISODE_ENRICHMENT_PURPOSE_ID,
 } from "@/lib/threads/semantic-summaries";
-import { executeMarketEventBackfillJob } from "@/lib/market-research/event-jobs";
-import { executeMarketEventReplayBackfillJob } from "@/lib/market-research/replay-jobs";
-import { executeMarketBacktestJob } from "@/lib/market-research/backtest-jobs";
 import { executeAvailabilityWatchJob } from "@/lib/availability-watches/runtime";
 
 export const evaluationJobRequestSchema = z
@@ -1000,9 +997,6 @@ function executeBackgroundOperationInAccessScope(
     job.type === "capture.media.segment.transcribe" ||
     job.type === "capture.media.recording.process" ||
     job.type === "knowledge.cognify" ||
-    job.type === "market.events.backfill" ||
-    job.type === "market.replays.backfill" ||
-    job.type === "market.backtest.run" ||
     job.type === "conversation.summary.enrich"
   ) {
     const actorId = typeof job.payload.actorId === "string"
@@ -1410,60 +1404,7 @@ async function executeBackgroundOperation(
     return executeSemanticSummaryEnrichmentJob(job, abortSignal);
   }
 
-  if (job.type === "market.events.backfill") {
-    return executeMarketEventBackfillJob({
-      job,
-      abortSignal,
-      onProgress: async (progress) => {
-        const updated = await updateOperationJobPayload(
-          job.id,
-          job.leaseOwner || "",
-          { progress },
-          { tenantId: job.tenantId },
-        );
-        assertLeaseMutation(updated, job.id);
-      },
-    });
-  }
-
-  if (job.type === "market.replays.backfill") {
-    return executeMarketEventReplayBackfillJob({
-      job,
-      abortSignal,
-      onProgress: async (progress) => {
-        const updated = await updateOperationJobPayload(
-          job.id,
-          job.leaseOwner || "",
-          { progress },
-          { tenantId: job.tenantId },
-        );
-        assertLeaseMutation(updated, job.id);
-      },
-    });
-  }
-
-  if (job.type === "market.backtest.run") {
-    return executeMarketBacktestJob({
-      job,
-      abortSignal,
-      onProgress: async (progress) => {
-        const updated = await updateOperationJobPayload(
-          job.id,
-          job.leaseOwner || "",
-          { progress },
-          { tenantId: job.tenantId },
-        );
-        assertLeaseMutation(updated, job.id);
-      },
-    });
-  }
-
   if (job.type === "knowledge.ingest") {
-    if (job.payload.nativeAcceptanceId) {
-      const { executeNativeMeetingRecordingKnowledge } = await import("@/lib/capture/meeting-recording-native-jobs");
-      return executeNativeMeetingRecordingKnowledge(job, abortSignal, (nativeRecording, recheck) =>
-        executeKnowledgeIngestJobRequest(job, knowledgeIngestJobRequestSchema.parse(request), abortSignal, { nativeRecording, nativeRecordingRecheck: recheck }));
-    }
     const legacyRequest = knowledgeIngestJobRequestSchema.parse(request);
     if (typeof legacyRequest.metadata?.captureRecordingId === "string" && typeof job.payload.actorId === "string") {
       const { requireLegacyCaptureProcessing } = await import("@/lib/capture/native-processing-fence");
@@ -2080,9 +2021,7 @@ async function executeKnowledgeIngestJobRequest(
   job: OperationJobRecord,
   parsed: KnowledgeIngestJobRequest,
   abortSignal: AbortSignal,
-  options: { assetExtractionReceipt?: CaptureExtractionReceipt;
-    nativeRecording?: import("@/lib/capture/meeting-recording-native-jobs").NativeRecordingIngestGuard;
-    nativeRecordingRecheck?: () => Promise<void> } = {},
+  options: { assetExtractionReceipt?: CaptureExtractionReceipt } = {},
 ) {
   const captureTarget = captureIngestTarget(parsed);
   const actorId = await resolveKnowledgeIngestActorId(job, parsed);
@@ -2099,7 +2038,6 @@ async function executeKnowledgeIngestJobRequest(
         tenantId: job.tenantId,
         actorId,
         ingestJobId: job.id,
-        ...(options.nativeRecording ? { nativeRecording: options.nativeRecording } : {}),
         ...(captureTarget.assetId
           ? { kind: "asset" as const, captureId: captureTarget.assetId }
           : {
@@ -2114,9 +2052,7 @@ async function executeKnowledgeIngestJobRequest(
     idempotencyKey: job.id,
     abortSignal,
     executionScope: sourceExecutionScope,
-    ...(options.nativeRecordingRecheck ? { beforeEmbeddingProvider: options.nativeRecordingRecheck } : {}),
     onProgress: async (progress) => {
-      await options.nativeRecordingRecheck?.();
       await updateBackgroundJobProgress(job, abortSignal, progress);
     },
     ...(actorId ? {
@@ -2238,7 +2174,7 @@ async function executeKnowledgeIngestJobRequest(
     ? await linkProcessedListenClient({ tenantId: job.tenantId, actorId,
         recordingId: captureTarget.recordingId, executionScope: sourceExecutionScope })
     : undefined;
-  if (actorId && result.document.sourceRevisionId && !options.nativeRecording) {
+  if (actorId && result.document.sourceRevisionId) {
     try {
       const cognitionJob = await enqueueKnowledgeCognificationPlan({
         tenantId: job.tenantId,

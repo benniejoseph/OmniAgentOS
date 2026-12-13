@@ -52,7 +52,7 @@ void main() {
       addTearDown(coordinator.dispose);
       await coordinator
           .handleReceivedMessage(
-            RemoteMessage(data: _data('meeting', 'meeting-one')),
+            RemoteMessage(data: _data('approval', 'meeting-one')),
             lifecycle: MobilePushAppLifecycle.foreground,
             displayAndroidNotification: true,
           )
@@ -226,8 +226,8 @@ void main() {
       '/today?workItemId=task%2Fone',
     );
     expect(
-      MobilePushEnvelope.fromData(_data('meeting', 'meeting/one')).deepLink,
-      '/meetings/meeting%2Fone',
+      MobilePushEnvelope.fromData(_data('approval', 'meeting/one')).deepLink,
+      '/inbox/approvals/meeting%2Fone',
     );
     expect(
       MobilePushEnvelope.fromData(_data('run', 'run/one')).deepLink,
@@ -260,13 +260,13 @@ void main() {
     expect(
       () => MobilePushEnvelope.fromData({
         ..._data('run', 'run-one'),
-        'deepLink': '/meetings/run-one',
+        'deepLink': '/inbox/approvals/run-one',
       }),
       throwsFormatException,
     );
     expect(
       () => MobilePushEnvelope.fromData({
-        ..._data('meeting', 'meeting-one'),
+        ..._data('approval', 'meeting-one'),
         'parentId': 'project-one',
       }),
       throwsFormatException,
@@ -281,7 +281,7 @@ void main() {
         SecureSessionStore.withStorage(values),
       );
       final envelope = MobilePushEnvelope.fromData(
-        _data('meeting', 'meeting-one'),
+        _data('approval', 'meeting-one'),
       );
       final observedAt = DateTime.utc(2026, 9, 18, 12);
 
@@ -347,14 +347,14 @@ void main() {
         SecureSessionStore.withStorage(values),
       );
       final first = MobilePushReceiptRecord(
-        envelope: MobilePushEnvelope.fromData(_data('meeting', 'meeting-one')),
+        envelope: MobilePushEnvelope.fromData(_data('approval', 'meeting-one')),
         kind: MobilePushReceiptKind.received,
         observedAt: DateTime.utc(2026, 9, 18, 12),
         appLifecycle: MobilePushAppLifecycle.background,
       );
       final second = MobilePushReceiptRecord(
         envelope: MobilePushEnvelope.fromData({
-          ..._data('meeting', 'meeting-two'),
+          ..._data('approval', 'meeting-two'),
           'deliveryId': 'mobile-push-delivery-two',
         }),
         kind: MobilePushReceiptKind.received,
@@ -388,7 +388,7 @@ void main() {
       final store = SecureSessionStore.withStorage(values);
       final legacy = MobilePushReceiptQueue(store);
       final first = MobilePushReceiptRecord(
-        envelope: MobilePushEnvelope.fromData(_data('meeting', 'meeting-one')),
+        envelope: MobilePushEnvelope.fromData(_data('approval', 'meeting-one')),
         kind: MobilePushReceiptKind.opened,
         observedAt: DateTime.utc(2026, 9, 18, 12),
         appLifecycle: MobilePushAppLifecycle.terminated,
@@ -472,7 +472,7 @@ void main() {
       await coordinator.handleDesktopNotificationAction(
         DesktopNotificationAction(
           command: DesktopNotificationCommand.open,
-          data: _data('meeting', 'meeting-one'),
+          data: _data('approval', 'meeting-one'),
           appLifecycle: 'terminated',
           observedAt: DateTime.utc(2026, 9, 18, 12),
         ),
@@ -498,7 +498,7 @@ void main() {
     final values = _MemoryValues();
     final store = SecureSessionStore.withStorage(values);
     final envelope = MobilePushEnvelope.fromData(
-      _data('meeting', 'meeting-one'),
+      _data('approval', 'meeting-one'),
     );
     final dio = Dio(BaseOptions(baseUrl: 'https://asael.invalid'));
     dio.interceptors.add(
@@ -554,7 +554,7 @@ void main() {
     await _waitFor(() => router.routeInformationProvider.value.uri.path != '/');
     expect(
       router.routeInformationProvider.value.uri.path,
-      '/meetings/meeting-one',
+      '/inbox/approvals/meeting-one',
     );
     await _waitFor(
       () async => (await MobilePushReceiptQueue.forCurrentPlatform(
@@ -600,7 +600,7 @@ void main() {
     await coordinator.handleDesktopNotificationAction(
       DesktopNotificationAction(
         command: DesktopNotificationCommand.open,
-        data: _data('meeting', 'meeting-one'),
+        data: _data('approval', 'meeting-one'),
         appLifecycle: 'background',
         observedAt: DateTime.utc(2026, 9, 18, 12),
       ),
@@ -609,7 +609,7 @@ void main() {
     await _waitFor(() => router.routeInformationProvider.value.uri.path != '/');
     expect(
       router.routeInformationProvider.value.uri.path,
-      '/meetings/meeting-one',
+      '/inbox/approvals/meeting-one',
     );
     await _waitFor(
       () async => (await MobilePushReceiptQueue.forCurrentPlatform(
@@ -647,7 +647,7 @@ void main() {
     await coordinator.handleDesktopNotificationAction(
       DesktopNotificationAction(
         command: DesktopNotificationCommand.complete,
-        data: _data('meeting', 'meeting-one'),
+        data: _data('approval', 'meeting-one'),
         appLifecycle: 'foreground',
         observedAt: DateTime.utc(2026, 9, 18, 12),
       ),
@@ -682,7 +682,7 @@ GoRouter _router() => GoRouter(
   initialLocation: '/',
   routes: [
     GoRoute(path: '/', builder: (_, _) => const SizedBox.shrink()),
-    GoRoute(path: '/meetings/:id', builder: (_, _) => const SizedBox.shrink()),
+    GoRoute(path: '/inbox/approvals/:id', builder: (_, _) => const SizedBox.shrink()),
   ],
 );
 

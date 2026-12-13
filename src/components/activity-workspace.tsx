@@ -238,7 +238,7 @@ function SourceCoverage({ response, stale }: { response: ActivityResponse; stale
 }
 
 function ActivityRow({ item, selected, onSelect }: { item: ActivityItem; selected: boolean; onSelect: () => void }) {
-  const destination = item.source === "approvals" ? "Review action" : item.source === "runs" ? "Open conversation" : item.href.startsWith("/app/responsibilities/") ? "View update" : "Open reminder";
+  const destination = item.source === "approvals" ? "Review action" : item.source === "runs" ? "Open conversation" : "Open reminder";
   const state = activityState(item);
   const summary = activitySummary(item);
   const showReferences = item.source === "runs" ? selected

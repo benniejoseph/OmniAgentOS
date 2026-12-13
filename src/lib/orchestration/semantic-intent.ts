@@ -492,7 +492,6 @@ function isSupervisorAgentId(value: string): value is SupervisorAgentId {
   return [
     "atlas",
     "scout",
-    "meridian",
     "forge",
     "sentinel",
     "mnemosyne",
