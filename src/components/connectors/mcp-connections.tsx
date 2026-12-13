@@ -551,7 +551,7 @@ export function McpConnections({
       <div className="p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            <p className="text-xs font-semibold text-primary">
               Model Context Protocol
             </p>
             <div className="mt-2 flex items-start gap-3">

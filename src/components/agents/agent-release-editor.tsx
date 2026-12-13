@@ -151,10 +151,10 @@ function ReleaseEditor({ agentId, agentName, compact = false }: { agentId: strin
     <ReleaseShell compact={compact}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Release lifecycle</p>
+          <p className="text-xs font-semibold text-primary">Release lifecycle</p>
           <h3 className="mt-1 text-sm font-semibold">{agentName}</h3>
         </div>
-        <span className={`rounded-full px-2 py-1 text-xs font-bold uppercase tracking-[0.08em] ${release.state === "active" ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}>
+        <span className={`rounded-full px-2 py-1 text-xs font-semibold ${release.state === "active" ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}>
           {release.state}
         </span>
       </div>
@@ -298,7 +298,7 @@ function ReleaseShell({ compact, children }: {
 }
 
 function ReleaseMetric({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-lg bg-background/70 p-2"><strong className="block text-sm">{value}</strong><span className="text-xs uppercase tracking-[0.08em] text-muted">{label}</span></div>;
+  return <div className="rounded-lg bg-background/70 p-2"><strong className="block text-sm">{value}</strong><span className="text-xs text-muted">{label}</span></div>;
 }
 
 function ReleasePin({ label, value }: { label: string; value: string }) {
