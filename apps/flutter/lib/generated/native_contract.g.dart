@@ -3,9 +3,9 @@
 
 abstract final class NativeContract {
   static const id = 'asael.native-api';
-  static const currentVersion = 65;
-  static const previousVersion = 64;
-  static const supportedVersions = <int>[65, 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52];
+  static const currentVersion = 66;
+  static const previousVersion = 65;
+  static const supportedVersions = <int>[66, 65, 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52];
   static const discoveryPath = '/api/mobile/contracts';
   static const operationIds = <String>{
     'auth.login',
@@ -78,17 +78,6 @@ abstract final class NativeContract {
     'push.deliveries.acknowledge',
     'memory.intelligence.get',
     'memory.get',
-    'market.overview',
-    'market.bars',
-    'market.events',
-    'market.events.backfill',
-    'market.replays',
-    'market.replays.backfill',
-    'market.baselines',
-    'market.features',
-    'market.journal',
-    'market.journal.generate',
-    'market.journal.score',
     'operations.job',
     'payments.readiness',
     'payments.reviews',
@@ -98,8 +87,6 @@ abstract final class NativeContract {
     'settings.assignments.update',
     'workspaces.builder.get',
     'workspaces.builder.update',
-    'market.backtests',
-    'market.backtests.run',
     'threads.list',
     'threads.get',
     'capture.asset.get',
@@ -145,33 +132,11 @@ abstract final class NativeContract {
     'voice.speech.stream',
     'companion.preferences.get',
     'companion.preferences.update',
-    'responsibilities.list',
-    'responsibilities.create',
-    'responsibilities.get',
-    'responsibilities.change',
-    'responsibilities.references',
-    'responsibilities.lifecycle.get',
-    'responsibilities.lifecycle.change',
-    'responsibilities.observations.list',
-    'responsibilities.notifications.get',
-    'responsibilities.notifications.change',
-    'meetings.list',
-    'meetings.get',
-    'meetings.create',
-    'meetings.update',
-    'meetings.commitments.list',
-    'meetings.commitments.propose',
-    'meetings.commitments.resolve',
     'library.list',
     'library.get',
     'library.versions.list',
     'library.versions.get',
     'entities.options',
-    'market.snapshots.list',
-    'market.snapshots.get',
-    'market.analysis.metadata',
-    'market.jobs.get',
-    'market.calendar',
     'memory.create',
     'memory.update',
     'memory.delete',
@@ -183,9 +148,6 @@ abstract final class NativeContract {
     'memory.personal-context-consent.get',
     'memory.personal-context-consent.decide',
     'memory.personal-context-consent.decision.get',
-    'meetings.calendar.get',
-    'meetings.calendar.sync',
-    'meetings.calendar.sync.get',
     'agents.delete.review',
     'agents.delete',
     'agents.mutations.get',
@@ -197,9 +159,6 @@ abstract final class NativeContract {
     'memory.promotions.list',
     'memory.promotions.read',
     'memory.promotions.decide',
-    'meetings.recordings.review',
-    'meetings.recordings.process',
-    'meetings.recordings.processing.get',
     'knowledge.cognification.list',
     'knowledge.cognification.read',
     'knowledge.cognification.decide',
@@ -383,70 +342,6 @@ abstract final class NativePaths {
   static String pushDeliveriesAcknowledge(String id) => '/api/mobile/push/deliveries/${Uri.encodeComponent(id)}/acknowledge';
   static const memoryIntelligenceGet = '/api/memory/intelligence';
   static String memoryGet(String id) => '/api/memory/${Uri.encodeComponent(id)}';
-  static const marketOverview = '/api/market-research';
-  static const marketBars = '/api/market-research/bars';
-  static String marketEvents({int? limit}) {
-    final path = '/api/market-research/events';
-    final query = <String, String>{
-      if (limit != null) 'limit': limit.toString(),
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static const marketEventsBackfill = '/api/market-research/events';
-  static String marketReplays({required String instrumentId, int? limit}) {
-    final path = '/api/market-research/replays';
-    final query = <String, String>{
-      'instrumentId': instrumentId,
-      if (limit != null) 'limit': limit.toString(),
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static const marketReplaysBackfill = '/api/market-research/replays';
-  static String marketBaselines({required String instrumentId, int? minimumSampleSize}) {
-    final path = '/api/market-research/baselines';
-    final query = <String, String>{
-      'instrumentId': instrumentId,
-      if (minimumSampleSize != null) 'minimumSampleSize': minimumSampleSize.toString(),
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static String marketFeatures({required String snapshotId}) {
-    final path = '/api/market-research/features';
-    final query = <String, String>{
-      'snapshotId': snapshotId,
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static String marketJournal({required String instrumentId, int? limit}) {
-    final path = '/api/market-research/journal';
-    final query = <String, String>{
-      'instrumentId': instrumentId,
-      if (limit != null) 'limit': limit.toString(),
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static const marketJournalGenerate = '/api/market-research/journal/generate';
-  static const marketJournalScore = '/api/market-research/journal/score';
   static String operationsJob(String id) => '/api/operations/jobs/${Uri.encodeComponent(id)}';
   static const paymentsReadiness = '/api/payments/ap2/readiness';
   static const paymentsReviews = '/api/payments/ap2/reviews';
@@ -456,19 +351,6 @@ abstract final class NativePaths {
   static const settingsAssignmentsUpdate = '/api/settings/assignments';
   static String workspacesBuilderGet(String id) => '/api/projects/${Uri.encodeComponent(id)}/builder';
   static String workspacesBuilderUpdate(String id) => '/api/projects/${Uri.encodeComponent(id)}/builder';
-  static String marketBacktests({required String instrumentId, int? limit}) {
-    final path = '/api/market-research/backtests';
-    final query = <String, String>{
-      'instrumentId': instrumentId,
-      if (limit != null) 'limit': limit.toString(),
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static const marketBacktestsRun = '/api/market-research/backtests';
   static String threadsList({int? limit}) {
     final path = '/api/threads';
     final query = <String, String>{
@@ -607,105 +489,6 @@ abstract final class NativePaths {
   static const voiceSpeechStream = '/api/media/speech';
   static const companionPreferencesGet = '/api/companion/preferences';
   static const companionPreferencesUpdate = '/api/companion/preferences';
-  static String responsibilitiesList({int? limit}) {
-    final path = '/api/responsibilities';
-    final query = <String, String>{
-      if (limit != null) 'limit': limit.toString(),
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static const responsibilitiesCreate = '/api/responsibilities';
-  static String responsibilitiesGet(String id, {String? view}) {
-    final path = '/api/responsibilities/${Uri.encodeComponent(id)}';
-    final query = <String, String>{
-      'view': ?view,
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static String responsibilitiesChange(String id) => '/api/responsibilities/${Uri.encodeComponent(id)}';
-  static const responsibilitiesReferences = '/api/responsibilities/references';
-  static String responsibilitiesLifecycleGet(String id, {String? view}) {
-    final path = '/api/responsibilities/${Uri.encodeComponent(id)}/lifecycle';
-    final query = <String, String>{
-      'view': ?view,
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static String responsibilitiesLifecycleChange(String id) => '/api/responsibilities/${Uri.encodeComponent(id)}/lifecycle';
-  static String responsibilitiesObservationsList(String id, {int? limit}) {
-    final path = '/api/responsibilities/${Uri.encodeComponent(id)}/observations';
-    final query = <String, String>{
-      if (limit != null) 'limit': limit.toString(),
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static String responsibilitiesNotificationsGet(String id, {String? view}) {
-    final path = '/api/responsibilities/${Uri.encodeComponent(id)}/notifications';
-    final query = <String, String>{
-      'view': ?view,
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static String responsibilitiesNotificationsChange(String id) => '/api/responsibilities/${Uri.encodeComponent(id)}/notifications';
-  static String meetingsList({String? workspaceId, String? status, int? limit}) {
-    final path = '/api/meetings';
-    final query = <String, String>{
-      'workspaceId': ?workspaceId,
-      'status': ?status,
-      if (limit != null) 'limit': limit.toString(),
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static String meetingsGet(String id, {String? workspaceId}) {
-    final path = '/api/meetings/${Uri.encodeComponent(id)}';
-    final query = <String, String>{
-      'workspaceId': ?workspaceId,
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static const meetingsCreate = '/api/meetings';
-  static String meetingsUpdate(String id) => '/api/meetings/${Uri.encodeComponent(id)}';
-  static String meetingsCommitmentsList(String id, {String? workspaceId}) {
-    final path = '/api/meetings/${Uri.encodeComponent(id)}/commitments';
-    final query = <String, String>{
-      'workspaceId': ?workspaceId,
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static String meetingsCommitmentsPropose(String id) => '/api/meetings/${Uri.encodeComponent(id)}/commitments';
-  static String meetingsCommitmentsResolve(String id) => '/api/meetings/${Uri.encodeComponent(id)}/commitments';
   static String libraryList({String? q, String? kind, String? project, int? limit, int? offset}) {
     final path = '/api/library';
     final query = <String, String>{
@@ -758,46 +541,6 @@ abstract final class NativePaths {
         .join('&');
     return '$path?$encoded';
   }
-  static String marketSnapshotsList({required String instrumentId, required String interval, int? limit}) {
-    final path = '/api/market-research/snapshots';
-    final query = <String, String>{
-      'instrumentId': instrumentId,
-      'interval': interval,
-      if (limit != null) 'limit': limit.toString(),
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static String marketSnapshotsGet(String id) => '/api/market-research/snapshots/${Uri.encodeComponent(id)}';
-  static String marketAnalysisMetadata({required String instrumentId, required String interval, required String view, int? limit}) {
-    final path = '/api/market-research/analysis';
-    final query = <String, String>{
-      'instrumentId': instrumentId,
-      'interval': interval,
-      'view': view,
-      if (limit != null) 'limit': limit.toString(),
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static String marketJobsGet(String id) => '/api/market-research/jobs/${Uri.encodeComponent(id)}';
-  static String marketCalendar({int? days}) {
-    final path = '/api/market-research/calendar';
-    final query = <String, String>{
-      if (days != null) 'days': days.toString(),
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
   static const memoryCreate = '/api/memory';
   static String memoryUpdate(String id) => '/api/memory/${Uri.encodeComponent(id)}';
   static String memoryDelete(String id) => '/api/memory/${Uri.encodeComponent(id)}';
@@ -841,19 +584,6 @@ abstract final class NativePaths {
   }
   static const memoryPersonalContextConsentDecide = '/api/memory/personal-context-consent';
   static String memoryPersonalContextConsentDecisionGet(String id) => '/api/memory/personal-context-consent/decisions/${Uri.encodeComponent(id)}';
-  static const meetingsCalendarGet = '/api/meetings/calendar';
-  static const meetingsCalendarSync = '/api/meetings/calendar/sync';
-  static String meetingsCalendarSyncGet(String id, {required String acceptanceKeySha256}) {
-    final path = '/api/meetings/calendar/sync/${Uri.encodeComponent(id)}';
-    final query = <String, String>{
-      'acceptanceKeySha256': acceptanceKeySha256,
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
   static String agentsDeleteReview(String id) => '/api/agents/${Uri.encodeComponent(id)}/deletion-review';
   static String agentsDelete(String id) => '/api/agents/${Uri.encodeComponent(id)}';
   static String agentsMutationsGet(String keySha256) => '/api/agents/mutations/${Uri.encodeComponent(keySha256)}';
@@ -896,31 +626,6 @@ abstract final class NativePaths {
     return '$path?$encoded';
   }
   static const memoryPromotionsDecide = '/api/memory/promotions';
-  static String meetingsRecordingsReview(String id, {required String workspaceId, required String meetingId}) {
-    final path = '/api/capture/recordings/${Uri.encodeComponent(id)}/processing-review';
-    final query = <String, String>{
-      'workspaceId': workspaceId,
-      'meetingId': meetingId,
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
-  static String meetingsRecordingsProcess(String id) => '/api/capture/recordings/${Uri.encodeComponent(id)}/complete';
-  static String meetingsRecordingsProcessingGet(String id, String keySha256, {required String workspaceId, required String meetingId}) {
-    final path = '/api/capture/recordings/${Uri.encodeComponent(id)}/processing/${Uri.encodeComponent(keySha256)}';
-    final query = <String, String>{
-      'workspaceId': workspaceId,
-      'meetingId': meetingId,
-    };
-    if (query.isEmpty) return path;
-    final encoded = query.entries
-        .map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}')
-        .join('&');
-    return '$path?$encoded';
-  }
   static String knowledgeCognificationList({String? status, int? limit}) {
     final path = '/api/knowledge/cognification/reviews';
     final query = <String, String>{

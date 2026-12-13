@@ -6,22 +6,19 @@ import type { WorkspaceSummary } from "@/lib/workspace/summary";
 const NOW = "2026-09-07T10:00:00.000Z";
 
 describe("cohesive Today projection", () => {
-  it("orders needs-me evidence from reminders, meetings, and approvals", () => {
+  it("orders needs-me evidence from reminders and approvals", () => {
     const projection = buildCohesiveTodayProjection({
       today: todayFixture(),
       workspaceSummary: { status: "ready", value: summaryFixture() },
-      meetings: { status: "ready", value: [meetingFixture()] },
       usage: { status: "error", detail: "Consumption is temporarily unavailable." },
       generatedAt: NOW,
     });
 
     expect(projection.agenda.map((item) => item.kind)).toEqual([
-      "reminder", "commitment", "approval", "meeting",
+      "reminder", "approval",
     ]);
     expect(projection.counts).toMatchObject({
-      needsAttention: 3,
-      meetingsToday: 1,
-      openCommitments: 1,
+      needsAttention: 2,
       approvals: 1,
       activeAgents: 1,
       activeWork: 2,
@@ -34,15 +31,13 @@ describe("cohesive Today projection", () => {
     const projection = buildCohesiveTodayProjection({
       today: todayFixture(),
       workspaceSummary: { status: "restricted", detail: "Work visibility is restricted." },
-      meetings: { status: "hidden", detail: "Hidden in Today preferences." },
       usage: { status: "hidden", detail: "Hidden in Today preferences." },
       generatedAt: NOW,
     });
 
     expect(projection.workspaceSummary).toBeNull();
-    expect(projection.meetings).toEqual([]);
-    expect(projection.sources.find((source) => source.source === "meetings")).toMatchObject({
-      status: "hidden",
+    expect(projection.sources.find((source) => source.source === "approvals")).toMatchObject({
+      status: "restricted",
       freshness: "unknown",
     });
     expect(projection.counts.unknownSources).toBe(3);
@@ -90,23 +85,4 @@ function summaryFixture() {
       }] },
     },
   } as unknown as WorkspaceSummary;
-}
-
-function meetingFixture() {
-  return {
-    schemaVersion: 1 as const, tenantId: "tenant:test", workspaceId: "workspace:test",
-    meetingId: "meeting:00000000-0000-4000-8000-000000000001",
-    meetingRevisionId: "meeting:00000000-0000-4000-8000-000000000001:v1",
-    revision: 1, previousMeetingRevisionId: null,
-    ownerActorId: "actor:00000000-0000-4000-8000-000000000001",
-    title: "Renewal review", summary: "", status: "scheduled" as const,
-    scheduledStartAt: "2026-09-07T14:00:00.000Z", scheduledEndAt: "2026-09-07T15:00:00.000Z",
-    actualStartAt: null, actualEndAt: null, timezone: "UTC", location: "",
-    projectId: null, declaredAccessClass: "workspace_members" as const,
-    effectiveAccessClass: "workspace_members" as const, participants: [], sourceLinks: [],
-    entityLinks: [], decisions: [], followUps: [],
-    commitments: [{ commitmentId: "commitment:1", summary: "Share plan", ownerParticipantId: null, dueAt: "2026-09-07T09:30:00.000Z", sourceLinkId: null }],
-    consentSnapshotSha256: "0".repeat(64), revisedByActorId: "actor:00000000-0000-4000-8000-000000000001",
-    revisedAt: NOW, meetingSha256: "1".repeat(64),
-  };
 }

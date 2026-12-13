@@ -19,6 +19,12 @@ const checkOnly = process.argv.includes("--check");
 // Supported prior publications remain byte-frozen. Retired documents live in
 // Git history and are not regenerated or deployed.
 const frozenDocumentSha256ByVersion = Object.freeze({
+  65: Object.freeze({
+    "openapi.json": "a8ffbf7a129cd6cbb4f441ee431eb47c405b8050a38635e7fdca9df7e54101da", // gitleaks:allow -- public artifact integrity digest
+    "events.schema.json": "fd100cf996a520bb15491092f7e1771e0dbe87123513cb6cc6885fc66195f9e1", // gitleaks:allow -- public artifact integrity digest
+    "fixtures.json": "df22845ee1a13a83665fc7207dad6c312b34abb99bf7ec35f24d4c71c3d63ac7", // gitleaks:allow -- public artifact integrity digest
+    "manifest.json": "644f0b0917f4333e059d6feb9fd8234fbd702fb702995bf584e64cabb2523ff7", // gitleaks:allow -- public artifact integrity digest
+  }),
   64: Object.freeze({
     "openapi.json": "0c340b9f711c36f5be01c22a94640cee5a6230708fc0eb8f9309439a0fcd9246", // gitleaks:allow -- public artifact integrity digest
     "events.schema.json": "fd100cf996a520bb15491092f7e1771e0dbe87123513cb6cc6885fc66195f9e1", // gitleaks:allow -- public artifact integrity digest

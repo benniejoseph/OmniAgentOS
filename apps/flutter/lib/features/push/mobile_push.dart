@@ -66,7 +66,6 @@ class MobilePushEnvelope {
     if (!const {
       'approval',
       'work_item',
-      'meeting',
       'run',
       'research',
       'notification',
@@ -118,7 +117,6 @@ class MobilePushEnvelope {
     return switch (kind) {
       'approval' => '/inbox/approvals/$encodedId',
       'work_item' => '/today?workItemId=$encodedId',
-      'meeting' => '/meetings/$encodedId',
       'run' => '/results/${Uri.encodeComponent('agent:$id')}',
       'research' => '/results/${Uri.encodeComponent('workflow:$id')}',
       'notification' => '/inbox?notificationId=$encodedId',

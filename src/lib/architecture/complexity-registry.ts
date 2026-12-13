@@ -68,16 +68,6 @@ export const COMPLEXITY_REGISTRY: readonly ComplexityEntry[] = Object.freeze((
       paths: ["src/lib/delegation/runtime-policy.ts", "src/lib/delegation/review-stage-store.ts"],
     },
     {
-      id: "responsibility-native-pre-v56-compatibility",
-      kind: "version",
-      owner: "responsibilities",
-      summary: "Native clients below v56 retain meeting tracking while v56 adds a closed work-item source shape.",
-      exitMetric: "Every native client below v56 is outside the supported client window and telemetry shows no accepted responsibility requests from those clients; then remove this compatibility gate and its tests.",
-      reviewedOn: "2026-10-12",
-      expiresOn: "2027-01-10",
-      paths: ["src/lib/mobile/responsibility-compatibility.ts", "src/lib/mobile/responsibility-compatibility.test.ts"],
-    },
-    {
       id: "run-checkpoint-shadow",
       kind: "shadow",
       owner: "runs",
@@ -229,22 +219,6 @@ export const COMPLEXITY_REGISTRY: readonly ComplexityEntry[] = Object.freeze((
       reviewedOn: REVIEWED_ON,
       expiresOn: EXPIRES_ON,
       paths: ["src/lib/workspaces/legacy-projection.ts"],
-    },
-    {
-      id: "market-forward-shadow",
-      kind: "shadow",
-      owner: "market-research",
-      summary:
-        "Market forecasts are recorded and scored against the windows that later close, and are never shown as advice.",
-      exitMetric:
-        "Scored forecasts beat the event baselines across 90 days of closed windows; then show them as a feature, or delete the shadow agent and store.",
-      reviewedOn: REVIEWED_ON,
-      expiresOn: EXPIRES_ON,
-      paths: [
-        "src/lib/market-research/forward-shadow.ts",
-        "src/lib/market-research/forward-shadow-agent.ts",
-        "src/lib/market-research/forward-shadow-store.ts",
-      ],
     },
     {
       id: "mobile-push-canary",

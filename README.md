@@ -33,8 +33,6 @@ Agent turns use a full conversation array instead of OpenAI `previous_response_i
 
 ### Follow-through and measured improvement
 
-Responsibilities can follow one owned canonical work item through daily or weekly checks. A built-in routine checks status, deadlines, overdue state, priority, owners, readable dependencies and linked outputs. The first check establishes a quiet baseline. Later meaningful changes can produce owner inbox updates when separately enabled. Tracking is bounded by time and cumulative limits. A task marked done is not proof of a verified outcome.
-
 Proposed agent guidance can be compared with current guidance on 3–10 owner-supplied text examples. Both variants use the same tasks, model, agent definition and literal scoring rules, without tools or retrieval. New activation requires an additional passing case, no case regressions, and unchanged current configuration. These examples provide bounded text evidence, not proof that an agent improves on every task. Comparisons use real model calls and may incur charges; a repeated request recovers the same stored attempt.
 
 Trust history is useful evidence, but does not by itself authorize an action. Current runtime policies, explicit grants, tool approval and scoped execution remain decisive. See [the product direction](docs/vision/PRODUCT.md).

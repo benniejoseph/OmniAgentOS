@@ -77,62 +77,6 @@ export const FIRST_PARTY_APP_TOOLS = Object.freeze([
   readTool("app.sources.coverage.show", "Show source coverage", "Read connected knowledge domains, bounded backfill completeness, last verified freshness, and explicit source blind spots without inferring absence as a negative fact.", objectSchema({
     workspaceId: opaqueId("Optional exact workspace ID for Workspace-scoped integrations."),
   })),
-  readTool("app.market_research.overview.show", "Show market research desk", "Read canonical instruments, provider readiness, Meridian's configurable model route, engine state, and research guardrails.", objectSchema({})),
-  readTool("app.market_research.bars.list", "Load immutable market bars", "Load or reuse an actor-private, provider-labelled immutable bar snapshot for one canonical research instrument.", requiredObjectSchema({
-    instrumentId: { type: "string", pattern: "^[a-z0-9][a-z0-9._-]+$", minLength: 3, maxLength: 120 },
-    interval: { type: "string", enum: ["5min", "15min", "1h"] },
-    outputSize: integer(100, 1_000, 480),
-  }, ["instrumentId"])),
-  readTool("app.market_research.features.show", "Show market technical features", "Run frozen ICT + Quarterly geometry and explicitly review-gated setup candidates against one exact caller-owned immutable market snapshot. The result is digest-bound and makes no transcript-authority claim.", requiredObjectSchema({
-    snapshotId: { type: "string", pattern: "^market_snapshot_[a-f0-9]{48}$", maxLength: 64 },
-  }, ["snapshotId"])),
-  readTool("app.market_research.analysis.list", "List saved market analyses", "Read the caller's immutable saved chart-analysis versions and private manual-drawing state for one canonical instrument and interval.", requiredObjectSchema({
-    instrumentId: { type: "string", pattern: "^[a-z0-9][a-z0-9._-]+$", minLength: 3, maxLength: 120 },
-    interval: { type: "string", enum: ["5min", "15min", "1h"] },
-    limit: integer(1, 40, 10),
-  }, ["instrumentId", "interval"])),
-  mutationTool("app.market_research.analysis.generate", "Generate and save market drawings", "Run the versioned deterministic ICT + Quarterly engine against one exact snapshot and save renderer-neutral drawing annotations. Candidate concepts remain explicitly review-gated and no trade is placed.", requiredObjectSchema({
-    snapshotId: { type: "string", pattern: "^market_snapshot_[a-f0-9]{48}$", maxLength: 64 },
-    visibleLayerIds: { type: "array", maxItems: 8, uniqueItems: true, items: { type: "string", enum: ["liquidity", "imbalances", "blocks", "setups", "sessions", "quarterly", "structure", "gaps"] } },
-  }, ["snapshotId"]), { reversible: false }),
-  readTool("app.market_research.backtests.list", "List market backtests", "Read the caller's immutable, leakage-checked, hypothetical market backtest results for one exact canonical instrument.", requiredObjectSchema({
-    instrumentId: { type: "string", pattern: "^[a-z0-9][a-z0-9._-]+$", minLength: 3, maxLength: 120 },
-    limit: integer(1, 100, 20),
-  }, ["instrumentId"])),
-  mutationTool("app.market_research.backtests.run", "Run deterministic market backtest", "Queue a reproducible actor-private backtest against one exact immutable snapshot. The frozen foundation strategy enters only on the next bar, applies explicit costs, and never places a trade.", requiredObjectSchema({
-    snapshotId: { type: "string", pattern: "^market_snapshot_[a-f0-9]{48}$", maxLength: 64 },
-    strategy: objectSchema({
-      strategyId: { type: "string", enum: ["foundation.liquidity_sweep_reversal.v1"] },
-      direction: { type: "string", enum: ["both", "long_only", "short_only"], default: "both" },
-      session: { type: "string", enum: ["all", "london", "new_york_am"], default: "all" },
-      rewardRiskRatio: { type: "number", minimum: 0.5, maximum: 5, default: 2 },
-      maxHoldingBars: integer(1, 96, 24),
-      stopBufferRangeMultiplier: { type: "number", minimum: 0, maximum: 1, default: 0.1 },
-    }),
-    costs: objectSchema({
-      spreadBps: { type: "number", minimum: 0, maximum: 100, default: 2 },
-      slippageBps: { type: "number", minimum: 0, maximum: 100, default: 1 },
-      commissionBps: { type: "number", minimum: 0, maximum: 100, default: 0 },
-    }),
-    initialEquity: { type: "number", minimum: 100, maximum: 100_000_000, default: 10_000 },
-    riskPerTradeBps: integer(1, 500, 100),
-  }, ["snapshotId"]), { reversible: false }),
-  readTool("app.market_research.baselines.show", "Show market event baselines", "Read deterministic descriptive outcome distributions for the caller's immutable event-replay cohort. Historical frequencies are explicitly not predictive probabilities.", requiredObjectSchema({
-    instrumentId: { type: "string", pattern: "^[a-z0-9][a-z0-9._-]+$", minLength: 3, maxLength: 120 },
-    minimumSampleSize: integer(5, 100, 20),
-  }, ["instrumentId"])),
-  readTool("app.market_research.journal.list", "List forward market research", "Read the caller's immutable daily and weekly forward-shadow scenarios, separate outcome receipts, and abstention-aware scorecard.", requiredObjectSchema({
-    instrumentId: { type: "string", pattern: "^[a-z0-9][a-z0-9._-]+$", minLength: 3, maxLength: 120 },
-    limit: integer(1, 100, 40),
-  }, ["instrumentId"])),
-  mutationTool("app.market_research.journal.generate", "Generate forward market research", "Use the Settings-selected Meridian model to produce and permanently seal one research-only daily or weekly ordinal scenario before its market window. No calibrated probability or trade execution is produced.", requiredObjectSchema({
-    instrumentId: { type: "string", pattern: "^[a-z0-9][a-z0-9._-]+$", minLength: 3, maxLength: 120 },
-    horizon: { type: "string", enum: ["daily", "weekly"] },
-  }, ["instrumentId", "horizon"])),
-  mutationTool("app.market_research.journal.score", "Score due market research", "Resolve a bounded number of expired forward-shadow scenarios against immutable provider bars and append separate outcome receipts.", requiredObjectSchema({
-    instrumentId: { type: "string", pattern: "^[a-z0-9][a-z0-9._-]+$", minLength: 3, maxLength: 120 },
-    maxForecasts: integer(1, 4, 2),
-  }, ["instrumentId"])),
   readTool("app.memory.intelligence.show", "Show memory intelligence", "Read the authorized memory and knowledge overview or a bounded categorized index without changing retrieval ranking or memory state.", objectSchema({
     view: { type: "string", enum: ["overview", "memory", "knowledge"], default: "overview" },
     query: text(0, 4_000),
@@ -180,56 +124,6 @@ export const FIRST_PARTY_APP_TOOLS = Object.freeze([
     objective: text(1, 2_000),
     status: { type: "string", enum: ["draft", "active"] },
   }, ["templateId"]), { riskLevel: 1, approvalRequired: false, reversible: true }),
-  readTool("app.meetings.list", "List meetings", "List first-class meetings readable through the current workspace, project, and source-derived access boundary.", objectSchema({
-    workspaceId: opaqueId("Optional exact workspace ID."),
-    status: { type: "string", enum: ["scheduled", "in_progress", "completed", "cancelled"] },
-    limit: integer(1, 200, 100),
-  })),
-  readTool("app.meetings.show", "Show meeting", "Read one exact meeting revision with its participants, consent, source links, assets, decisions, commitments, and follow-up.", requiredObjectSchema({
-    workspaceId: opaqueId("Optional exact workspace ID."),
-    meetingId: { type: "string", pattern: "^meeting:[0-9a-f-]{36}$", maxLength: 44 },
-  }, ["meetingId"])),
-  mutationTool("app.meetings.create", "Create meeting", "Create a first-class meeting after resolving every calendar, recording, asset, and source link to an exact governed revision.", requiredObjectSchema({
-    workspaceId: opaqueId("Optional exact workspace ID."),
-    ...meetingDraftProperties(),
-  }, meetingDraftRequired()), { riskLevel: 2, approvalRequired: true, reversible: true }),
-  mutationTool("app.meetings.update", "Revise meeting", "Publish a new immutable meeting revision using an exact expected revision and freshly resolved source authorities.", requiredObjectSchema({
-    workspaceId: opaqueId("Optional exact workspace ID."),
-    meetingId: { type: "string", pattern: "^meeting:[0-9a-f-]{36}$", maxLength: 44 },
-    expectedRevision: integer(1, Number.MAX_SAFE_INTEGER),
-    ...meetingDraftProperties(),
-  }, ["meetingId", "expectedRevision", ...meetingDraftRequired()]), { riskLevel: 2, approvalRequired: true, reversible: true }),
-  readTool("app.meetings.commitments.list", "List meeting commitments", "List immutable evidence-bound commitment proposals and their confirmed or dismissed resolutions for one meeting.", requiredObjectSchema({
-    workspaceId: opaqueId("Optional exact workspace ID."),
-    meetingId: { type: "string", pattern: "^meeting:[0-9a-f-]{36}$", maxLength: 44 },
-  }, ["meetingId"])),
-  mutationTool("app.meetings.commitments.propose", "Propose meeting commitment", "Create a proposed WorkItem conversion from one exact timestamp-cited media action item. This creates no task or outbound draft.", requiredObjectSchema({
-    workspaceId: opaqueId("Optional exact workspace ID."),
-    meetingId: { type: "string", pattern: "^meeting:[0-9a-f-]{36}$", maxLength: 44 },
-    mediaRevisionId: opaqueId("Exact immutable processed-media revision ID."),
-    actionItemId: { type: "string", pattern: "^media-action:[a-f0-9]{64}$", maxLength: 77 },
-  }, ["meetingId", "mediaRevisionId", "actionItemId"]), { reversible: true }),
-  mutationTool("app.meetings.commitments.resolve", "Resolve meeting commitment", "Confirm or dismiss one exact proposal. Confirmation idempotently creates canonical work, optionally creates a governed unsent email draft, and attaches both to a new meeting revision.", requiredObjectSchema({
-    workspaceId: opaqueId("Optional exact workspace ID."),
-    meetingId: { type: "string", pattern: "^meeting:[0-9a-f-]{36}$", maxLength: 44 },
-    proposalId: { type: "string", pattern: "^meeting-commitment-proposal:[a-f0-9]{64}$", maxLength: 92 },
-    expectedProposalSha256: sha256("Exact immutable proposal digest."),
-    decision: { type: "string", enum: ["confirmed", "dismissed"] },
-    ownerParticipantId: opaqueId("Explicit participant owner confirmation when transcript evidence is absent or changed."),
-    dueAt: { type: ["string", "null"], format: "date-time" },
-    communication: {
-      anyOf: [
-        { type: "null" },
-        requiredObjectSchema({
-          connectionId: { type: "string", format: "uuid", minLength: 36, maxLength: 36, description: "Exact Google account connection. Required when more than one Google account is connected." },
-          policyId: { type: "string", pattern: "^contact_policy:[0-9a-f-]{36}$", maxLength: 51 },
-          recipientParticipantId: opaqueId("Confirmed participant recipient whose email exactly matches the policy."),
-          subject: text(1, 998),
-          body: text(1, 50_000),
-        }, ["policyId", "recipientParticipantId", "subject", "body"]),
-      ],
-    },
-  }, ["meetingId", "proposalId", "expectedProposalSha256", "decision"]), { riskLevel: 2, approvalRequired: true, reversible: true }),
   readTool("app.projects.list", "List projects", "List the current actor's projects with their work items and artifacts.", objectSchema({
     limit: integer(1, 100, 50),
     status: { type: "string", enum: ["draft", "active", "completed", "archived"] },
@@ -411,10 +305,9 @@ export const FIRST_PARTY_APP_TOOLS = Object.freeze([
     expectedTargetsSha256: { type: "string", minLength: 64, maxLength: 64, pattern: "^[a-f0-9]{64}$" },
   }, ["source", "expectedTargetsSha256"]), { riskLevel: 2, approvalRequired: true, reversible: false }),
   readTool("app.today.show", "Show Today", "Read the current actor's Today snapshot.", objectSchema({})),
-  readTool("app.today.agenda.show", "Show cohesive Today", "Read the actor-selected cohesive Today projection across personal reminders, meetings, commitments, approvals, active agents, canonical work, source freshness, and complete AI consumption.", objectSchema({
+  readTool("app.today.agenda.show", "Show cohesive Today", "Read the actor-selected cohesive Today projection across personal reminders, approvals, active agents, canonical work, source freshness, and complete AI consumption.", objectSchema({
     workspaceId: opaqueId("Optional exact workspace ID."),
     workLimit: integer(1, 50, 16), approvalLimit: integer(1, 25, 12),
-    meetingLimit: integer(1, 200, 50),
   })),
   mutationTool("app.today.item.create", "Create Today item", "Create one task or reminder in Today.", requiredObjectSchema({
     title: text(1, 280), kind: { type: "string", enum: ["task", "reminder"], default: "task" },
@@ -487,7 +380,7 @@ export const FIRST_PARTY_APP_TOOLS = Object.freeze([
     preferredAgentId: {
       type: "string",
       minLength: 1, maxLength: 240,
-      description: "Optional owned active custom Agent ID, or a compatible built-in: research uses scout or meridian; build uses forge; verify uses sentinel; memory uses mnemosyne. Omit this field to let deterministic Agent Card discovery select the compatible specialist.",
+      description: "Optional owned active custom Agent ID, or a compatible built-in: research uses scout; build uses forge; verify uses sentinel; memory uses mnemosyne. Omit this field to let deterministic Agent Card discovery select the compatible specialist.",
     },
     personaBrief: requiredObjectSchema({
       label: text(3, 80),
@@ -709,7 +602,7 @@ export const FIRST_PARTY_APP_TOOLS = Object.freeze([
   readTool("app.settings.show", "Show settings", "Read the current actor's redacted provider, model, assignment, API-key metadata, MCP exposure, vault readiness, and platform settings.", objectSchema({})),
   readTool("app.settings.models.list", "List models", "List the current actor's selectable model catalog without credentials.", objectSchema({})),
   mutationTool("app.settings.assignments.update", "Update model assignment", "Update one model routing assignment; cross-provider fallback requires explicit disclosure consent.", requiredObjectSchema({
-    scope: { type: "string", enum: ["main_agent", "orchestrator", "planner", "verifier", "council", "market_research", "code_builder", "memory", "embeddings", "vision", "audio", "audio_diarization", "web_search", "image_generation", "video_generation", "computer_use", "speech_synthesis", "realtime_transcription"] },
+    scope: { type: "string", enum: ["main_agent", "orchestrator", "planner", "verifier", "council", "code_builder", "memory", "embeddings", "vision", "audio", "audio_diarization", "web_search", "image_generation", "video_generation", "computer_use", "speech_synthesis", "realtime_transcription"] },
     provider: modelProvider(), modelId: text(1, 240), fallbackProvider: modelProvider(), fallbackModelId: text(1, 240),
     crossProviderFallbackConsent: { type: "boolean", enum: [true] },
   }, ["scope", "provider", "modelId"]), { riskLevel: 2, approvalRequired: true, reversible: true }),
@@ -901,90 +794,6 @@ function workspaceTemplatePlaybookSchema() {
         acceptanceCriteria: { type: "array", minItems: 1, maxItems: 20, items: text(1, 500) },
       }, ["aliases", "toolBindings", "acceptanceCriteria"]),
     ],
-  };
-}
-
-function meetingDraftRequired() {
-  return [
-    "title", "status", "scheduledStartAt", "scheduledEndAt", "timezone",
-    "declaredAccessClass",
-  ];
-}
-
-function meetingDraftProperties() {
-  const participantId = opaqueId("Exact participant identity inside the meeting.");
-  const sourceLinkId = opaqueId("Exact link identity inside the meeting.");
-  return {
-    title: text(1, 240),
-    summary: text(0, 8_000),
-    status: { type: "string", enum: ["scheduled", "in_progress", "completed", "cancelled"] },
-    scheduledStartAt: { type: "string", format: "date-time" },
-    scheduledEndAt: { type: "string", format: "date-time" },
-    actualStartAt: { type: ["string", "null"], format: "date-time" },
-    actualEndAt: { type: ["string", "null"], format: "date-time" },
-    timezone: text(1, 100),
-    location: text(0, 500),
-    projectId: { type: ["string", "null"], maxLength: 240 },
-    declaredAccessClass: { type: "string", enum: ["owner_private", "project_members", "workspace_members"] },
-    participants: {
-      type: "array", maxItems: 250, items: requiredObjectSchema({
-        participantId,
-        displayName: text(1, 160),
-        email: { type: ["string", "null"], format: "email", maxLength: 320 },
-        entityId: { type: ["string", "null"], maxLength: 240 },
-        role: { type: "string", enum: ["organizer", "required", "optional", "guest"] },
-        response: { type: "string", enum: ["accepted", "declined", "tentative", "needs_action", "unknown"] },
-        attendeeConsent: { type: "string", enum: ["granted", "declined", "pending", "unknown"] },
-        recordingConsent: { type: "string", enum: ["granted", "declined", "pending", "not_required", "unknown"] },
-        consentCapturedAt: { type: ["string", "null"], format: "date-time" },
-        source: { type: "string", enum: ["calendar", "manual"] },
-      }, ["participantId", "displayName", "role", "response", "attendeeConsent", "recordingConsent", "source"]),
-    },
-    sourceLinks: {
-      type: "array", maxItems: 100, items: requiredObjectSchema({
-        linkId: sourceLinkId,
-        kind: { type: "string", enum: ["calendar_event", "capture_recording", "capture_asset", "source_revision"] },
-        sourceId: opaqueId("Exact calendar/source/capture identity."),
-        sourceRevisionId: opaqueId("Exact immutable revision when already known."),
-        mediaRole: { type: "string", enum: ["calendar", "recording", "transcript", "attachment", "reference"] },
-        label: text(1, 240),
-      }, ["linkId", "kind", "sourceId", "mediaRole", "label"]),
-    },
-    entityLinks: {
-      type: "array", maxItems: 100, items: requiredObjectSchema({
-        entityId: opaqueId("Exact Entity Registry identity."),
-        entityType: { type: "string", enum: ["person", "organization", "account", "project"] },
-        label: text(1, 240),
-        relationship: { type: "string", enum: ["customer", "account", "participant", "subject", "related"] },
-      }, ["entityId", "entityType", "label", "relationship"]),
-    },
-    decisions: {
-      type: "array", maxItems: 250, items: requiredObjectSchema({
-        decisionId: opaqueId("Meeting-local decision identity."),
-        summary: text(1, 2_000),
-        ownerParticipantId: { anyOf: [participantId, { type: "null" }] },
-        sourceLinkId: { anyOf: [sourceLinkId, { type: "null" }] },
-      }, ["decisionId", "summary"]),
-    },
-    commitments: {
-      type: "array", maxItems: 250, items: requiredObjectSchema({
-        commitmentId: opaqueId("Meeting-local commitment identity."),
-        summary: text(1, 2_000),
-        ownerParticipantId: { anyOf: [participantId, { type: "null" }] },
-        dueAt: { type: ["string", "null"], format: "date-time" },
-        sourceLinkId: { anyOf: [sourceLinkId, { type: "null" }] },
-      }, ["commitmentId", "summary"]),
-    },
-    followUps: {
-      type: "array", maxItems: 250, items: requiredObjectSchema({
-        followUpId: opaqueId("Meeting-local follow-up identity."),
-        label: text(1, 500),
-        status: { type: "string", enum: ["proposed", "accepted", "completed", "dismissed"] },
-        workItemId: { type: ["string", "null"], maxLength: 240 },
-        draftId: { type: ["string", "null"], maxLength: 240 },
-        commitmentId: { type: ["string", "null"], maxLength: 240 },
-      }, ["followUpId", "label", "status"]),
-    },
   };
 }
 

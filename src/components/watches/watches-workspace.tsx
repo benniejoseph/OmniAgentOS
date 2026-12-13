@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { canPerform, useWorkspaceSession } from "@/components/app-shell/session-context";
-import { sessionResponsibilityOwner } from "@/components/responsibilities/model";
+import { sessionWorkspaceOwner } from "./session-owner";
 import { AvailabilityWatchCreateInputSchema, type AvailabilityWatchProjection } from "@/lib/availability-watches/contracts";
 import { nativeAvailabilityWatchListSchema, nativeAvailabilityWatchReadSchema, nativeAvailabilityWatchMutationSchema } from "@/lib/mobile/availability-watch-contracts";
 import type { z } from "zod";
@@ -21,7 +21,7 @@ const title = (watch: AvailabilityWatchProjection) => `${watch.config.target.mov
 
 export function WatchesWorkspace({ id, deployment }: { id?: string; deployment: string }) {
   const { session, status, role } = useWorkspaceSession();
-  const owner = sessionResponsibilityOwner(session);
+  const owner = sessionWorkspaceOwner(session);
   if (!owner) return <div className={styles.workspace}><h1>Watches</h1><p role="status">Sign in to see your availability watches.</p></div>;
   if (id && !/^watch_[a-f0-9]{48}$/.test(id)) return <div className={styles.workspace}><h1>Watch unavailable</h1><Link href="/app/watches">All watches</Link></div>;
   return <ScopedWatches key={JSON.stringify([deployment, owner, role, id])} ownerKey={JSON.stringify(owner)} id={id} active={status === "ready"} canManage={canPerform(role, "manage.workflow")} />;

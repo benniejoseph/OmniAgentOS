@@ -1581,7 +1581,6 @@ function exactBuiltInIdentityForPin(pin: AgentRunIdentityPinV1) {
   if (![
     "atlas",
     "scout",
-    "meridian",
     "forge",
     "sentinel",
     "mnemosyne",

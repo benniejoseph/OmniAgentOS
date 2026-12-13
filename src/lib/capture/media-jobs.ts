@@ -298,10 +298,7 @@ export async function executeCaptureMediaSegmentJob(
   job: OperationJobRecord,
   abortSignal: AbortSignal,
 ) {
-  if (job.payload.nativeAcceptanceId) {
-    const { executeNativeMeetingRecordingSegment } = await import("@/lib/capture/meeting-recording-native-jobs");
-    return executeNativeMeetingRecordingSegment(job, abortSignal);
-  }
+  if (job.payload.nativeAcceptanceId) throw new Error("Meeting recording processing was removed.");
   const request = segmentJobRequestSchema.parse(job.payload.request);
   await requireLegacyCaptureProcessing(request.recordingId, { tenantId: job.tenantId, actorId: request.actorId });
   const executionScope = backgroundExecutionScope(job, request.actorId,
@@ -403,10 +400,7 @@ export async function executeCaptureMediaProcessingJob(
   abortSignal: AbortSignal,
   enqueueKnowledge: CaptureMediaKnowledgeEnqueuer,
 ): Promise<Record<string, unknown> | CaptureMediaDeferredResult> {
-  if (job.payload.nativeAcceptanceId) {
-    const { executeNativeMeetingRecordingProcessing } = await import("@/lib/capture/meeting-recording-native-jobs");
-    return executeNativeMeetingRecordingProcessing(job, abortSignal, enqueueKnowledge);
-  }
+  if (job.payload.nativeAcceptanceId) throw new Error("Meeting recording processing was removed.");
   const request = finalizationJobRequestSchema.parse(job.payload.request);
   await requireLegacyCaptureProcessing(request.processing.recordingId, { tenantId: job.tenantId, actorId: request.actorId });
   const executionScope = backgroundExecutionScope(job, request.actorId,

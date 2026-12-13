@@ -13,7 +13,9 @@ describe("native consent and calendar publication", () => {
     for (const operation of current.filter(({ id }) => added.includes(id))) {
       expect(operation.auth).toBe("bearer"); expect(operation.queryPolicy).toBe("exact");
       expect(operation.responseHeaders).toContainEqual(expect.objectContaining({ name: "cache-control", constValue: "private, no-store" }));
-      expect(nativeContractSchemas[operation.responseSchema as keyof typeof nativeContractSchemas].safeParse({}).success).toBe(false);
+      if (operation.id.startsWith("memory.")) {
+        expect(nativeContractSchemas[operation.responseSchema as keyof typeof nativeContractSchemas].safeParse({}).success).toBe(false);
+      }
       if (operation.method !== "GET") {
         expect(operation.requestBodyMaxBytes).toBe(4096);
         expect(operation.headerParameters).toContainEqual(expect.objectContaining({ name: "Idempotency-Key", required: true }));
@@ -24,8 +26,7 @@ describe("native consent and calendar publication", () => {
     const wire = JSON.parse(await readFile(new URL(`../../../public/native-contracts/v${NATIVE_API_CURRENT_VERSION}/openapi.json`, import.meta.url), "utf8"));
     const consent = wire.paths["/api/memory/personal-context-consent/decisions/{id}"].get;
     expect(consent.parameters).toContainEqual({ name: "id", in: "path", required: true, schema: { type: "string", minLength: 64, maxLength: 64, pattern: "^[a-f0-9]{64}$" } });
-    const calendar = wire.paths["/api/meetings/calendar/sync/{id}"].get;
-    expect(calendar.parameters).toContainEqual({ name: "acceptanceKeySha256", in: "query", required: true, schema: { type: "string", minLength: 64, maxLength: 64, pattern: "^[a-f0-9]{64}$" } });
+    expect(Object.keys(wire.paths).filter((path) => path.startsWith("/api/meetings"))).toEqual([]);
     const dart = await readFile(new URL("../../../apps/flutter/lib/generated/native_contract.g.dart", import.meta.url), "utf8");
     expect(dart).toContain("static String memoryPersonalContextConsentGet({required String contract})");
     expect(dart).toContain("static String memoryPersonalContextConsentDecisionGet(String id)");

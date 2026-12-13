@@ -26,7 +26,6 @@ describe("P8.5 internal Agent discovery", () => {
     });
     expect(receipt.matches.map((match) => match.agentId)).toEqual([
       "scout",
-      "meridian",
     ]);
     expect(receipt.matches[0]).toMatchObject({
       agentId: "scout",
@@ -35,17 +34,6 @@ describe("P8.5 internal Agent discovery", () => {
     expect(receipt.receiptSha256).toMatch(/^[a-f0-9]{64}$/);
   });
 
-  it("prefers the market specialist when the query carries domain evidence", () => {
-    const receipt = discoverInternalAgentsV1({
-      cards,
-      request: request("research", "Analyze XAUUSD ICT market structure"),
-    });
-
-    expect(receipt.matches[0]).toMatchObject({
-      agentId: "meridian",
-      matchedTaskKinds: ["research"],
-    });
-  });
 
   it("selects and verifies a complete multi-specialist team", () => {
     const team = selectAgentTeamFromCardsV1({

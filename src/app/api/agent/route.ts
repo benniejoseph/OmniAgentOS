@@ -2849,8 +2849,8 @@ async function syncDirectMissionTerminal(input: {
   }
 }
 
-function isBuiltInAgentId(value?: string): value is "atlas" | "scout" | "meridian" | "forge" | "sentinel" | "mnemosyne" {
-  return value === "atlas" || value === "scout" || value === "meridian" || value === "forge" || value === "sentinel" || value === "mnemosyne";
+function isBuiltInAgentId(value?: string): value is "atlas" | "scout" | "forge" | "sentinel" | "mnemosyne" {
+  return value === "atlas" || value === "scout" || value === "forge" || value === "sentinel" || value === "mnemosyne";
 }
 
 function isDurableSpecialistAgentId(

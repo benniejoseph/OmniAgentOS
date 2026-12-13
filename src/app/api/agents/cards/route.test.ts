@@ -33,7 +33,6 @@ describe("internal Agent Card discovery route", () => {
     expect(body.cards.map((card: { logicalAgentId: string }) => card.logicalAgentId)).toEqual([
       "atlas",
       "scout",
-      "meridian",
       "forge",
       "sentinel",
       "mnemosyne",
@@ -60,7 +59,7 @@ describe("internal Agent Card discovery route", () => {
     });
     expect(body.discovery.matches.map(
       (match: { agentId: string }) => match.agentId,
-    )).toEqual(["scout", "meridian"]);
+    )).toEqual(["scout"]);
   });
 
   it("fails closed when the caller is not authorized", async () => {

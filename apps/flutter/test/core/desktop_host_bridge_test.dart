@@ -17,9 +17,6 @@ void main() {
       '/activity',
       '/improvement',
       '/improvement?cycle=self_cycle_${List.filled(64, 'a').join()}',
-      '/responsibilities',
-      '/responsibilities/responsibility%3A${List.filled(64, 'a').join()}',
-      '/responsibilities/responsibility:${List.filled(64, 'b').join()}',
     ]) {
       expect(DesktopHostBridge.isWorkspaceRoute(route), true, reason: route);
     }
@@ -32,7 +29,10 @@ void main() {
       '/knowledge?memory=one#fragment',
       '/projects/project%2Fone?workItemId=task%2Fone',
       '/capture?memory=one',
-      '/responsibilities/other',
+      '/meetings',
+      '/markets',
+      '/responsibilities',
+      '/responsibilities/responsibility%3A${List.filled(64, 'a').join()}',
       '/accounts',
       '/improvement?cycle=other',
       '/improvement?cycle=self_cycle_${List.filled(64, 'A').join()}',
@@ -42,10 +42,6 @@ void main() {
       '/customers',
       '/accounts/customer-account:${List.filled(64, 'a').join()}',
       '/customers/customer-account:${List.filled(64, 'a').join()}',
-      '/responsibilities/responsibility%253A${List.filled(64, 'a').join()}',
-      '/responsibilities/responsibility%3A${List.filled(64, 'A').join()}',
-      '/responsibilities/responsibility%3A${List.filled(64, 'a').join()}?owner=other',
-      '/responsibilities/responsibility%3A${List.filled(64, 'a').join()}#other',
     ]) {
       expect(DesktopHostBridge.isWorkspaceRoute(route), false, reason: route);
     }

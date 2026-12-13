@@ -50,11 +50,6 @@ import {
   listKnowledgeDocumentsBySourcePrefix,
 } from "@/lib/rag/store";
 import { normalizeTextForChunking } from "@/lib/rag/chunk";
-import {
-  cancelGoogleCalendarMeeting,
-  projectGoogleCalendarMeeting,
-  type GoogleCalendarMeetingEvent,
-} from "@/lib/meetings/google-calendar-projection";
 import { createExecutionScope } from "@/lib/security/execution-scope";
 import { appendScopedDomainEvent } from "@/lib/events/store";
 import { mapInboundCommunication } from "@/lib/communications/store";
@@ -72,7 +67,6 @@ type SyncCursor = {
   calendarPageToken?: string;
   calendarTimeMin?: string;
   calendarTimeMax?: string;
-  calendarMeetingProjectionVersion?: 1;
   gmailHistoryId?: string;
   gmailPageToken?: string;
   gmailPendingHistoryId?: string;
@@ -139,7 +133,6 @@ type SyncItem = {
     content: string;
     receivedAt: string;
   };
-  calendarEvent?: GoogleCalendarMeetingEvent;
 };
 type PersonalSourceId = SyncItem["kind"];
 type GoogleSourceObservation = Readonly<{
@@ -319,10 +312,7 @@ async function syncPersonalProviderWithActorScope(input: PersonalSyncInput) {
       abortSignal: input.abortSignal,
     }).catch(() => undefined);
   try {
-    const cursor = prepareCalendarMeetingProjectionCursor(
-      parseCursor(secrets.syncCursor),
-      grantedSources,
-    );
+    const cursor = parseCursor(secrets.syncCursor);
     const sourceNamespace = googleConnectionSourceNamespace(secrets.grant);
     const sourceIdentity: GoogleDriveSyncIdentity = {
       tenantId: input.tenantId,
@@ -394,22 +384,6 @@ async function syncPersonalProviderWithActorScope(input: PersonalSyncInput) {
         return "removed";
       }
       if (item.deleted) {
-        if (item.kind === "calendar") {
-          const existingDocument = await getKnowledgeDocumentByIdempotencyKey(
-            idempotencyKey,
-            { tenantId: input.tenantId },
-          );
-          if (existingDocument?.sourceItemId) {
-            const sourceItemId = existingDocument.sourceItemId;
-            await local(() => cancelGoogleCalendarMeeting({
-              tenantId: input.tenantId,
-              actorId: input.actorId,
-              sourceItemId,
-              sourceExecutionScope,
-              providerRevisionId: item.providerRevisionId || item.id,
-            }));
-          }
-        }
         await local(() => deleteKnowledgeDocumentByIdempotencyKey(idempotencyKey, {
           tenantId: input.tenantId,
           executionScope: sourceExecutionScope,
@@ -423,34 +397,6 @@ async function syncPersonalProviderWithActorScope(input: PersonalSyncInput) {
         );
       }
       const capturedAt = item.capturedAt;
-      const existingCalendarDocument = item.calendarEvent
-        ? await getKnowledgeDocumentByIdempotencyKey(idempotencyKey, {
-            tenantId: input.tenantId,
-          })
-        : undefined;
-      let projectedExistingCalendar = false;
-      if (
-        !input.native &&
-        item.calendarEvent &&
-        existingCalendarDocument?.sourceItemId &&
-        existingCalendarDocument.sourceRevisionId
-      ) {
-        const event = item.calendarEvent,sourceItemId = existingCalendarDocument.sourceItemId,sourceRevisionId = existingCalendarDocument.sourceRevisionId;
-        // Calendar-to-Meeting projection is deliberately independent of
-        // the heavier embedding/canonicalization repair below. Existing
-        // Calendar evidence can therefore make the Meetings page current
-        // immediately, even while knowledge backfill continues.
-        await local(() => projectGoogleCalendarMeeting({
-          tenantId: input.tenantId,
-          actorId: input.actorId,
-          event,
-          sourceItemId,
-          sourceRevisionId,
-          sourceExecutionScope,
-          providerRevisionId: item.providerRevisionId || item.id,
-        }));
-        projectedExistingCalendar = true;
-      }
       const ingest = () => ingestTextDocument({
         idempotencyKey,
         tenantId: input.tenantId,
@@ -466,7 +412,7 @@ async function syncPersonalProviderWithActorScope(input: PersonalSyncInput) {
         // semantic memory while the graph queue remains coalesced.
         deferMemoryGraphIndex: true,
         // A retry after the document commit must replay communication,
-        // meeting, entity, and graph projections without purchasing the
+        // entity, and graph projections without purchasing the
         // same exact revision's embeddings again.
         reuseExactCommittedRevision: true,
         ...(input.native ? {
@@ -499,9 +445,8 @@ async function syncPersonalProviderWithActorScope(input: PersonalSyncInput) {
           capturedAt,
         },
       });
-      let knowledge;
       try {
-        knowledge = await ingest();
+        await ingest();
       } catch (error) {
         if (input.native) throw error;
         if (!isReplaceableKnowledgeConflict(error)) throw error;
@@ -514,24 +459,7 @@ async function syncPersonalProviderWithActorScope(input: PersonalSyncInput) {
           executionScope: sourceExecutionScope,
         });
         input.abortSignal?.throwIfAborted();
-        knowledge = await ingest();
-      }
-      if (
-        item.calendarEvent &&
-        !projectedExistingCalendar &&
-        knowledge?.document?.sourceItemId &&
-        knowledge.document.sourceRevisionId
-      ) {
-        const event = item.calendarEvent,sourceItemId = knowledge.document.sourceItemId,sourceRevisionId = knowledge.document.sourceRevisionId;
-        await local(() => projectGoogleCalendarMeeting({
-          tenantId: input.tenantId,
-          actorId: input.actorId,
-          event,
-          sourceItemId,
-          sourceRevisionId,
-          sourceExecutionScope,
-          providerRevisionId: item.providerRevisionId || item.id,
-        }));
+        await ingest();
       }
       if (item.communication) {
         const communication = item.communication;
@@ -1301,34 +1229,13 @@ async function googleCalendar(
           calendarPageToken: nextPageToken,
           calendarTimeMin: cursor.calendar ? undefined : timeMin,
           calendarTimeMax: cursor.calendar ? undefined : timeMax,
-          calendarMeetingProjectionVersion: cursor.calendarMeetingProjectionVersion,
         }
       : {
           calendar: String(payload.nextSyncToken || cursor.calendar || "") || undefined,
           calendarPageToken: undefined,
           calendarTimeMin: undefined,
           calendarTimeMax: undefined,
-          calendarMeetingProjectionVersion: 1 as const,
         },
-  };
-}
-
-function prepareCalendarMeetingProjectionCursor(
-  cursor: SyncCursor,
-  sources: readonly PersonalSourceId[],
-): SyncCursor {
-  if (
-    !sources.includes("calendar") ||
-    cursor.calendarMeetingProjectionVersion === 1 ||
-    cursor.calendarPageToken ||
-    !cursor.calendar
-  ) return cursor;
-  return {
-    ...cursor,
-    calendar: undefined,
-    calendarPageToken: undefined,
-    calendarTimeMin: undefined,
-    calendarTimeMax: undefined,
   };
 }
 
@@ -1840,34 +1747,7 @@ function googleEvent(value: Record<string, unknown>): SyncItem {
     sourceCreatedAt,
     sourceUpdatedAt,
     capturedAt: sourceUpdatedAt,
-    calendarEvent: deleted ? undefined : {
-      eventId: String(value.id),
-      title: String(value.summary || "Calendar event"),
-      description,
-      status: String(value.status || "confirmed"),
-      start: String(start.dateTime || start.date || ""),
-      end: String(end.dateTime || end.date || ""),
-      timezone: String(start.timeZone || end.timeZone || "UTC"),
-      location: String(value.location || ""),
-      organizer: calendarPerson(organizer, "organizer"),
-      attendees: array(value.attendees).map((item) =>
-        calendarPerson(record(item), "required")
-      ),
-    },
     content: [`Event: ${String(value.summary || "Untitled")}`, `Status: ${String(value.status || "")}`, `Start: ${String(start.dateTime || start.date || "")}`, `End: ${String(end.dateTime || end.date || "")}`, `Timezone: ${String(start.timeZone || end.timeZone || "")}`, `Location: ${String(value.location || "")}`, `Organizer: ${String(organizer.email || "")}`, `Meeting: ${String(value.hangoutLink || conference.conferenceId || "")}`, `Recurrence: ${array(value.recurrence).map(String).join("; ")}`, `Description: ${description}`, `Attendees: ${array(value.attendees).map((item) => { const attendee = record(item); return `${String(attendee.email || "")} (${String(attendee.responseStatus || "unknown")})`; }).filter(Boolean).join(", ")}`].join("\n"),
-  };
-}
-
-function calendarPerson(
-  value: Record<string, unknown>,
-  role: "organizer" | "required",
-) {
-  return {
-    email: String(value.email || ""),
-    displayName: String(value.displayName || value.email || (role === "organizer" ? "Organizer" : "Attendee")),
-    role,
-    responseStatus: String(value.responseStatus || (role === "organizer" ? "accepted" : "unknown")),
-    optional: Boolean(value.optional),
   };
 }
 

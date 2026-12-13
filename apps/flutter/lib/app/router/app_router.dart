@@ -41,16 +41,12 @@ import '../../features/inbox/inbox_providers.dart';
 import '../../features/knowledge/knowledge.dart';
 import '../../features/knowledge/macos_knowledge_view.dart';
 import '../../features/knowledge/knowledge_providers.dart';
-import '../../features/markets/markets_workspace.dart';
 import '../../features/payments/macos_payments_view.dart';
 import '../../features/payments/payments_view.dart';
-import '../../features/meetings/meetings_page.dart';
 import '../../features/results/macos_result_detail_view.dart';
 import '../../features/results/results_providers.dart';
 import '../../features/results/macos_results_view.dart';
 import '../../features/results/results_view.dart';
-import '../../features/responsibilities/responsibility_providers.dart';
-import '../../features/responsibilities/responsibility_workspace.dart';
 import '../../features/settings/admin_console.dart';
 import '../../features/settings/macos_admin_workspace_view.dart';
 import '../../features/settings/settings_workspace_page.dart';
@@ -180,63 +176,6 @@ class ProviderBoundActivityRoute extends ConsumerWidget {
       onOpen: (location) => context.push(location),
     ),
   );
-}
-
-void _openResponsibility(BuildContext context, String id) {
-  if (RegExp(r'^responsibility:[a-f0-9]{64}$').hasMatch(id)) {
-    context.push('/responsibilities/${Uri.encodeComponent(id)}');
-  }
-}
-
-class ProviderBoundResponsibilityRoute extends ConsumerWidget {
-  const ProviderBoundResponsibilityRoute({super.key, this.focusId});
-  final String? focusId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (focusId != null &&
-        !RegExp(r'^responsibility:[a-f0-9]{64}$').hasMatch(focusId!)) {
-      return const Scaffold(
-        body: Center(child: Text('This Responsibility link is invalid.')),
-      );
-    }
-    return ResponsibilityWorkspaceView(
-      controller: ref.watch(
-        responsibilityControllerProvider.select((value) => value),
-      ),
-      focusId: focusId,
-      onOpenResponsibility: (id) => _openResponsibility(context, id),
-      onNewDraft: () => context.go('/responsibilities'),
-    );
-  }
-}
-
-class ProviderBoundMeetingsRoute extends StatelessWidget {
-  const ProviderBoundMeetingsRoute({super.key});
-
-  @override
-  Widget build(BuildContext context) => NativeMeetingsPage(
-    desktop: usesMacosPresentation(),
-    onOpen: (meeting) =>
-        context.push('/meetings/${Uri.encodeComponent(meeting.id)}'),
-  );
-}
-
-class ProviderBoundMeetingRoute extends StatelessWidget {
-  const ProviderBoundMeetingRoute({super.key, required this.id});
-  final String id;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!RegExp(
-      r'^meeting:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
-    ).hasMatch(id)) {
-      return const Scaffold(
-        body: Center(child: Text('This Meeting link is invalid.')),
-      );
-    }
-    return NativeMeetingDetailPage(id: id, desktop: usesMacosPresentation());
-  }
 }
 
 class ProviderBoundKnowledgeRoute extends ConsumerWidget {
@@ -422,9 +361,6 @@ class ProviderBoundTalkRoute extends ConsumerWidget {
         : null,
     onQuickEntryReady: onQuickEntryReady,
     onExitQuickEntry: onExitQuickEntry,
-    onOpenResponsibilities: quickEntry || ambientVoice
-        ? null
-        : () => context.go('/responsibilities'),
     companionController: ref.watch(
       companionControllerProvider.select((value) => value),
     ),
@@ -649,8 +585,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                                       'This improvement link is invalid.',
                                     ),
                                   ),
-                          '/responsibilities' =>
-                            const ProviderBoundResponsibilityRoute(),
                           '/capture' =>
                             state.uri.queryParameters.containsKey('libraryItem')
                                 ? isNativeContentSearchLocation(
@@ -674,7 +608,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                                         'listen',
                                     capture: const ProviderBoundCaptureRoute(),
                                   ),
-                          '/meetings' => const ProviderBoundMeetingsRoute(),
                           '/results' => const ProviderBoundResultsRoute(),
                           '/inbox' =>
                             usesMacosPresentation()
@@ -682,15 +615,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                                     controller: ref.read(
                                       inboxControllerProvider,
                                     ),
-                                    onOpenResponsibility: (id) =>
-                                        _openResponsibility(context, id),
                                   )
                                 : InboxView(
                                     controller: ref.read(
                                       inboxControllerProvider,
                                     ),
-                                    onOpenResponsibility: (id) =>
-                                        _openResponsibility(context, id),
                                   ),
                           '/agents' => NativeAgentsWorkspace(
                             onAssignWork: (agent) {
@@ -729,7 +658,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                                     initialMemoryId:
                                         state.uri.queryParameters['memory'],
                                   ),
-                          '/markets' => const NativeMarketsView(),
                           '/payments' => NativePrivateWorkspace(
                             ownNavigator: true,
                             builder: (access) => usesMacosPresentation()
@@ -777,25 +705,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                                 ),
                           ),
                         ]
-                      : destination.path == '/responsibilities'
-                      ? [
-                          GoRoute(
-                            path: ':id',
-                            builder: (_, state) =>
-                                ProviderBoundResponsibilityRoute(
-                                  focusId: state.pathParameters['id']!,
-                                ),
-                          ),
-                        ]
-                      : destination.path == '/meetings'
-                      ? [
-                          GoRoute(
-                            path: ':id',
-                            builder: (_, state) => ProviderBoundMeetingRoute(
-                              id: state.pathParameters['id']!,
-                            ),
-                          ),
-                        ]
                       : destination.path == '/inbox'
                       ? [
                           GoRoute(
@@ -808,8 +717,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                                     focusApprovalId: state.pathParameters['id'],
                                     focusApprovalKind:
                                         state.uri.queryParameters['kind'],
-                                    onOpenResponsibility: (id) =>
-                                        _openResponsibility(context, id),
                                   )
                                 : InboxView(
                                     controller: ref.read(
@@ -818,8 +725,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                                     focusApprovalId: state.pathParameters['id'],
                                     focusApprovalKind:
                                         state.uri.queryParameters['kind'],
-                                    onOpenResponsibility: (id) =>
-                                        _openResponsibility(context, id),
                                   ),
                           ),
                         ]

@@ -11,12 +11,11 @@ const context = {
 };
 
 describe("notification disposition application service", () => {
-  const beforeResponsibility = { includeResponsibilityChanges: false, includeResearchWorkflows: false, includeAvailabilityWatches: false, includeSelfImprovements: false };
   const beforeResearch = { includeResearchWorkflows: false, includeAvailabilityWatches: false, includeSelfImprovements: false };
   const beforeWatches = { includeAvailabilityWatches: false, includeSelfImprovements: false };
   const beforeSelfImprovement = { includeSelfImprovements: false };
   it.each([
-    [undefined, beforeResponsibility], [30, beforeResponsibility], [31, beforeResponsibility],
+    [undefined, beforeResearch], [30, beforeResearch], [31, beforeResearch],
     [32, beforeResearch], [48, beforeResearch], [49, beforeWatches], [59, beforeWatches],
     [60, beforeSelfImprovement], [61, beforeSelfImprovement], [62, {}],
   ] as const)("binds contract %s compatibility before the storage page limit", async (version, compatibility) => {

@@ -13,10 +13,9 @@ export const AGENT_DISCOVERY_RECEIPT_VERSION =
   "p8.5-agent-discovery-receipt:1" as const;
 
 // When semantic evidence is tied, prefer the broad internal specialist before
-// a narrower domain specialist. A domain-specific query still wins on overlap
-// (for example, market/ICT terms route to Meridian rather than Scout).
+// a narrower domain specialist. A domain-specific query still wins on overlap.
 const agentDiscoveryTieBreakPriority = new Map<string, number>(
-  ["atlas", "scout", "meridian", "forge", "sentinel", "mnemosyne"].map(
+  ["atlas", "scout", "forge", "sentinel", "mnemosyne"].map(
     (agentId, index) => [agentId, index],
   ),
 );

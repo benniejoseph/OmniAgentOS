@@ -231,81 +231,16 @@ describe("native API contracts", () => {
     expect(schema.safeParse({ action: "save", expectedRevision: 0, preferences: { intensity: "quiet", visible: true, motion: "reduced", defaultDestination: "activity", preferredThreadId: null } }).success).toBe(true);
     expect(schema.safeParse({ action: "save", expectedRevision: 0, preferences: { intensity: "quiet" } }).success).toBe(false);
   });
-  it("publishes exactly ten typed Responsibility operations only from v32", () => {
-    expect(nativeOperationsForVersion(31)?.some((item) => item.id.startsWith("responsibilities."))).toBe(false);
-    const operations = nativeOperationsForVersion(32)!.filter((item) => item.id.startsWith("responsibilities."));
-    expect(operations.map(({ id, method, path, requestSchema, responseSchema }) => [id, method, path, requestSchema, responseSchema])).toEqual([
-      ["responsibilities.list", "GET", "/api/responsibilities", undefined, "NativeResponsibilityListResponse"],
-      ["responsibilities.create", "POST", "/api/responsibilities", "NativeResponsibilityCreateRequest", "NativeResponsibilityMutationResponse"],
-      ["responsibilities.get", "GET", "/api/responsibilities/{id}", undefined, "NativeResponsibilityReadResponse"],
-      ["responsibilities.change", "PATCH", "/api/responsibilities/{id}", "NativeResponsibilityChangeRequest", "NativeResponsibilityMutationResponse"],
-      ["responsibilities.references", "GET", "/api/responsibilities/references", undefined, "NativeResponsibilityReferencesResponse"],
-      ["responsibilities.lifecycle.get", "GET", "/api/responsibilities/{id}/lifecycle", undefined, "NativeResponsibilityLifecycleReadResponse"],
-      ["responsibilities.lifecycle.change", "POST", "/api/responsibilities/{id}/lifecycle", "NativeResponsibilityLifecycleRequest", "NativeResponsibilityLifecycleMutationResponse"],
-      ["responsibilities.observations.list", "GET", "/api/responsibilities/{id}/observations", undefined, "NativeResponsibilityObservationsResponse"],
-      ["responsibilities.notifications.get", "GET", "/api/responsibilities/{id}/notifications", undefined, "NativeResponsibilityNotificationsReadResponse"],
-      ["responsibilities.notifications.change", "POST", "/api/responsibilities/{id}/notifications", "NativeResponsibilityNotificationControlRequest", "NativeResponsibilityNotificationsMutationResponse"],
-    ]);
-    expect(Object.keys(nativeContractSchemas).filter((name) => name.startsWith("NativeResponsibility"))).toHaveLength(14);
-    for (const operation of operations) {
-      expect(operation).toMatchObject({ auth: "bearer", queryPolicy: "exact", errorResponseSchema: "NativeResponsibilityErrorResponse" });
-      expect(nativeContractSchemas[operation.responseSchema as keyof typeof nativeContractSchemas].safeParse({}).success).toBe(false);
-      expect(operation.responseSchema).not.toBe("JsonObject");
-      if (operation.method !== "GET") expect(operation.headerParameters).toEqual([{
-        name: "Idempotency-Key", required: true, minLength: 1, maxLength: 512, pattern: "^[A-Za-z0-9][A-Za-z0-9._:@/+~-]{0,511}$",
-      }]);
-    }
-    const error = nativeContractSchemas.NativeResponsibilityErrorResponse;
-    expect(error.safeParse({ error: "The draft changed.", code: "responsibility_revision_conflict", reload: true }).success).toBe(true);
-    expect(error.safeParse({ error: "Forbidden", message: "Native capability is held." }).success).toBe(true);
-    expect(error.safeParse({ error: { code: "responsibility_revision_conflict", message: "The draft changed." } }).success).toBe(false);
-  });
 
-  it("generates exact Responsibility paths, bounds and status schemas without changing older operation defaults", async () => {
-    const previous = JSON.parse(await readFile(new URL(`../../../public/native-contracts/v${NATIVE_API_PREVIOUS_VERSION}/openapi.json`, import.meta.url), "utf8"));
-    const current = JSON.parse(await readFile(new URL(`../../../public/native-contracts/v${NATIVE_API_CURRENT_VERSION}/openapi.json`, import.meta.url), "utf8"));
-    for (const operation of nativeOperationsForVersion(32)!.filter(({ id }) => id.startsWith("responsibilities."))) {
-      const currentOperation = current.paths[operation.path][operation.method.toLowerCase()];
-      const previousOperation = previous.paths[operation.path][operation.method.toLowerCase()];
-      expect({ ...currentOperation, summary: previousOperation.summary }, operation.id).toEqual(previousOperation);
-    }
-    for (const operation of nativeOperationsForVersion(32)!.filter((item) => item.id.startsWith("responsibilities."))) {
-      const wire = current.paths[operation.path][operation.method.toLowerCase()];
-      expect(wire["x-asael-query-policy"]).toEqual({ unknownParameters: "reject", repeatedParameters: "reject" });
-      expect(Object.keys(wire.responses).sort()).toEqual([
-        ...(operation.successStatuses ?? [200]), ...operation.errorStatuses!,
-      ].map(String).sort());
-      for (const status of operation.successStatuses ?? [200]) {
-        expect(wire.responses[status].content["application/json"].schema).toEqual({ $ref: `#/components/schemas/${operation.responseSchema}` });
-      }
-      for (const status of operation.errorStatuses!) {
-        expect(wire.responses[status].content["application/json"].schema).toEqual({ $ref: "#/components/schemas/NativeResponsibilityErrorResponse" });
-      }
-      if (operation.path.includes("{id}")) expect(wire.parameters).toContainEqual({
-        name: "id", in: "path", required: true,
-        schema: { type: "string", minLength: 79, maxLength: 79, pattern: "^responsibility:[a-f0-9]{64}$" },
-      });
-      if (operation.method !== "GET") {
-        expect(wire.requestBody["x-asael-max-bytes"]).toBe(operation.path.endsWith("/lifecycle") || operation.path.endsWith("/notifications") ? 4096 : 32_768);
-        expect(wire.responses).toHaveProperty("413"); expect(wire.responses).toHaveProperty("415");
-      }
-    }
-    expect(Object.keys(current.paths["/api/responsibilities"].post.responses).sort()).toEqual(["200", "201", "400", "401", "403", "409", "413", "415", "503"]);
-    expect(current.paths["/api/responsibilities"].get.parameters).toContainEqual(expect.objectContaining({ name: "limit", schema: { type: "integer", minimum: 1, maximum: 100, default: 40 } }));
-    expect(current.paths["/api/responsibilities/{id}/observations"].get.parameters).toContainEqual(expect.objectContaining({ name: "limit", schema: { type: "integer", minimum: 1, maximum: 100, default: 25 } }));
-    for (const [path, view] of [["/api/responsibilities/{id}", "review"], ["/api/responsibilities/{id}/lifecycle", "activation"], ["/api/responsibilities/{id}/notifications", "enable"]]) {
-      expect(current.paths[path].get.parameters).toContainEqual({ name: "view", in: "query", required: false, schema: { type: "string", enum: [view] } });
-    }
-  });
   it("retains the current contract and upstream supported rollout versions", () => {
     // Tripwire: a native contract bump must be a deliberate, reviewed change.
     // The other tests follow these constants.
-    expect(NATIVE_API_CURRENT_VERSION).toBe(65);
-    expect(NATIVE_API_PREVIOUS_VERSION).toBe(64);
+    expect(NATIVE_API_CURRENT_VERSION).toBe(66);
+    expect(NATIVE_API_PREVIOUS_VERSION).toBe(65);
     expect(NATIVE_API_SUPPORTED_VERSIONS).toEqual([
       NATIVE_API_CURRENT_VERSION,
       NATIVE_API_PREVIOUS_VERSION,
-      63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52,
+      64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52,
     ]);
     expect(NATIVE_API_PREVIOUS_VERSION).toBeLessThan(NATIVE_API_CURRENT_VERSION);
     expect(nativeOperationsForVersion(NATIVE_API_CURRENT_VERSION)).toBeDefined();
@@ -577,6 +512,17 @@ describe("native API contracts", () => {
         "csm.clients.list", "csm.client.get", "csm.client.save", "csm.client.sources.link", "csm.client.sources.unlink",
         "csm.role.get", "csm.role.save", "csm.role.sources.link", "csm.role.sources.unlink",
       ] },
+      66: { added: [], removed: [
+        "market.overview", "market.bars", "market.events", "market.events.backfill", "market.replays",
+        "market.replays.backfill", "market.baselines", "market.features", "market.journal", "market.journal.generate",
+        "market.journal.score", "market.backtests", "market.backtests.run", "responsibilities.list", "responsibilities.create",
+        "responsibilities.get", "responsibilities.change", "responsibilities.references", "responsibilities.lifecycle.get", "responsibilities.lifecycle.change",
+        "responsibilities.observations.list", "responsibilities.notifications.get", "responsibilities.notifications.change", "meetings.list", "meetings.get",
+        "meetings.create", "meetings.update", "meetings.commitments.list", "meetings.commitments.propose", "meetings.commitments.resolve",
+        "market.snapshots.list", "market.snapshots.get", "market.analysis.metadata", "market.jobs.get", "market.calendar",
+        "meetings.calendar.get", "meetings.calendar.sync", "meetings.calendar.sync.get", "meetings.recordings.review", "meetings.recordings.process",
+        "meetings.recordings.processing.get",
+      ] },
     });
     // v20 and v23 changed only request and push schemas.
     expect(nativeOperationsForVersion(20)).toEqual(nativeOperationsForVersion(19));
@@ -613,7 +559,7 @@ describe("native API contracts", () => {
     const discovery = nativeContractDiscovery();
     expect(discovery.versions).toEqual(NATIVE_API_SUPPORTED_VERSIONS.map((version) =>
       expect.objectContaining({ version, state: version === NATIVE_API_CURRENT_VERSION ? "current" : "previous" })));
-    expect(discovery.supportedVersions).toEqual([65, 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52]);
+    expect(discovery.supportedVersions).toEqual([66, 65, 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52]);
     expect(discovery.supportedVersions).not.toContain(51);
   });
 
@@ -673,7 +619,9 @@ describe("native API contracts", () => {
     );
 
     expect(dart).toContain("static const operationIds = <String>{");
-    expect(dart).toContain("'market.backtests.run',");
+    for (const retired of ["'market.", "'markets.", "'meetings.", "'responsibilities."]) {
+      expect(dart).not.toContain(retired);
+    }
     expect(dart).toContain("'threads.list',");
     expect(dart).toContain("'threads.get',");
     expect(dart).toContain("'capture.asset.get',");

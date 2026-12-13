@@ -24,9 +24,6 @@ export type OperationJobType =
   | "knowledge.ingest"
   | "knowledge.cognify"
   | "conversation.summary.enrich"
-  | "market.events.backfill"
-  | "market.replays.backfill"
-  | "market.backtest.run"
   | "evaluation.run"
   | "asset.object.commit"
   | "asset.object.delete"
@@ -49,9 +46,6 @@ export const BACKGROUND_OPERATION_JOB_TYPES = [
   "knowledge.ingest",
   "knowledge.cognify",
   "conversation.summary.enrich",
-  "market.events.backfill",
-  "market.replays.backfill",
-  "market.backtest.run",
   "evaluation.run",
   "asset.object.commit",
   "asset.object.delete",
@@ -131,13 +125,15 @@ type OperationDispatchTenantSnapshotInput = {
   backgroundLimit?: number;
 };
 
-const ACTOR_PRIVATE_OPERATION_JOB_TYPES = new Set<OperationJobType>([
-  "self_improvement.cycle.tick",
-  "availability.watch.check",
-  "conversation.summary.enrich",
+// Retired job types stay listed so rows queued before their removal remain
+// private to their owner. Nothing claims or runs them.
+const ACTOR_PRIVATE_OPERATION_JOB_TYPES = new Set<string>([
   "market.events.backfill",
   "market.replays.backfill",
   "market.backtest.run",
+  "self_improvement.cycle.tick",
+  "availability.watch.check",
+  "conversation.summary.enrich",
 ]);
 
 const SEMANTIC_SUMMARY_PUBLIC_STAGES = new Set([

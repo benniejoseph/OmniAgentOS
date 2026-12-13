@@ -54,7 +54,7 @@ class ApiInboxRepository implements InboxRepository {
   }) async {
     if (!notification.allows(action)) {
       throw const FormatException(
-        'Responsibility notices cannot snooze or complete a reminder.',
+        'This notice cannot snooze or complete a reminder.',
       );
     }
     await api.patchJson(

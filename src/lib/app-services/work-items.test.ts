@@ -5,7 +5,7 @@ import { showWorkItemService } from "./work-items";
 const mocked = vi.hoisted(() => ({ read: vi.fn(), sql: vi.fn(), transaction: vi.fn(), actorScope: vi.fn() }));
 vi.mock("@/lib/db/client", () => ({ getSql: () => Object.assign(mocked.sql, { transactionScoped: true, transaction: mocked.transaction }),
   runWithDatabaseActorScope: mocked.actorScope }));
-vi.mock("@/lib/responsibilities/work-item-source", () => ({ readOwnedWorkItemWithSql: mocked.read }));
+vi.mock("@/lib/workspaces/work-item-read", async (actual) => ({ ...await actual<typeof import("@/lib/workspaces/work-item-read")>(), readOwnedWorkItemWithSql: mocked.read }));
 const owner = "actor:11111111-1111-4111-8111-111111111111";
 const caller = createAppServiceCaller({ context: { tenantId: "tenant-a", actorId: "owner@example.test", role: "operator", source: "session",
   auth: { userId: owner.slice(6), email: "owner@example.test", sessionId: "s", tenantName: "Fixture" } } });

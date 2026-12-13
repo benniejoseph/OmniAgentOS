@@ -41,16 +41,16 @@ function usageWithTokens(inputTokens = 0, outputTokens = 0): UsageSummary {
   };
 }
 
-function projection(meetingStatus: TodayProjectionSourceState["status"] = "ready"): CohesiveTodayProjection {
-  const sources = (["personal_reminders", "meetings", "commitments", "approvals", "active_agents", "work", "consumption"] as const).map((source) => {
-    const status = source === "meetings" || source === "commitments" ? meetingStatus : "ready";
+function projection(agendaSourceStatus: TodayProjectionSourceState["status"] = "ready"): CohesiveTodayProjection {
+  const sources = (["personal_reminders", "approvals", "active_agents", "work", "consumption"] as const).map((source) => {
+    const status = source === "personal_reminders" ? agendaSourceStatus : "ready";
     return {
       source, status, freshness: status === "ready" ? "current" as const : "unknown" as const,
       observedAt: timestamp, lastChangedAt: null, detail: "Synthetic source state.",
     };
   });
   return {
-    policyVersion: "p11.1-cohesive-today:1", generatedAt: timestamp, timezone: "UTC",
+    policyVersion: "p11.1-cohesive-today:2", generatedAt: timestamp, timezone: "UTC",
     visibleSections: ["focus", "agenda", "approvals", "consumption"],
     today: {
       generatedAt: timestamp, items: [], threads: [], memories: [], projects: [],
@@ -62,10 +62,10 @@ function projection(meetingStatus: TodayProjectionSourceState["status"] = "ready
         visibleSections: ["focus", "agenda", "approvals", "consumption"],
       },
     },
-    workspaceSummary: null, meetings: [],
+    workspaceSummary: null,
     usage: usageWithTokens(), agenda: [], sources,
-    counts: { needsAttention: 0, meetingsToday: 0, openCommitments: 0, approvals: 0,
-      activeAgents: 0, activeWork: 0, unknownSources: meetingStatus === "ready" ? 0 : 2 },
+    counts: { needsAttention: 0, approvals: 0,
+      activeAgents: 0, activeWork: 0, unknownSources: agendaSourceStatus === "ready" ? 0 : 1 },
     projectionSha256: "synthetic-review-projection",
   };
 }
@@ -115,13 +115,6 @@ describe("Today next useful action", () => {
     expect(render(candidate)).toContain('<h2 id="today-next-move">What would you like to move forward?</h2>');
   });
 
-  it("keeps an upcoming meeting ahead of current agent work", () => {
-    const view = projectionWithCurrentWork();
-    const candidate: CohesiveTodayProjection = { ...view, agenda: [{ itemId: "meeting:one", kind: "meeting", priority: "normal",
-      title: "Client review", detail: "Confirmed meeting", scheduledAt: "2026-10-03T12:30:00.000Z",
-      href: "/app/meetings/one", sourceId: "one", sourceRevisionId: null }] };
-    expect(render(candidate)).toContain('<h2 id="today-next-move">Client review</h2>');
-  });
 });
 
 describe("cohesive Today workspace", () => {
@@ -131,10 +124,10 @@ describe("cohesive Today workspace", () => {
       "utf8",
     );
 
-    expect(source).toContain("/api/today/agenda?workLimit=16&approvalLimit=12&meetingLimit=50");
+    expect(source).toContain("/api/today/agenda?workLimit=16&approvalLimit=12");
     expect(source).not.toContain("/api/workspace-summary?limit");
     expect(source).not.toContain("/api/usage/summary");
-    expect(source).toContain("Meetings, confirmed commitments, and personal reminders");
+    expect(source).toContain("Personal reminders with a due time");
     expect(source).toContain("What has been checked");
     expect(source).toContain("About this view");
     expect(source).toContain("instead of pretending it is empty");
@@ -192,28 +185,27 @@ describe("Today source and consumption truth", () => {
   it("does not describe an unavailable agenda as empty", () => {
     const html = render(projection("error"));
     expect(html).toContain("Agenda unavailable");
-    expect(html).toContain("Meetings: not available · Commitments: not available");
-    expect(html).toMatch(/<summary><span>About this view<\/span><span>2 sources need attention<\/span><\/summary>/);
-    expect(html).not.toContain("No meetings, commitments, or reminders in this view.");
+    expect(html).toContain("Personal reminders: not available");
+    expect(html).toMatch(/<summary><span>About this view<\/span><span>1 source needs attention<\/span><\/summary>/);
+    expect(html).not.toContain("No reminders in this view.");
     expect(html).not.toContain("Schedule is clear");
   });
 
   it("describes an empty agenda only after every agenda source is current", () => {
     const html = render(projection());
-    expect(html).toContain("No meetings, commitments, or reminders in this view.");
+    expect(html).toContain("No reminders in this view.");
     expect(html).not.toContain("Agenda unavailable");
   });
 
-  it("keeps available reminders visible when meeting sources failed", () => {
+  it("keeps available reminders visible when another source failed", () => {
     const initialProjection = projection("error");
     const html = render({ ...initialProjection, agenda: [{
       itemId: "agenda:reminder:one", kind: "reminder", priority: "normal",
       title: "Review the draft", detail: "Personal reminder.", scheduledAt: timestamp,
       href: "/app#today-focus", sourceId: "one", sourceRevisionId: null,
     }] });
-    expect(html).toContain("Meetings: not available · Commitments: not available");
     expect(html).toContain("Review the draft");
-    expect(html).not.toContain("No meetings, commitments, or reminders in this view.");
+    expect(html).not.toContain("No reminders in this view.");
   });
 
   it("distinguishes access restrictions and hidden sources from an empty agenda", () => {

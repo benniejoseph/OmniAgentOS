@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // item left it meanwhile.
 
 const mocks = vi.hoisted(() => ({
-  claimLease: vi.fn(), getSecrets: vi.fn(), updateState: vi.fn(), refresh: vi.fn(), ingest: vi.fn(), remove: vi.fn(), getDocument: vi.fn(), projectCalendar: vi.fn(), cancelCalendar: vi.fn(), mapInbound: vi.fn(), observeDrive: vi.fn(), observeCanonicalDrive: vi.fn(), appendEvent: vi.fn(), listDocuments: vi.fn(),
+  claimLease: vi.fn(), getSecrets: vi.fn(), updateState: vi.fn(), refresh: vi.fn(), ingest: vi.fn(), remove: vi.fn(), getDocument: vi.fn(), mapInbound: vi.fn(), observeDrive: vi.fn(), observeCanonicalDrive: vi.fn(), appendEvent: vi.fn(), listDocuments: vi.fn(),
 }));
 vi.mock("@/lib/events/store", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/events/store")>(),
@@ -40,7 +40,6 @@ vi.mock("@/lib/rag/store", async (importOriginal) => ({
   getKnowledgeDocumentByIdempotencyKey: mocks.getDocument,
   listKnowledgeDocumentsBySourcePrefix: mocks.listDocuments,
 }));
-vi.mock("@/lib/meetings/google-calendar-projection", () => ({ projectGoogleCalendarMeeting: mocks.projectCalendar, cancelGoogleCalendarMeeting: mocks.cancelCalendar }));
 vi.mock("@/lib/communications/store", () => ({ mapInboundCommunication: mocks.mapInbound }));
 
 import { GOOGLE_SOURCE_ADAPTERS } from "@/lib/connectors/google-source-adapters";
@@ -122,7 +121,7 @@ const SOURCES: SourceCase[] = [
     pageLimit: GOOGLE_SOURCE_ADAPTERS.calendar.pageLimit,
     pageTokenKey: "calendarPageToken",
     changesKey: "calendar",
-    changesCursor: { calendar: "calendar-sync", calendarMeetingProjectionVersion: 1 },
+    changesCursor: { calendar: "calendar-sync" },
     followsChanges: (url) => url.searchParams.get("syncToken") === "calendar-sync",
     list: (pages) => {
       google.calendar.pages = pages.map((ids) => ids.map((id) => calendarEvent(id)));
@@ -186,7 +185,7 @@ beforeEach(() => {
     lease: { ownerId: "sync-owner", generation: 1, expiresAt: "2026-09-05T22:00:00.000Z" },
   });
   mocks.updateState.mockResolvedValue({ syncStatus: "healthy" });
-  mocks.ingest.mockResolvedValue({}); mocks.remove.mockResolvedValue("removed"); mocks.getDocument.mockResolvedValue(undefined); mocks.projectCalendar.mockResolvedValue({}); mocks.cancelCalendar.mockResolvedValue({});
+  mocks.ingest.mockResolvedValue({}); mocks.remove.mockResolvedValue("removed"); mocks.getDocument.mockResolvedValue(undefined);
   mocks.observeDrive.mockResolvedValue({ status: "shadow_observed" });
   mocks.observeCanonicalDrive.mockResolvedValue({ status: "settled" });
   mocks.appendEvent.mockResolvedValue({});
@@ -813,8 +812,6 @@ describe.each(SOURCES)("the Google $source source, with an item that keeps faili
 
       expect(mocks.ingest).not.toHaveBeenCalled();
       expect(mocks.remove).not.toHaveBeenCalled();
-      expect(mocks.cancelCalendar).not.toHaveBeenCalled();
-      expect(mocks.projectCalendar).not.toHaveBeenCalled();
       expect(quarantine()).toMatchObject({ held: [{ id: "poison", redrives: 1 }] });
       expect(mocks.appendEvent).not.toHaveBeenCalled();
     },
@@ -1309,21 +1306,6 @@ describe.each(SOURCES)("the Google $source source, once it starts over", (c) => 
     expect(events()).toMatchObject([{ payload: { checked: 2, removed: 1 } }]);
   });
 
-  if (c.source === "calendar") {
-    it("cancels the meeting of an event that left", async () => {
-      hold("kept", "left");
-      c.serve("kept");
-
-      await syncRefused();
-
-      expect(mocks.cancelCalendar).toHaveBeenCalledTimes(1);
-      expect(mocks.cancelCalendar).toHaveBeenCalledWith(expect.objectContaining({
-        tenantId: "personal",
-        sourceItemId: "item",
-      }));
-    });
-  }
-
   if (c.source === "drive") {
     it("keeps a document when Drive does not say who owns the file", async () => {
       hold("kept", "unsaid");
@@ -1406,16 +1388,6 @@ describe("a Google connection", () => {
     expect(mocks.observeCanonicalDrive).not.toHaveBeenCalled();
   });
 
-  it("keeps a long Calendar description to 100,000 characters on its meeting", async () => {
-    google.calendar.pages = [[calendarEvent("long", "é".repeat(150_000))]];
-    mocks.ingest.mockResolvedValue({
-      document: { sourceItemId: "item-long", sourceRevisionId: "revision-long" },
-    });
-    await sync({ sources: ["calendar"] });
-    expect(mocks.projectCalendar).toHaveBeenCalledWith(expect.objectContaining({
-      event: expect.objectContaining({ description: "é".repeat(100_000) }),
-    }));
-  });
 
   it("stops reading a Drive export once it holds more than it keeps", async () => {
     // 40 chunks of 65,536 bytes, where 400,000 bytes hold every character kept.

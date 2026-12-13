@@ -19,7 +19,6 @@ const _supportedModelScopes = {
   'planner',
   'verifier',
   'council',
-  'market_research',
   'code_builder',
   'memory',
   'embeddings',
@@ -40,7 +39,6 @@ String talkCommandModelScope({String? agentId, required bool computerUse}) {
   return switch (agentId) {
     'forge' => 'code_builder',
     'sentinel' => 'verifier',
-    'meridian' => 'market_research',
     'mnemosyne' => 'memory',
     'scout' => 'council',
     _ => 'main_agent',

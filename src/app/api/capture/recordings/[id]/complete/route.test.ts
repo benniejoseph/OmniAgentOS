@@ -15,10 +15,6 @@ const routeMocks = vi.hoisted(() => {
     CaptureRecordingError,
     authorizeRequest: vi.fn(),
     captureExecutionScopeFromSecurityContext: vi.fn(),
-    createAppServiceCaller: vi.fn(),
-    createRequestMutationAppServiceCaller: vi.fn(),
-    processMeetingRecordingService: vi.fn(),
-    showMeetingService: vi.fn(),
     prepareCaptureRecordingMediaProcessing: vi.fn(),
     enqueueCaptureMediaProcessingJob: vi.fn(),
     getCaptureMediaHead: vi.fn(),
@@ -40,14 +36,6 @@ vi.mock("@/lib/capture/execution-scope", () => ({
   captureExecutionScopeFromSecurityContext:
     routeMocks.captureExecutionScopeFromSecurityContext,
 }));
-vi.mock("@/lib/app-services/contracts", () => ({
-  createAppServiceCaller: routeMocks.createAppServiceCaller,
-  createRequestMutationAppServiceCaller: routeMocks.createRequestMutationAppServiceCaller,
-}));
-vi.mock("@/lib/app-services/meeting-recordings", () => ({ processMeetingRecordingService: routeMocks.processMeetingRecordingService }));
-vi.mock("@/lib/app-services/meetings", () => ({
-  showMeetingService: routeMocks.showMeetingService,
-}));
 vi.mock("@/lib/capture/recordings", () => ({
   CaptureRecordingError: routeMocks.CaptureRecordingError,
   prepareCaptureRecordingMediaProcessing:
@@ -66,7 +54,6 @@ vi.mock("@/lib/operations/job-queue", () => ({
 }));
 
 import { POST } from "@/app/api/capture/recordings/[id]/complete/route";
-import { recordingRequest } from "@/lib/capture/meeting-recording-native.test-fixtures";
 
 const context = {
   tenantId: "tenant-a",
@@ -108,8 +95,6 @@ beforeEach(() => {
   vi.clearAllMocks();
   routeMocks.authorizeRequest.mockResolvedValue(context);
   routeMocks.captureExecutionScopeFromSecurityContext.mockReturnValue(executionScope);
-  routeMocks.createAppServiceCaller.mockReturnValue({ context });
-  routeMocks.createRequestMutationAppServiceCaller.mockReturnValue({ context });
   routeMocks.prepareCaptureRecordingMediaProcessing.mockResolvedValue(recording);
   routeMocks.getCaptureMediaHead.mockResolvedValue(undefined);
   routeMocks.enqueueCaptureMediaProcessingJob.mockResolvedValue({
@@ -128,35 +113,6 @@ beforeEach(() => {
 });
 
 describe("capture recording media completion", () => {
-  it("requires a stable native key, exact query and the actual bounded request bytes before dispatch", async () => {
-    for (const [suffix, key, body, status] of [
-      ["", "", JSON.stringify(recordingRequest), 400],
-      ["?retry=true", "key", JSON.stringify(recordingRequest), 400],
-      ["", "key", JSON.stringify(recordingRequest) + " ".repeat(33_000), 413],
-    ] as const) {
-      const response = await POST(new Request(`http://localhost/api/capture/recordings/recording-a/complete${suffix}`, { method: "POST",
-        headers: { "content-type": "application/json", "idempotency-key": key }, body }), { params: Promise.resolve({ id: recording.id }) });
-      expect(response.status).toBe(status); expect(response.headers.get("cache-control")).toBe("private, no-store");
-    }
-    expect(routeMocks.processMeetingRecordingService).not.toHaveBeenCalled(); expect(routeMocks.prepareCaptureRecordingMediaProcessing).not.toHaveBeenCalled();
-  });
-  it("uses the reviewed native service and capability, returning 202 first and 200 on exact replay", async () => {
-    for (const replayed of [false, true]) {
-      routeMocks.processMeetingRecordingService.mockResolvedValue({ data: { replayed }, receipt: { operation: "app.meetings.recordings.process" } });
-      const response = await POST(new Request("http://localhost/api/capture/recordings/recording-a/complete", { method: "POST",
-        headers: { "content-type": "application/json", "idempotency-key": "native-key" }, body: JSON.stringify(recordingRequest) }), { params: Promise.resolve({ id: recording.id }) });
-      expect(response.status).toBe(replayed ? 200 : 202);
-    }
-    expect(routeMocks.authorizeRequest).toHaveBeenCalledWith(expect.objectContaining({ nativeMutationCapability: "meetings.recordings.process", action: "write.memory" }));
-    expect(routeMocks.createRequestMutationAppServiceCaller).toHaveBeenCalledWith(expect.any(Request), context,
-      { purpose: "api.meeting-recording.process", workspaceId: recordingRequest.workspaceId, causationId: recording.id });
-    expect(routeMocks.prepareCaptureRecordingMediaProcessing).not.toHaveBeenCalled();
-  });
-  it("refuses native legacy bodies without changing ordinary web completion", async () => {
-    routeMocks.authorizeRequest.mockResolvedValue({ ...context, source: "mobile" });
-    const response = await POST(new Request("http://localhost/api/capture/recordings/recording-a/complete", { method: "POST" }), { params: Promise.resolve({ id: recording.id }) });
-    expect(response.status).toBe(400); expect(routeMocks.prepareCaptureRecordingMediaProcessing).not.toHaveBeenCalled();
-  });
   it("queues resumable processing without waiting for a segment transcript", async () => {
     const response = await POST(
       new Request("http://localhost/api/capture/recordings/recording-a/complete", {
@@ -187,73 +143,31 @@ describe("capture recording media completion", () => {
     });
   });
 
-  it("accepts only consented meeting participants as confirmed speakers", async () => {
-    const meetingId = "meeting:11111111-1111-4111-8111-111111111111";
-    routeMocks.showMeetingService.mockResolvedValue({
-      data: {
-        meeting: {
-          meetingId,
-          sourceLinks: [{ kind: "capture_recording", sourceId: recording.id }],
-          participants: [{
-            participantId: "participant:customer",
-            displayName: "Customer",
-            recordingConsent: "granted",
-          }],
-        },
-      },
-    });
+
+
+  it("does not process recordings for the mobile app", async () => {
+    routeMocks.authorizeRequest.mockResolvedValue({ ...context, source: "mobile" });
     const response = await POST(
-      new Request("http://localhost/api/capture/recordings/recording-a/complete", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          meetingId,
-          speakerMappings: [{
-            speakerLabel: "A",
-            participantId: "participant:customer",
-            displayName: "Customer",
-            confirmation: "user_confirmed",
-          }],
-          rawAudioRetention: { mode: "delete_after_processing" },
-        }),
-      }),
+      new Request("http://localhost/api/capture/recordings/recording-a/complete", { method: "POST" }),
       { params: Promise.resolve({ id: recording.id }) },
     );
 
-    expect(response.status).toBe(202);
-    expect(routeMocks.showMeetingService).toHaveBeenCalledOnce();
-    expect(routeMocks.enqueueCaptureMediaProcessingJob).toHaveBeenCalledWith(
-      expect.objectContaining({
-        request: expect.objectContaining({
-          meetingId,
-          speakerMappings: [expect.objectContaining({ displayName: "Customer" })],
-          rawAudioRetention: { mode: "delete_after_processing" },
-        }),
-      }),
-    );
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toMatchObject({ code: "recording_processing_unavailable" });
+    expect(routeMocks.prepareCaptureRecordingMediaProcessing).not.toHaveBeenCalled();
   });
 
-  it("rejects confirmed speaker names without meeting authority", async () => {
+  it("refuses the removed meeting fields", async () => {
     const response = await POST(
       new Request("http://localhost/api/capture/recordings/recording-a/complete", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          speakerMappings: [{
-            speakerLabel: "A",
-            participantId: "participant:customer",
-            displayName: "Customer",
-            confirmation: "user_confirmed",
-          }],
-        }),
+        body: JSON.stringify({ meetingId: "meeting:11111111-1111-4111-8111-111111111111" }),
       }),
       { params: Promise.resolve({ id: recording.id }) },
     );
 
-    expect(response.status).toBe(409);
+    expect(response.status).toBe(400);
     expect(routeMocks.prepareCaptureRecordingMediaProcessing).not.toHaveBeenCalled();
-    await expect(response.json()).resolves.toMatchObject({
-      code: "meeting_media_authority",
-    });
   });
 });

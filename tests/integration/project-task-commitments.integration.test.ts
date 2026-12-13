@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { closeDatabaseClient, ensureDatabaseSchema, getSql, runWithDatabaseActorScope } from "@/lib/db/client";
 import { createProject, createProjectTasks, listProjectTasks, updateProjectTask, replaceProjectTaskDependencies, claimProjectTaskForDispatch } from "@/lib/projects/store";
 import { createExecutionScope } from "@/lib/security/execution-scope";
-import { readOwnedWorkItemWithSql, type WorkItemSourceRead } from "@/lib/responsibilities/work-item-source";
+import { readOwnedWorkItemWithSql, type WorkItemSourceRead } from "@/lib/workspaces/work-item-read";
 import type { SqlClient } from "@/lib/db/sql-types";
 import { parseCanonicalWorkItemV1 } from "@/lib/workspaces/contracts";
 import { removeEmptyProjectTaskCommitmentsForReplay } from "./helpers/native-catalog-replay";

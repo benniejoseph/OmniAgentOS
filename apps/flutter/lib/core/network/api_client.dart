@@ -1323,9 +1323,7 @@ bool _canUseOfflineProjection(ApiException error) =>
 Duration? _offlineProjectionMaxAge(String value) {
   final path = Uri.tryParse(value)?.path ?? value.split('?').first;
   if (path == NativePaths.bootstrapGet) return const Duration(hours: 1);
-  if (_isPathWithin(path, '/api/market')) return const Duration(minutes: 15);
   if (_isPathWithin(path, '/api/today')) return const Duration(hours: 6);
-  if (_isPathWithin(path, '/api/meetings')) return const Duration(hours: 12);
   if (const <String>{
     '/api/memory',
     '/api/knowledge',

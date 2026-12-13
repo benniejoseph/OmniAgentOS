@@ -205,10 +205,9 @@ async function tickWorkflowRunWithAuthority(
     return getWorkflowRunDetail(runId, { tenantId: options.tenantId }) as Promise<WorkflowRunDetail>;
   }
   if (Object.hasOwn(detail.run.input.metadata ?? {}, "responsibilityRuntime") || executionAuthority?.executionScope.purpose === "responsibility.runtime.v1") {
-    // This reviewed deterministic lane must never fall through to model
-    // planning, generic approval continuation or an unconstrained procedure.
-    const { tickResponsibilityWorkflow } = await import("@/lib/responsibilities/runtime");
-    return tickResponsibilityWorkflow(detail, options);
+    // These runs belonged to the removed Follow-ups feature. They must never
+    // fall through to model planning.
+    throw new Error("Follow-up workflow runs are no longer supported.");
   }
 
   if (detail.run.status === "queued") {

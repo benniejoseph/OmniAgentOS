@@ -1391,12 +1391,6 @@ trace inspection, and live installed-app behavior. No database migration, Fly
 release, worker image, or additional native package was required for the final
 server policy refinement.
 
-### Licensed TradingView chart assets
-
-TradingView Advanced Charts v32.2.0 is a restricted, non-redistributable client dependency. Its files must never be committed to the public OmniAgentOS repository. `npm run sync:tradingview` uses the operator's existing GitHub authorization to clone the exact `v32.2.0` tag, verifies commit `f936c921ba510ba20ac51a71b8b4c5c03c043dbc`, and stages only the required `charting_library` directory under the Git-ignored `public/vendor/tradingview` path. The release marker is also ignored. Do not put a GitHub token in the repository, Vercel environment, script arguments, or logs.
-
-`npm run deploy:production` invokes that sync as its npm pre-script. A direct Vercel chart release must run the sync first and must upload the staged public directory; `.vercelignore` explicitly admits that otherwise Git-ignored path. Before promotion, require HTTP 200 from `/vendor/tradingview/charting_library/charting_library.standalone.js` on the staged deployment and load `/app/markets` in an authenticated browser. The page must show a ready `Financial Chart` iframe, provider-labelled bars, drawing controls, and no TradingView CSP or Datafeed errors. Git-based Vercel builds do not contain this private dependency and are not an approved chart release path unless a separately reviewed private-package installation is configured.
-
 P12.2 requires migration `20260908093000_p12_2_mobile_device_lifecycle.sql`
 (internal schema v145) before publishing the device lifecycle routes. The
 migration validates predecessor v144, installs the constrained revocation/wipe
@@ -1719,7 +1713,6 @@ Keep `OPENAI_API_KEY` only on Vercel; the normal release shell does not need it,
 - Model routing: a workspace model assignment that cannot be used as saved (Settings unreadable, provider disconnected, credential unopenable) stops the run with a `model_route_degraded` event and calls no model. Set `OMNIAGENT_MODEL_ROUTE_ALLOW_DEPLOYMENT_FALLBACK=true` only to let those runs use the deployment's own provider keys instead; each such run still records the event.
 - Workflow triggers: use dedicated `OMNIAGENT_TRIGGER_*` HMAC keys. Put legacy server-only names in `OMNIAGENT_TRIGGER_SECRET_ALLOWLIST`; platform credentials are always rejected, and unauthenticated triggers remain disabled at dispatch time in production.
 - Diagnostics/storage: `BLOB_READ_WRITE_TOKEN`, `OMNIAGENT_ASSET_DELIVERY_SECRET`, `OMNIAGENT_LOG_PGVECTOR_FAILURES`, `OMNIAGENT_TENANT_VECTOR_INDEX_MIN_ROWS` (the vectors a tenant holds in a table before the migration builds it an HNSW index of its own), `OMNIAGENT_DATA_DIR`, and the demo-storage switch.
-- Market research: server-only `TWELVE_DATA_API_KEY` for XAU/USD bars and the entitlement-gated NDX cash index, plus `FRED_API_KEY` for official release dates and ALFRED vintages. The public BLS calendar needs no credential and supplies reviewed CPI, PPI, Employment Situation, and JOLTS release times. Never expose market credentials through `NEXT_PUBLIC_*`; NDX time-series availability is plan-dependent and must fail closed when the account lacks the required Twelve Data entitlement.
 
 Platform-provided `VERCEL_*` values supply deployment metadata and are not copied into `.env.example`. See [api-reference.md](api-reference.md) for route authentication and response expectations.
 

@@ -70,9 +70,8 @@ import {
   listNotifications,
   markAllNotificationsRead,
   updatePersonalNotification,
-  recordResponsibilityInboxNotificationWithSql,
 } from "@/lib/today/notifications";
-import { notificationMutationFromRequest, notificationSha256 } from "@/lib/today/notification-events";
+import { notificationMutationFromRequest } from "@/lib/today/notification-events";
 
 const authUserId = "11111111-1111-4111-8111-111111111111";
 const actorId = "notification-owner@example.test";
@@ -123,9 +122,8 @@ beforeEach(() => {
 
 describe("Postgres personal notification owner reads", () => {
   it.each([
-    ["responsibility_change", { includeResponsibilityChanges: false }, [false, true, true]],
-    ["availability_watch", { includeAvailabilityWatches: false }, [true, false, true]],
-    ["self_improvement", { includeSelfImprovements: false }, [true, true, false]],
+    ["availability_watch", { includeAvailabilityWatches: false }, [false, true]],
+    ["self_improvement", { includeSelfImprovements: false }, [true, false]],
   ] as const)("filters unsupported %s notifications before collision detection and the bounded list window", async (kind, compatibility, flags) => {
     await listNotifications(1, { tenantId: "tenant-a", actorId, requestActorBinding: binding, ...compatibility });
     const statement = dbMocks.statements[0];
@@ -136,7 +134,6 @@ describe("Postgres personal notification owner reads", () => {
     expect(filterPosition).toBeLessThan(statement.text.indexOf("LIMIT"));
   });
   it.each([
-    ["responsibility_change", { includeResponsibilityChanges: false }],
     ["availability_watch", { includeAvailabilityWatches: false }],
     ["self_improvement", { includeSelfImprovements: false }],
   ] as const)("does not acknowledge %s through an older client's exact-item request", async (kind, compatibility) => {
@@ -148,31 +145,6 @@ describe("Postgres personal notification owner reads", () => {
     expect(dbMocks.queries[0].params).toEqual(["inbox-a", "tenant-a", canonicalActorId, actorId]);
     expect(dbMocks.sql).not.toHaveBeenCalled();
     expect(dependencyMocks.updateTodayItem).not.toHaveBeenCalled();
-  });
-  it("writes only the fixed Responsibility inbox variant and refuses mismatched persisted identity", async () => {
-    const responsibilityId = `responsibility:${"a".repeat(64)}`; const candidateId = `responsibility-notification:${"b".repeat(64)}`;
-    const input = { tenantId: "tenant-a", actorId: canonicalActorId, responsibilityId, candidateId, now: "2026-09-04T12:00:00.000Z" };
-    const id = `notification_${notificationSha256([input.tenantId, input.actorId, responsibilityId, candidateId]).slice(0, 48)}`;
-    const row = { ...notificationRow(id, canonicalActorId), kind: "responsibility_change", source_type: "responsibility_change", source_id: responsibilityId,
-      occurrence_key: candidateId, title: "Responsibility change", urgency: "update" };
-    dbMocks.rows.push(row);
-    expect(await recordResponsibilityInboxNotificationWithSql(dbMocks.getSql() as unknown as Parameters<typeof recordResponsibilityInboxNotificationWithSql>[0], input))
-      .toMatchObject({ id, kind: "responsibility_change", sourceId: responsibilityId, actorId: canonicalActorId });
-    dbMocks.rows[0] = { ...row, id: "notification-unrelated" };
-    await expect(recordResponsibilityInboxNotificationWithSql(dbMocks.getSql() as unknown as Parameters<typeof recordResponsibilityInboxNotificationWithSql>[0], input)).rejects.toThrow("does not match");
-    expect(dependencyMocks.updateTodayItem).not.toHaveBeenCalled();
-  });
-  it("binds canonical Responsibility actions to the current request and never completes or snoozes Today work", async () => {
-    const row = { ...notificationRow("inbox-a", canonicalActorId), kind: "responsibility_change", source_type: "responsibility_change",
-      source_id: `responsibility:${"a".repeat(64)}`, occurrence_key: `responsibility-notification:${"b".repeat(64)}`, urgency: "update" };
-    for (const action of ["complete", "snooze"] as const) {
-      dbMocks.queryResponses.push([row]);
-      const mutation = notificationMutationFromRequest(new Request("https://example.test/api/notifications/inbox-a", { headers: { "Idempotency-Key": `inbox-${action}` } }),
-        { tenantId: "tenant-a", actorId, role: "operator", source: "session", auth: { userId: authUserId, email: actorId, sessionId: "fixture", tenantName: "Fixture" } }, "inbox-a");
-      await expect(updatePersonalNotification("inbox-a", action, { tenantId: "tenant-a", actorId, requestActorBinding: binding, mutation })).rejects.toThrow("only read and dismiss");
-    }
-    expect(dbMocks.queries[0].params).toEqual(["inbox-a", "tenant-a", canonicalActorId, actorId]);
-    expect(dependencyMocks.updateTodayItem).not.toHaveBeenCalled(); expect(dbMocks.sql).not.toHaveBeenCalled();
   });
   it("returns the first snooze effect without extending it on a lost-response retry", async () => {
     const notification = notificationRow("notification-a", actorId);
@@ -279,7 +251,6 @@ describe("Postgres personal notification owner reads", () => {
       actorId,
       true,
       true,
-      true,
       2,
     ]);
   });
@@ -313,7 +284,6 @@ describe("Postgres personal notification owner reads", () => {
       actorId,
       true,
       true,
-      true,
       5,
     ]);
 
@@ -330,7 +300,6 @@ describe("Postgres personal notification owner reads", () => {
       "tenant-a",
       actorId,
       actorId,
-      true,
       true,
       true,
       5,
@@ -353,7 +322,6 @@ describe("Postgres personal notification owner reads", () => {
       "tenant-a",
       canonicalActorId,
       actorId,
-      true,
       false,
       false,
       60,
@@ -377,7 +345,6 @@ describe("Postgres personal notification owner reads", () => {
       "tenant-a",
       canonicalActorId,
       actorId,
-      true,
       false,
       false,
       60,

@@ -53,7 +53,6 @@ const BUILT_IN_AGENT_SKILL_IDS = Object.freeze({
     "creation.document-studio",
   ],
   scout: ["core.research", "learning.knowledge-synthesis"],
-  meridian: ["core.research", "learning.knowledge-synthesis"],
   forge: [
     "core.builder",
     "engineering.implementation",

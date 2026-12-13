@@ -9469,64 +9469,6 @@ databaseDescribe("Postgres schema integration", () => {
     await expect(verifyMigratedDatabase()).resolves.toEqual(verified);
   });
 
-  test("responsibility drafts keep exact actor RLS, CAS, replay and atomic non-activating evidence", async () => {
-    await ensureDatabaseSchema();
-    const { changeResponsibility, listResponsibilities, readResponsibility, replayResponsibility } = await import("@/lib/responsibilities/store");
-    const { prepareResponsibilityChange, responsibilityId, reviewPreview } = await import("@/lib/responsibilities/state");
-    const { draftFixture, pinsFixture } = await import("@/lib/responsibilities/test-fixtures");
-    const draft = { ...draftFixture, cadence: { ...draftFixture.cadence!, startsAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString() } };
-    const owner = { tenantId: "responsibility-integration", actorId: "actor:22222222-2222-4222-8222-222222222222" };
-    const key = "integration-create";
-    const id = responsibilityId(owner, key);
-    const create = { action: "create" as const, expectedRevision: 0 as const, draft };
-    const pair = await Promise.all([changeResponsibility(owner, id, create, key), changeResponsibility(owner, id, create, key)]);
-    expect(pair.map((item) => item.replayed).sort()).toEqual([false, true]);
-    expect(pair[0].receipt).toEqual(pair[1].receipt);
-    expect(await readResponsibility({ ...owner, actorId: "other-owner" }, id)).toBeUndefined();
-    expect(await listResponsibilities({ ...owner, tenantId: "other-tenant" }, 10)).toEqual({ records: [], hasMore: false });
-    const updates = await Promise.allSettled(["first", "second"].map((purpose) => changeResponsibility(owner, id,
-      { action: "update", expectedRevision: 1, draft: { ...draft, purpose } }, `update-${purpose}`)));
-    expect(updates.filter((value) => value.status === "fulfilled")).toHaveLength(1);
-    expect((updates.find((value) => value.status === "rejected") as PromiseRejectedResult).reason).toMatchObject({ code: "responsibility_revision_conflict" });
-    const current = (await readResponsibility(owner, id))!;
-    expect(current.revision).toBe(2);
-    const replay = await replayResponsibility(owner, id, create, key);
-    expect(replay?.receipt.snapshot.revision).toBe(1);
-    expect(replay?.current.revision).toBe(2);
-    const preview = reviewPreview(current, pinsFixture);
-    const reviewed = await changeResponsibility(owner, id, { action: "review", expectedRevision: 2,
-      draftSha256: preview.draftSha256, reviewSha256: preview.reviewSha256 }, "integration-review", preview);
-    expect(reviewed.current.state).toBe("reviewed");
-    expect(reviewed.receipt).toMatchObject({ authorityEffect: "none", activationSupported: false });
-    expect(await admin`SELECT type, payload FROM omni_events WHERE id = ${reviewed.receipt.id}`).toEqual([
-      expect.objectContaining({ type: "responsibility.draft.reviewed", payload: expect.objectContaining({ authorityEffect: "none", scheduled: false, notificationCreated: false }) }),
-    ]);
-    await expect(admin`UPDATE omni_responsibility_mutations SET action = 'updated' WHERE id = ${reviewed.receipt.id}`).rejects.toMatchObject({ code: "23514" });
-    await expect(admin`DELETE FROM omni_responsibilities WHERE id = ${id}`).rejects.toMatchObject({ code: "23514" });
-    const uncommitted = prepareResponsibilityChange({ owner, id, mutation: { action: "update", expectedRevision: 3, draft }, key: "no-receipt", now: new Date().toISOString(), current: reviewed.current }).current;
-    await expect(admin.begin(async (transaction) => {
-      await transaction`UPDATE omni_responsibilities SET revision = ${uncommitted.revision}, state = ${uncommitted.state},
-        draft_sha256 = ${uncommitted.draftSha256}, snapshot = ${JSON.stringify(uncommitted)}::jsonb, updated_at = ${uncommitted.updatedAt}
-        WHERE id = ${id}`;
-    })).rejects.toMatchObject({ code: "23514" });
-    expect((await readResponsibility(owner, id))?.revision).toBe(3);
-
-    const draftReader = "responsibility_draft_integration_reader";
-    await dropDatabaseRole(admin, draftReader);
-    await admin.unsafe(`CREATE ROLE ${draftReader} NOLOGIN NOSUPERUSER NOBYPASSRLS`);
-    try {
-      await admin.unsafe(`GRANT USAGE ON SCHEMA public TO ${draftReader}`);
-      await admin.unsafe(`GRANT SELECT ON omni_responsibilities, omni_responsibility_mutations TO ${draftReader}`);
-      const readAs = (tenantId: string, actorId: string) => admin.begin(async (transaction) => {
-        await transaction.unsafe(`SET LOCAL ROLE ${draftReader}`);
-        await transaction`SELECT set_config('omni.tenant_id', ${tenantId}, true), set_config('omni.actor_scope_v1', ${JSON.stringify({ version: 1, tenantId, actorIds: [actorId] })}, true)`;
-        return transaction`SELECT id FROM omni_responsibilities WHERE id = ${id}`;
-      });
-      expect(await readAs(owner.tenantId, owner.actorId)).toEqual([{ id }]);
-      expect(await readAs(owner.tenantId, "other-owner")).toEqual([]);
-      expect(await readAs("other-tenant", owner.actorId)).toEqual([]);
-    } finally { await dropDatabaseRole(admin, draftReader); }
-  });
 });
 
 async function dropDatabaseRole(

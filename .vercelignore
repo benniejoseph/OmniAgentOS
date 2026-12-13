@@ -32,5 +32,5 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# Include locally staged, licensed TradingView assets in authorized deployments.
-!public/vendor/tradingview/**
+# Licensed chart files left on a developer machine must never be uploaded.
+public/vendor/tradingview/

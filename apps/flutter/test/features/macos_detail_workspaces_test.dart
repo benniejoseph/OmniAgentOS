@@ -1,6 +1,4 @@
 import 'package:asael/app/theme/macos_app_theme.dart';
-import 'package:asael/features/meetings/meetings_view.dart';
-import 'package:asael/features/meetings/meetings.dart' hide Json;
 import 'package:asael/features/results/macos_result_detail_view.dart';
 import 'package:asael/features/results/results.dart' hide Json;
 import 'package:flutter/material.dart';
@@ -11,31 +9,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
-
-  testWidgets(
-    'meeting workspace keeps decisions, consent, and evidence visible',
-    (tester) async {
-      await _pumpMac(
-        tester,
-        MeetingDetailView(
-          desktop: true,
-          id: 'meeting-1',
-          repository: _MeetingRepository(),
-        ),
-      );
-
-      expect(find.text('Mac release review'), findsWidgets);
-      expect(
-        find.text('Ship the signed candidate after targeted validation.'),
-        findsOneWidget,
-      );
-      expect(find.text('Bennie'), findsOneWidget);
-      expect(find.text('Release checklist'), findsOneWidget);
-      expect(find.text('Participants & consent'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
-  );
 
   testWidgets('result workspace copies output and cancels through repository', (
     tester,
@@ -69,53 +42,6 @@ Future<void> _pumpMac(WidgetTester tester, Widget home) async {
     MaterialApp(theme: MacosAppTheme.light(), home: home),
   );
   await tester.pumpAndSettle();
-}
-
-class _MeetingRepository implements MeetingsRepository {
-  final meeting = Meeting(
-    id: 'meeting-1',
-    title: 'Mac release review',
-    summary: 'Review the signed application candidate and deployment evidence.',
-    status: 'scheduled',
-    startAt: DateTime.utc(2026, 9, 17, 10),
-    endAt: DateTime.utc(2026, 9, 17, 11),
-    timezone: 'Asia/Kolkata',
-    location: 'Asael Studio',
-    accessClass: 'owner_private',
-    revision: 4,
-    participants: const [
-      MeetingParticipant(
-        id: 'person-1',
-        name: 'Bennie',
-        role: 'owner',
-        response: 'accepted',
-        attendeeConsent: 'granted',
-        recordingConsent: 'granted',
-      ),
-    ],
-    decisions: const [
-      MeetingNote(
-        id: 'decision-1',
-        label: 'Ship the signed candidate after targeted validation.',
-      ),
-    ],
-    commitments: const [],
-    followUps: const [],
-    evidence: const [
-      MeetingEvidence(
-        id: 'evidence-1',
-        label: 'Release checklist',
-        kind: 'source_revision',
-        role: 'reference',
-      ),
-    ],
-  );
-
-  @override
-  Future<Meeting> detail(String id) async => meeting;
-
-  @override
-  Future<List<Meeting>> list() async => [meeting];
 }
 
 class _ResultRepository implements ResultsRepository {

@@ -5,8 +5,6 @@ import {
   Inbox,
   Brain,
   Bot,
-  CalendarDays,
-  ChartCandlestick,
   Cable,
   CheckCircle2,
   Database,
@@ -56,20 +54,6 @@ export const appNav: AppNavItem[] = [
     shortLabel: "Capture",
     description: "Save a note or file to your second brain.",
     icon: Inbox,
-  },
-  {
-    href: "/app/meetings",
-    label: "Meetings",
-    shortLabel: "Meetings",
-    description: "Calendar context, participants, consent, media, and follow-through.",
-    icon: CalendarDays,
-  },
-  {
-    href: "/app/markets",
-    label: "Markets",
-    shortLabel: "Markets",
-    description: "Evidence-bound market research, event impact, and ICT analysis.",
-    icon: ChartCandlestick,
   },
   {
     href: "/app/agents",
@@ -124,12 +108,6 @@ export const appNav: AppNavItem[] = [
     label: "Workflows",
     description: "Multi-step jobs that run in the background with retries and approvals.",
     icon: Workflow,
-  },
-  {
-    href: "/app/responsibilities",
-    label: "Follow-ups",
-    description: "Give Asael a bounded outcome to check, with sources, limits, and optional reminders.",
-    icon: CalendarDays,
   },
   {
     href: "/app/watches",
@@ -194,7 +172,7 @@ export const appNavGroups: AppNavGroup[] = [
   {
     label: "More",
     collapsible: true,
-    items: ["/app/capture", "/app/meetings", "/app/responsibilities", "/app/watches", "/app/agents", "/app/markets", "/app/automation"].map(appNavItem),
+    items: ["/app/capture", "/app/watches", "/app/agents", "/app/automation"].map(appNavItem),
   },
   {
     label: "Settings",

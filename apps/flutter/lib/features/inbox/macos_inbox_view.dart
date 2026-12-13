@@ -18,13 +18,11 @@ class MacosInboxView extends StatefulWidget {
     required this.controller,
     this.focusApprovalId,
     this.focusApprovalKind,
-    this.onOpenResponsibility,
   });
 
   final InboxController controller;
   final String? focusApprovalId;
   final String? focusApprovalKind;
-  final ValueChanged<String>? onOpenResponsibility;
 
   @override
   State<MacosInboxView> createState() => _MacosInboxViewState();
@@ -144,7 +142,6 @@ class _MacosInboxViewState extends State<MacosInboxView> {
             inspector: _section == _InboxSection.notifications
                 ? _NotificationInspector(
                     notification: selectedNotification,
-                    onOpenResponsibility: widget.onOpenResponsibility,
                     busy:
                         selectedNotification != null &&
                         widget.controller.updatingNotifications.contains(
@@ -1220,13 +1217,11 @@ class _NotificationInspector extends StatelessWidget {
     required this.notification,
     required this.busy,
     required this.onAction,
-    this.onOpenResponsibility,
   });
 
   final PersonalNotification? notification;
   final bool busy;
   final NotificationActionCallback? onAction;
-  final ValueChanged<String>? onOpenResponsibility;
 
   @override
   Widget build(BuildContext context) {
@@ -1344,15 +1339,6 @@ class _NotificationInspector extends StatelessWidget {
                     ),
               icon: const Icon(Icons.open_in_new),
               label: const Text('View booking details'),
-            ),
-          if (item.responsibilityId != null)
-            OutlinedButton.icon(
-              key: const Key('macos-notification-responsibility'),
-              onPressed: busy || onOpenResponsibility == null
-                  ? null
-                  : () => onOpenResponsibility!(item.responsibilityId!),
-              icon: const Icon(Icons.open_in_new),
-              label: const Text('Open Responsibility'),
             ),
           const SizedBox(height: 4),
           SizedBox(

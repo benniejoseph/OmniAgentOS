@@ -33,12 +33,9 @@ import {
   localComputerStopRequestSchema,
 } from "@/lib/local-computer/contracts";
 import { mobilePushReceiptRequestSchema } from "@/lib/mobile/push-contract";
-import { nativeResponsibilityContractSchemas } from "@/lib/mobile/responsibility-contracts";
 import { nativeAvailabilityWatchContractSchemas } from "@/lib/mobile/availability-watch-contracts";
 import { nativeSelfImprovementSchemas } from "@/lib/self-improvement/app-contracts";
-import { nativeMeetingContractSchemas } from "@/lib/mobile/meeting-contracts";
 import { nativeAgentSkillMutationSchemas } from "@/lib/mobile/agent-skill-mutation-contracts";
-import { nativeMeetingRecordingSchemas } from "@/lib/mobile/meeting-recording-contracts";
 import { nativeKnowledgeCognificationSchemas } from "@/lib/mobile/knowledge-cognification-contracts";
 import { nativeKnowledgeSourceDeletionSchemas } from "@/lib/mobile/knowledge-source-deletion-contracts";
 import { nativeMemoryGraphReadSchemas } from "@/lib/mobile/memory-graph-read-contracts";
@@ -49,12 +46,10 @@ import { relationEpistemicKindSchema } from "@/lib/entities/temporal-claims";
 import { nativeLibraryContractSchemas, nativeLibraryListQueryMetadata } from "@/lib/mobile/library-contracts";
 import { nativeLibraryHistoryContractSchemas } from "@/lib/mobile/library-history-contracts";
 import { entityOptionsContractSchemas, entityOptionsQueryMetadata } from "@/lib/entities/options-contracts";
-import { nativeMarketReadContractSchemas } from "@/lib/mobile/market-contracts";
 import { nativeMemoryMutationSchemas } from "@/lib/mobile/memory-mutation-contracts";
 import { nativeMemoryReconciliationSchemas } from "@/lib/mobile/memory-reconciliation-contracts";
 import { nativeMemoryPromotionSchemas } from "@/lib/mobile/memory-promotion-contracts";
 import { nativePersonalContextConsentSchemas } from "@/lib/mobile/personal-context-consent-contracts";
-import { nativeMeetingCalendarSchemas } from "@/lib/mobile/meeting-calendar-contracts";
 import { nativeGooglePersonalSchemas } from "@/lib/mobile/google-personal-native-contracts";
 import { nativeConnectorSchemas } from "@/lib/mobile/connector-native-contracts";
 import { nativeConnectorCredentialRemovalSchemas } from "@/lib/mobile/connector-credential-removal-contracts";
@@ -79,14 +74,17 @@ import { conversationVoiceTurnsRequestSchema, conversationVoiceTurnsResponseSche
 import { nativeListenSchemas } from "@/lib/capture/listen-contracts";
 
 export const NATIVE_API_CONTRACT_ID = "asael.native-api" as const;
-export const NATIVE_API_CURRENT_VERSION = 65 as const;
+export const NATIVE_API_CURRENT_VERSION = 66 as const;
+// v66 retires Meetings, Markets and Follow-ups: their operations and native
+// write capabilities leave the contract.
 // v65 retires the My work, CSM and Studio surfaces: their operations, the
 // Work search group and the Work companion/open destinations leave the contract.
 // Prior publications and older clients retain their original wire vocabulary.
-export const NATIVE_API_PREVIOUS_VERSION = 64 as const;
+export const NATIVE_API_PREVIOUS_VERSION = 65 as const;
 export const NATIVE_API_SUPPORTED_VERSIONS = [
   NATIVE_API_CURRENT_VERSION,
   NATIVE_API_PREVIOUS_VERSION,
+  64,
   63,
   62,
   61,
@@ -123,6 +121,7 @@ const nativeSupportedVersionsSchema = z.tuple(
     z.literal(NATIVE_API_SUPPORTED_VERSIONS[11]),
     z.literal(NATIVE_API_SUPPORTED_VERSIONS[12]),
     z.literal(NATIVE_API_SUPPORTED_VERSIONS[13]),
+    z.literal(NATIVE_API_SUPPORTED_VERSIONS[14]),
   ] satisfies NativeVersionLiteralSchemas<typeof NATIVE_API_SUPPORTED_VERSIONS>,
 );
 
@@ -2440,12 +2439,9 @@ export const nativeContractSchemas = Object.freeze({
   ...nativeConnectorOpenapiImportSchemas,
   ...nativeConnectorMcpDiscoverySchemas,
   ...nativeConnectorGithubUpgradeSchemas,
-  ...nativeResponsibilityContractSchemas,
   ...nativeAvailabilityWatchContractSchemas,
   ...nativeSelfImprovementSchemas,
-  ...nativeMeetingContractSchemas,
   ...nativeAgentSkillMutationSchemas,
-  ...nativeMeetingRecordingSchemas,
   ...nativeKnowledgeCognificationSchemas,
   ...nativeKnowledgeSourceDeletionSchemas,
   ...nativeMemoryGraphReadSchemas,
@@ -2455,12 +2451,10 @@ export const nativeContractSchemas = Object.freeze({
   ...nativeLibraryContractSchemas,
   ...nativeLibraryHistoryContractSchemas,
   ...entityOptionsContractSchemas,
-  ...nativeMarketReadContractSchemas,
   ...nativeMemoryMutationSchemas,
   ...nativeMemoryReconciliationSchemas,
   ...nativeMemoryPromotionSchemas,
   ...nativePersonalContextConsentSchemas,
-  ...nativeMeetingCalendarSchemas,
   NativeCompanionPreferencesRequest: companionChangeSchema,
   NativeCompanionPreferencesResponse: nativeCompanionPreferencesResponseSchema,
   NativeContentSearchResponse: contentSearchResponseSchema,
@@ -2574,7 +2568,10 @@ const retiredV65OperationIds: ReadonlySet<string> = new Set([
   "csm.role.get", "csm.role.save", "csm.role.sources.link", "csm.role.sources.unlink",
 ]);
 
+const retiredV66Operation = /^(meetings|market|markets|responsibilities)\./;
+
 export function nativeOperationsForVersion(version: number): readonly NativeOperation[] | undefined {
+  if (version === 66) return nativeOperationsForVersion(65)!.filter((entry) => !retiredV66Operation.test(entry.id));
   if (version === 65) return nativeOperationsForVersion(64)!.filter((entry) => !retiredV65OperationIds.has(entry.id)).map((entry) => entry.id === "content.search" ? {
     ...entry, summary: "Search the current account's readable conversation titles, private Memory and Library with independent provider availability.",
     queryParameters: entry.queryParameters?.map((parameter) => parameter.name === "provider"
@@ -2740,7 +2737,7 @@ export function nativeContractDiscovery() {
     previousVersion: NATIVE_API_PREVIOUS_VERSION,
     supportedVersions: [...NATIVE_API_SUPPORTED_VERSIONS] as [
       typeof NATIVE_API_CURRENT_VERSION, typeof NATIVE_API_PREVIOUS_VERSION,
-      63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52,
+      64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52,
     ],
     versions: NATIVE_API_SUPPORTED_VERSIONS.map((version) => ({
       version,

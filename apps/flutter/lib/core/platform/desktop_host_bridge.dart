@@ -362,7 +362,7 @@ class DesktopHostBridge {
   };
 
   static final _workspaceRoute = RegExp(
-    r'^/(?:(talk|today|capture|inbox|knowledge|meetings|results|automation|activity)(/[A-Za-z0-9._~%:-]{1,500})?|results/approval(?::|%3[Aa])[A-Za-z0-9._~%:-]{1,480}\?kind=(tool|workflow|slo_policy)|improvement(?:\?cycle=self_cycle_[a-f0-9]{64})?|watches(?:/watch_[a-f0-9]{48})?|responsibilities(?:/responsibility(?::|%3[Aa])[a-f0-9]{64})?|knowledge\?memory=[A-Za-z0-9._~%:-]{1,240})$',
+    r'^/(?:(talk|today|capture|inbox|knowledge|results|automation|activity)(/[A-Za-z0-9._~%:-]{1,500})?|results/approval(?::|%3[Aa])[A-Za-z0-9._~%:-]{1,480}\?kind=(tool|workflow|slo_policy)|improvement(?:\?cycle=self_cycle_[a-f0-9]{64})?|watches(?:/watch_[a-f0-9]{48})?|knowledge\?memory=[A-Za-z0-9._~%:-]{1,240})$',
   );
 
   static bool isWorkspaceRoute(String route) =>

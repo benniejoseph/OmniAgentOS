@@ -47,19 +47,6 @@ import { installPluginService, listPluginsService, previewCatalogPluginService, 
 import { showUsageSummaryService } from "@/lib/app-services/usage";
 import { startResearchService } from "@/lib/app-services/research";
 import { showPersonalProfileService, updatePersonalProfileService } from "@/lib/app-services/personal-profile";
-import {
-  generateMarketAnalysisVersionService,
-  generateMarketForecastService,
-  listMarketAnalysisVersionsService,
-  listMarketBacktestsService,
-  listMarketResearchBarsService,
-  listMarketForecastJournalService,
-  runMarketBacktestService,
-  scoreDueMarketForecastsService,
-  showMarketResearchOverviewService,
-  showMarketResearchBaselinesService,
-  showMarketResearchFeaturesService,
-} from "@/lib/app-services/market-research";
 import { showMemoryIntelligenceService } from "@/lib/app-services/memory-intelligence";
 import {
   deleteGovernedKnowledgeSourceService,
@@ -89,15 +76,6 @@ import {
   listWorkspaceTemplatesService,
   publishWorkspaceTemplateService,
 } from "@/lib/app-services/workspace-templates";
-import {
-  createMeetingService,
-  listMeetingsService,
-  listMeetingCommitmentsService,
-  proposeMeetingCommitmentService,
-  resolveMeetingCommitmentService,
-  showMeetingService,
-  updateMeetingService,
-} from "@/lib/app-services/meetings";
 import { createAppServiceCaller } from "@/lib/app-services/contracts";
 import type { CanonicalRequestActorBindingV1 } from "@/lib/security/canonical-actor";
 import type { ExecutionScope } from "@/lib/security/execution-scope";
@@ -284,30 +262,12 @@ export async function executeFirstPartyAppTool(input: {
     "app.plugins.uninstall": () => transitionPluginService(caller, { ...input.toolInput, action: "uninstall" } as never),
     "app.integrations.overview.show": () => showTruthfulIntegrationsService(caller, input.toolInput as never),
     "app.sources.coverage.show": () => showSourceCoverageService(caller, input.toolInput as never),
-    "app.market_research.overview.show": () => showMarketResearchOverviewService(caller),
-    "app.market_research.bars.list": () => listMarketResearchBarsService(caller, input.toolInput as never),
-    "app.market_research.features.show": () => showMarketResearchFeaturesService(caller, input.toolInput as never),
-    "app.market_research.analysis.list": () => listMarketAnalysisVersionsService(caller, input.toolInput as never),
-    "app.market_research.analysis.generate": () => generateMarketAnalysisVersionService(caller, input.toolInput as never),
-    "app.market_research.backtests.list": () => listMarketBacktestsService(caller, input.toolInput as never),
-    "app.market_research.backtests.run": () => runMarketBacktestService(caller, input.toolInput as never),
-    "app.market_research.baselines.show": () => showMarketResearchBaselinesService(caller, input.toolInput as never),
-    "app.market_research.journal.list": () => listMarketForecastJournalService(caller, input.toolInput as never),
-    "app.market_research.journal.generate": () => generateMarketForecastService(caller, input.toolInput as never),
-    "app.market_research.journal.score": () => scoreDueMarketForecastsService(caller, input.toolInput as never),
     "app.memory.intelligence.show": () => showMemoryIntelligenceService(caller, input.toolInput as never),
     "app.memory.shared.list": () => listSharedMemoryService(caller, input.toolInput as never),
     "app.memory.shared.write": () => writeSharedMemoryService(caller, input.toolInput as never),
     "app.workspace_templates.list": () => listWorkspaceTemplatesService(caller, input.toolInput as never),
     "app.workspace_templates.publish": () => publishWorkspaceTemplateService(caller, input.toolInput as never),
     "app.workspace_templates.instantiate": () => instantiateWorkspaceTemplateService(caller, input.toolInput as never),
-    "app.meetings.list": () => listMeetingsService(caller, input.toolInput as never),
-    "app.meetings.show": () => showMeetingService(caller, input.toolInput as never),
-    "app.meetings.create": () => createMeetingService(caller, input.toolInput as never),
-    "app.meetings.update": () => updateMeetingService(caller, input.toolInput as never),
-    "app.meetings.commitments.list": () => listMeetingCommitmentsService(caller, input.toolInput as never),
-    "app.meetings.commitments.propose": () => proposeMeetingCommitmentService(caller, input.toolInput as never),
-    "app.meetings.commitments.resolve": () => resolveMeetingCommitmentService(caller, input.toolInput as never),
     "app.projects.list": () => listProjectsService(caller, input.toolInput as never),
     "app.projects.show": () => showProjectInventoryService(caller, input.toolInput as never),
     "app.projects.create": () => createProjectService(caller, input.toolInput as never),

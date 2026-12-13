@@ -127,17 +127,6 @@ export type WorkflowProcedureSnapshotV2 = Readonly<{
 export type WorkflowProcedureSnapshotV3 = Readonly<z.infer<typeof workflowProcedureSnapshotV3Schema>>;
 export type WorkflowProcedureSnapshot = WorkflowProcedureSnapshotV1 | WorkflowProcedureSnapshotV2 | WorkflowProcedureSnapshotV3;
 
-/** Code-defined recipe. Exact owner/work scope and tool input are part of its
- * reviewed snapshot; constructing it neither saves memory nor activates work. */
-export function buildResponsibilityWorkItemProcedure(input: Omit<z.infer<typeof responsibilityBuiltinSourceSchema>, "kind" | "id">): WorkflowProcedureSnapshotV3 {
-  const id = "responsibility.work_item.followthrough.v1" as const;
-  const alias = "Follow this work item";
-  const source = responsibilityBuiltinSourceSchema.parse({ ...input, kind: "responsibility_builtin", id });
-  const body = workflowProcedureSnapshotV3BodySchema.parse({ schemaVersion: 3, id, matchedAlias: alias, aliases: [alias], source,
-    toolBindings: [{ toolId: "app.work_items.show", input: { workspaceId: source.workspaceId, projectId: source.projectId, workItemId: source.workItemId } }] });
-  return freezeSnapshot({ ...body, snapshotSha256: sha256(body) }) as WorkflowProcedureSnapshotV3;
-}
-
 /**
  * Procedures saved as workspace memory, for reviewed schedules only.
  *
