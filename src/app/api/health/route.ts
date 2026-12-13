@@ -4,7 +4,7 @@ import {
   hasDatabaseUrl,
   withDatabaseRequestScope,
 } from "@/lib/db/client";
-import { hasOpenAIKey } from "@/lib/config";
+import { hasGeminiKey, hasOpenAIKey, isGeminiOnlyDeployment } from "@/lib/config";
 import { AsyncTtlCache } from "@/lib/performance/async-ttl-cache";
 
 export const runtime = "nodejs";
@@ -37,6 +37,7 @@ async function GETHandler(request: Request) {
   const dependencies = {
     databaseConfigured: hasDatabaseUrl(),
     openAiConfigured: hasOpenAIKey(),
+    modelProviderConfigured: isGeminiOnlyDeployment() ? hasGeminiKey() : hasOpenAIKey(),
     cronSecretConfigured: Boolean(process.env.CRON_SECRET?.trim()),
   };
 
@@ -66,7 +67,7 @@ async function GETHandler(request: Request) {
     const ms = Date.now() - startedAt;
     const missingProductionDependency =
       production &&
-      (!dependencies.openAiConfigured || !dependencies.cronSecretConfigured);
+      (!dependencies.modelProviderConfigured || !dependencies.cronSecretConfigured);
     if (missingProductionDependency) {
       return Response.json(
         {

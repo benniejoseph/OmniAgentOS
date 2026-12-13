@@ -113,7 +113,7 @@ export type BuildContextPackOptions = {
   usageScope?: AiUsageScope;
   /** External query disclosure is opt-in and provider-specific. */
   embeddingPolicy?: {
-    allowedExternalProviders?: readonly ["openai"] | readonly [];
+    allowedExternalProviders?: readonly ["openai" | "google"] | readonly [];
   };
   /** Hard P4.5 model/task limits for the formatted retrieval context. */
   contextBudget?: ContextBudgetLimits;

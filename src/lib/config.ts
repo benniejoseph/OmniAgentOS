@@ -211,8 +211,30 @@ export function getOpenAIGatewayConfig(): OpenAIGatewayConfig | undefined {
   };
 }
 
+/**
+ * `OMNIAGENT_AI_PROVIDER=google` runs the deployment on Gemini alone: the
+ * deployment's OpenAI key is treated as absent, so no call can use it. A key a
+ * workspace connects in Settings is that workspace's own choice and still works.
+ */
+export function isGeminiOnlyDeployment() {
+  return process.env.OMNIAGENT_AI_PROVIDER?.trim().toLowerCase() === "google";
+}
+
 export function hasOpenAIKey() {
-  return Boolean(process.env.OPENAI_API_KEY?.trim());
+  return !isGeminiOnlyDeployment() && Boolean(process.env.OPENAI_API_KEY?.trim());
+}
+
+export function geminiReasoningModel() {
+  return process.env.GEMINI_REASONING_MODEL?.trim() ||
+    (isGeminiOnlyDeployment() ? "gemini-3.8-flash" : GEMINI_FAST_MODEL);
+}
+
+export function geminiEmbeddingModel() {
+  return process.env.GEMINI_EMBEDDING_MODEL?.trim() || "gemini-embedding-2";
+}
+
+export function geminiSpeechModel() {
+  return process.env.GEMINI_SPEECH_MODEL?.trim() || "gemini-3.8-flash-tts";
 }
 
 export function hasGeminiKey() {

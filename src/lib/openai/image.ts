@@ -1,4 +1,5 @@
 import "server-only";
+import { hasOpenAIKey } from "@/lib/config";
 
 import { recordAiUsageSafely } from "@/lib/usage/ledger";
 import type { AiUsageScope } from "@/lib/usage/types";
@@ -32,7 +33,7 @@ export async function generateOpenAIImage(input: {
   usageScope?: AiUsageScope;
   apiKey?: string;
 }) {
-  const apiKey = input.apiKey?.trim() || process.env.OPENAI_API_KEY?.trim();
+  const apiKey = input.apiKey?.trim() || (hasOpenAIKey() ? process.env.OPENAI_API_KEY?.trim() : undefined);
   const model = input.model.trim();
   if (!apiKey || !model) {
     throw new OpenAIImageGenerationError({

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { arsenalAgents } from "@/lib/agents/arsenal";
-import { SPEECH_MODEL, hasOpenAIKey } from "@/lib/config";
+import { SPEECH_MODEL, hasOpenAIKey, geminiSpeechModel, hasGeminiKey, isGeminiOnlyDeployment } from "@/lib/config";
 import { COMPANION_PERSONALITIES } from "@/lib/companion/personality";
 import { resolveAuthenticatedCompanionLanguageStyle } from "@/lib/companion/language-style-resolver";
 import { withDatabaseRequestScope } from "@/lib/db/client";
@@ -132,11 +132,12 @@ async function POSTHandler(request: Request) {
     actorId: context.actorId,
     scope: "speech_synthesis",
     requiredCapability: "speech",
-    deploymentProvider: "openai",
-    deploymentModel: SPEECH_MODEL,
-    deploymentConfigured: hasOpenAIKey(),
+    ...(isGeminiOnlyDeployment()
+      ? { deploymentProvider: "google" as const, deploymentModel: geminiSpeechModel(), deploymentConfigured: hasGeminiKey() }
+      : { deploymentProvider: "openai" as const, deploymentModel: SPEECH_MODEL, deploymentConfigured: hasOpenAIKey() }),
   });
-  if (!runtimeModel.configured || runtimeModel.provider !== "openai") {
+  const speechProvider = runtimeModel.provider;
+  if (!runtimeModel.configured || (speechProvider !== "openai" && speechProvider !== "google")) {
     return Response.json(
       { error: "Speech synthesis does not have an active model route." },
       { status: 503, headers: privateNoStoreHeaders },
@@ -146,7 +147,7 @@ async function POSTHandler(request: Request) {
     ? await resolveAuthenticatedCompanionLanguageStyle(context, parsed.data.companionPersonality)
     : undefined;
   const profile = versionedVoiceProfile(identity, {
-    provider: runtimeModel.provider,
+    provider: speechProvider,
     model: runtimeModel.model,
   }, languageStyle);
   const correlationId = `voice-speech:${randomUUID()}`;

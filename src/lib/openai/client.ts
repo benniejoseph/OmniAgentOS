@@ -1,9 +1,13 @@
 import OpenAI from "openai";
+import { embedGeminiTexts } from "@/lib/google/ai";
 import type { ResponseFormatTextJSONSchemaConfig } from "openai/resources/responses/responses";
 import {
   AGENT_MODEL,
   EMBEDDING_DIMENSIONS,
   EMBEDDING_MODEL,
+  geminiEmbeddingModel,
+  hasGeminiKey,
+  isGeminiOnlyDeployment,
   getOpenAIGatewayConfig,
   hasOpenAIKey,
 } from "@/lib/config";
@@ -204,8 +208,13 @@ export async function embedTextsWithRuntime(
     actorId: usageScope?.actorId,
     scope: "embeddings",
     requiredCapability: "embeddings",
-    deploymentModel: EMBEDDING_MODEL,
-    deploymentConfigured: hasOpenAIKey(),
+    ...(isGeminiOnlyDeployment()
+      ? {
+          deploymentProvider: "google" as const,
+          deploymentModel: geminiEmbeddingModel(),
+          deploymentConfigured: hasGeminiKey(),
+        }
+      : { deploymentModel: EMBEDDING_MODEL, deploymentConfigured: hasOpenAIKey() }),
   });
   if (!runtimeModel.configured) return null;
   const meteredUsageScope = usageScope
@@ -214,7 +223,28 @@ export async function embedTextsWithRuntime(
 
   const startedAt = Date.now();
   let dispatched = false;
+  const provider = runtimeModel.provider === "google" ? "google" as const : "openai" as const;
   try {
+    if (provider === "google") {
+      const vectors = await runtimeModel.withApiKey(async (apiKey) => {
+        await beforeProvider?.(); abortSignal?.throwIfAborted(); dispatched = true;
+        return embedGeminiTexts({ input, model: runtimeModel.model, dimensions: EMBEDDING_DIMENSIONS, abortSignal, apiKey });
+      });
+      if (meteredUsageScope) {
+        await recordAiUsageSafely({
+          ...meteredUsageScope,
+          status: "completed",
+          provider,
+          model: runtimeModel.model,
+          usage: {},
+          providerCallCount: 1,
+          attemptCount: 1,
+          failedAttemptCount: 0,
+          latencyMs: Date.now() - startedAt,
+        });
+      }
+      return { vectors, provider, model: runtimeModel.model, dimensions: vectors[0]?.length || EMBEDDING_DIMENSIONS };
+    }
     const response = await runtimeModel.withApiKey(async (apiKey) => {
       await beforeProvider?.(); abortSignal?.throwIfAborted(); dispatched = true;
       return getOpenAIClient({ apiKey, correlationId: usageScope?.correlationId }).embeddings.create(
@@ -264,7 +294,7 @@ export async function embedTextsWithRuntime(
       await recordAiUsageSafely({
         ...meteredUsageScope,
         status: "failed",
-        provider: "openai",
+        provider,
         model: runtimeModel.model,
         usage: {},
         providerCallCount: 1,
