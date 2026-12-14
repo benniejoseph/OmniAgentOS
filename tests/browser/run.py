@@ -351,6 +351,16 @@ def scope_until(page, condition, message):
     raise AssertionError(message)
 
 
+def settle_reads(page, fixture):
+    """Wait until the mounted workspace has issued no new fixture read for a while."""
+    seen = [len(fixture.requests), time.monotonic()]
+    def quiet():
+        if len(fixture.requests) != seen[0]:
+            seen[:] = [len(fixture.requests), time.monotonic()]
+        return time.monotonic() - seen[1] >= 1
+    scope_until(page, quiet, "Current-owner reads did not settle")
+
+
 def exercise_scope(browser, origin, credentials, checks):
     fixture = AssistantScopeFixtures(origin)
     atlas = AtlasFixtures(origin)
@@ -485,6 +495,9 @@ def exercise_scope(browser, origin, credentials, checks):
             expect(field).to_have_value("")
             expect(page.get_by_text(label + " A private response", exact=True)).to_be_visible()
             scope_until(page, lambda: rail.is_visible(), "Current-owner conversations were not restored")
+            # The restored conversation is read more than once while it mounts.
+            # Count late follow-ups only after those current-owner reads end.
+            settle_reads(page, fixture)
             reads_before_release = len(fixture.requests)
             fixture.release(hold)
             if label == "Canonical replacement":

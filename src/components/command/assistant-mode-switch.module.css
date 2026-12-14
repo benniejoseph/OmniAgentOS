@@ -1,5 +1,5 @@
-.switch { display: flex; gap: .25rem; padding: 0; margin: 0; border: 0; inline-size: fit-content; max-inline-size: 100%; }
-.choice { position: relative; flex: 1 1 0; min-inline-size: 0; cursor: pointer; }
+.switch { display: flex; flex-wrap: wrap; gap: .25rem; padding: 0; margin: 0; border: 0; inline-size: fit-content; min-inline-size: 0; max-inline-size: 100%; }
+.choice { position: relative; flex: 1 1 0; min-inline-size: min-content; cursor: pointer; }
 .choice input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
 .choice span { display: flex; align-items: center; justify-content: center; gap: .5rem; min-block-size: 2.25rem; padding: .375rem .75rem; border-radius: .5rem; color: var(--muted); font-size: .8125rem; font-weight: 400; transition: color 120ms, background-color 120ms; }
 .choice input:checked + span { background: var(--surface-raised); color: var(--foreground); font-weight: 500; }
