@@ -351,6 +351,16 @@ def scope_until(page, condition, message):
     raise AssertionError(message)
 
 
+def settle_reads(page, fixture):
+    """Wait until the mounted workspace has issued no new fixture read for a while."""
+    seen = [len(fixture.requests), time.monotonic()]
+    def quiet():
+        if len(fixture.requests) != seen[0]:
+            seen[:] = [len(fixture.requests), time.monotonic()]
+        return time.monotonic() - seen[1] >= 1
+    scope_until(page, quiet, "Current-owner reads did not settle")
+
+
 def exercise_scope(browser, origin, credentials, checks):
     fixture = AssistantScopeFixtures(origin)
     atlas = AtlasFixtures(origin)
@@ -485,15 +495,20 @@ def exercise_scope(browser, origin, credentials, checks):
             expect(field).to_have_value("")
             expect(page.get_by_text(label + " A private response", exact=True)).to_be_visible()
             scope_until(page, lambda: rail.is_visible(), "Current-owner conversations were not restored")
+            # The restored conversation is read more than once while it mounts.
+            # Count late follow-ups only after those current-owner reads end.
+            settle_reads(page, fixture)
             reads_before_release = len(fixture.requests)
             fixture.release(hold)
             if label == "Canonical replacement":
                 fixture.release("old-voice")
             page.wait_for_timeout(200)
+            observed = {"oldTextVisible": old_text in page.locator("body").inner_text(), "draft": field.input_value(),
+                        "lateReads": [read["path"] for read in fixture.requests[reads_before_release:]],
+                        "document": page.evaluate("window.__assistantScopeDocument")}
             checks.check("Assistant scope: " + label + " clears prior draft and ignores late private follow-ups",
-                         old_text not in page.locator("body").inner_text()
-                         and field.input_value() == "" and len(fixture.requests) == reads_before_release
-                         and page.evaluate("window.__assistantScopeDocument") == "same-mounted-document")
+                         not observed["oldTextVisible"] and observed["draft"] == "" and not observed["lateReads"]
+                         and observed["document"] == "same-mounted-document", observed)
             session = replacement
         expect(page.get_by_role("button", name="Send follow-up", exact=True)).to_be_disabled()
         checks.check("Assistant scope: viewer cannot send and cleanup produced no effect retry",

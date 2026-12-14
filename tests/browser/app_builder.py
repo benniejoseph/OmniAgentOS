@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from urllib.parse import quote
 from playwright.sync_api import expect, sync_playwright
-from run import Checks, REPO, navigate, preview, select_theme
+from run import Checks, REPO, navigate, preview
 from app_builder_fixtures import BuilderFixtures, PROJECT, ARTIFACT, DEPLOYMENT, RELEASE, UNTRUSTED
 
 
@@ -68,9 +68,12 @@ def exercise(browser, origin, credentials, checks, coarse):
         fixture.value["deployments"].insert(0, older); button(page, "Refresh snapshot").click()
         expect(root(page).get_by_label("Preview deployment record", exact=True)).to_have_value(DEPLOYMENT)
         checks.check(label + ": newer first row cannot replace exact deployment choice", True)
-        button(page, "GitHub").click()
-        expect(root(page).get_by_label("Repository", exact=True)).to_have_value("12345")
-        button(page, "Bind repository").click()
+        button(page, "Connect repository").click()
+        repository = root(page).get_by_label("Repository", exact=True)
+        expect(repository).to_have_value("")
+        expect(button(page, "Connect to this project")).to_be_disabled()
+        repository.select_option("12345")
+        button(page, "Connect to this project").click()
         expect(button(page, "Open repository in workspace")).to_be_enabled(); button(page, "Open repository in workspace").click()
         expect(button(page, "Repository open in workspace")).to_be_disabled()
         root(page).get_by_label("New branch", exact=True).fill("asael/exact-reviewed-app")
@@ -93,8 +96,12 @@ def exercise(browser, origin, credentials, checks, coarse):
         checks.check(label + ": release submits one exact reviewed ID and digest", len(release_call) == 1 and release_call[0]["body"]["releaseId"] == RELEASE and release_call[0]["body"]["releaseDigest"] == "2" * 64)
         root(page).get_by_text("Inspect exact source, verification and release evidence", exact=True).click()
         expect(root(page).get_by_text(re.compile(r"This API does not expose a rollback action"))).to_be_visible()
+        # The coding dialog is modal, so the shell's theme control is out of reach
+        # while it is open. The default "System" preference follows the device.
         for theme in ("light", "dark"):
-            select_theme(page, theme, coarse); checks.snapshot(page, "builder-" + label + "-" + theme, coarse)
+            page.emulate_media(color_scheme=theme)
+            page.wait_for_function("theme=>document.documentElement.dataset.theme===theme", arg=theme)
+            checks.snapshot(page, "builder-" + label + "-" + theme, coarse)
         if coarse:
             page.set_viewport_size({"width": 320, "height": 844}); checks.snapshot(page, "builder-phone-320", coarse)
             page.evaluate("document.documentElement.style.fontSize='200%'"); checks.snapshot(page, "builder-phone-text-200", coarse)

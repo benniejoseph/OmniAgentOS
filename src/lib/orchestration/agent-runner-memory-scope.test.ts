@@ -2533,7 +2533,12 @@ describe("agent memory scope", () => {
       mocks.resolveDirectConversationLanguageStyle.mockResolvedValueOnce({
         version: COMPANION_LANGUAGE_STYLE_VERSION, source: "saved", intensity: "expressive", preferenceRevision: 4,
       });
-      const continuation = await pauseForApproval(request("session"), provider);
+      // Leave a tool round after the approved call: a resume with none left
+      // appends the final-budget notice to the pinned instructions.
+      mocks.agentMaxToolSteps = 2;
+      const value = request("session");
+      value.maxToolSteps = 2;
+      const continuation = await pauseForApproval(value, provider);
       expect(continuation.instructions).toContain("intensity: expressive; preference revision: 4");
       const originalInstructions = continuation.instructions;
       const originalPolicy = JSON.stringify(continuation.toolPolicy);

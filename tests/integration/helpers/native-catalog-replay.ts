@@ -14,6 +14,7 @@ export const post258ReplayMigrations = [
   [264, "20261026150000_self_improvement_cycles.sql"],
   [265, "20261026163000_self_improvement_cycle_budget.sql"],
   [266, "20261028090000_app_builder_verification_profiles.sql"],
+  [267, "20261102090000_assistant_modes.sql"],
 ] as const;
 
 export const post258ReplayTables = [
@@ -55,6 +56,15 @@ async function removeEmptyPost258MigrationsForReplay(sql: postgres.TransactionSq
   expect(verificationCheck).toBeTruthy();
   await sql`ALTER TABLE public.omni_app_builder_verifications DROP CONSTRAINT omni_app_builder_verifications_row_check`;
   await sql.unsafe(`ALTER TABLE public.omni_app_builder_verifications ADD ${verificationCheck!}`);
+
+  // v267 widens the queued prompt modes. Never drop an Assistant mode from a
+  // populated queue to get back to v258.
+  expect(await sql`SELECT count(*)::int AS populated FROM public.omni_prompt_queue_items
+    WHERE mode IN ('chat','cowork','coding')`,
+  "Historical replay must preserve Assistant mode prompts.").toEqual([{ populated: 0 }]);
+  await sql`ALTER TABLE public.omni_prompt_queue_items DROP CONSTRAINT omni_prompt_queue_items_mode_check`;
+  await sql`ALTER TABLE public.omni_prompt_queue_items ADD CONSTRAINT omni_prompt_queue_items_mode_check
+    CHECK (mode IN ('orchestrate', 'research', 'execute', 'learn'))`;
 
   await sql.unsafe(`DROP TABLE ${post258ReplayTables.map((table) => `public.${table}`).join(", ")}`);
   await sql`DROP FUNCTION public.omni_protect_self_improvement_v1(), public.omni_self_improvement_admission_reserved_v1(),

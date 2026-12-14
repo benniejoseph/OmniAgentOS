@@ -72,9 +72,13 @@
 
 /* Assistant header presence keeps home, playback and settings reachable. */
 .presence[data-companion-layout="toolbar"] { inline-size: auto; margin: 0; padding: 0; }
-.presence[data-companion-layout="toolbar"] .summary { min-block-size: 2.25rem; gap: .375rem; }
+.presence[data-companion-layout="toolbar"] .summary { min-block-size: 2.75rem; gap: .375rem; }
 .presence[data-companion-layout="toolbar"] .portrait { inline-size: 24px; block-size: 24px; flex-basis: 24px; }
 .presence[data-companion-layout="toolbar"] .name { letter-spacing: 0; font-weight: 500; }
-.presence[data-companion-layout="toolbar"] .state { display: none; }
+.presence[data-companion-layout="toolbar"] .status { position: relative; }
+/* The header has no room for the status line; keep it announced. */
+.presence[data-companion-layout="toolbar"] .state { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .presence[data-companion-layout="toolbar"] .panel { inset-inline-start: auto; inset-inline-end: 0; }
-@media (pointer: coarse) { .presence[data-companion-layout="toolbar"] .summary { min-block-size: 3rem; } }
+/* The header's compact button size must not shrink the panel's controls. */
+.presence[data-companion-layout="toolbar"] .panel .link { min-block-size: 2.75rem; }
+@media (pointer: coarse) { .presence[data-companion-layout="toolbar"] .summary, .presence[data-companion-layout="toolbar"] .panel .link { min-block-size: 3rem; } }

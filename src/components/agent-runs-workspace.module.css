@@ -26,8 +26,8 @@
 .modeProject select { inline-size: min(13rem, 100%); max-inline-size: 100%; min-block-size: 2.25rem; border: 1px solid transparent; border-radius: .625rem; padding: .375rem .5rem; background: transparent; color: var(--foreground); font-size: .8125rem; }
 .modeProject select:hover { background: var(--surface-raised); }
 @media (max-width: 600px) {
-  .modeActions { margin-inline-start: 0; inline-size: 100%; flex-wrap: nowrap; }
-  .modeProject { flex: 1; }
+  .modeActions { margin-inline-start: 0; inline-size: 100%; }
+  .modeProject { flex: 1 1 6rem; }
   .modeProject select { inline-size: 100%; }
   .modeActions .modeAction { flex-shrink: 0; white-space: nowrap; }
   .modeBar { gap: .25rem; }
@@ -64,6 +64,7 @@
   z-index: 3;
   display: flex;
   flex: 0 0 auto;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: .75rem;
@@ -76,11 +77,12 @@
 /* Keep the canvas's internal z-20 controls below the conversation menu,
    without trapping Voice or other dialogs in a workspace stacking context. */
 .chatShell > section[aria-label="Canonical Conversation lineage canvas"] { isolation: isolate; }
-.chatHeader > :first-child { flex: 1 1 auto; }
+.chatHeader > :first-child { flex: 1 1 8rem; min-inline-size: 0; }
 .chatHeader h2 { color: var(--muted); font-size: .8125rem; font-weight: 500; line-height: 1.5; }
 .headerActions,
 .viewSwitch { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.headerActions { flex: 0 0 auto; gap: .25rem; }
+/* The actions wrap below the title at narrow widths and large text sizes. */
+.headerActions { flex: 0 1 auto; justify-content: flex-end; min-inline-size: 0; max-inline-size: 100%; margin-inline-start: auto; gap: .25rem; }
 .conversationMenu { position: relative; }
 .conversationMenu > summary { display: grid; place-items: center; inline-size: 2.25rem; min-block-size: 2.25rem; border-radius: .625rem; color: var(--muted); cursor: pointer; list-style: none; }
 .conversationMenu > summary::-webkit-details-marker { display: none; }
@@ -189,6 +191,9 @@
 .startingPrompt:hover { background: var(--surface); border-color: var(--line); }
 
 .composerDock { position: relative; flex: 0 0 auto; padding: .5rem; background: var(--background); }
+/* Large text can push the composer past the fixed-height workspace, losing the
+   room the page reserves for the mobile dock. Keep it scrollable above the dock. */
+.composerDock::after { content: ""; position: absolute; inset-block-start: 100%; inset-inline: 0; block-size: var(--app-dock-height, 0rem); pointer-events: none; }
 .composerWidth { inline-size: 100%; max-inline-size: var(--measure-readable); margin-inline: auto; }
 .composer {
   position: relative;

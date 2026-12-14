@@ -20,7 +20,7 @@ from run import Checks, REPO, navigate, preview, select_theme
 ROOT = '[data-testid="companion-presence"]'
 COMMAND = f"/app/command?thread={THREAD_ID}&run={RUN_ID}"
 EMPTY_COMMAND = f"/app/command?thread={HOME_ID}"
-GREETING = ATLAS_ROOT + "available-"
+IDLE_PORTRAIT = ATLAS_ROOT + "available-"
 
 
 def presence(page):
@@ -40,8 +40,18 @@ def ready(page, state="completed", label="Completed"):
     expect(root).to_be_visible(timeout=30_000)
     expect(root).to_have_attribute("data-companion-preferences", "ready")
     expect(root).to_have_attribute("data-companion-state", state)
-    expect(root.get_by_text(label, exact=True)).to_be_visible()
+    expect_status(root, label)
     return root
+
+
+def expect_status(root, label):
+    status = root.get_by_text(label, exact=True)
+    if root.get_attribute("data-companion-layout") == "toolbar":
+        # The Assistant header keeps the status for assistive technology only.
+        expect(status).to_be_attached()
+        expect(root.locator("summary").first).to_contain_text(label)
+    else:
+        expect(status).to_be_visible()
 
 
 def open_details(page):
@@ -57,32 +67,23 @@ def home(page):
     return open_details(page).get_by_role("button", name="Home conversation", exact=True)
 
 
-def snapshot(page, checks, name, coarse, greeting=False):
-    root = presence(page) if greeting else open_details(page)
-    if greeting and root.locator("details").first.evaluate("el=>el.open"):
-        root.locator("summary").first.click()
+def snapshot(page, checks, name, coarse):
+    root = open_details(page)
     page.evaluate("()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
     root.scroll_into_view_if_needed()
-    geometry = root.evaluate("""(el,greeting) => { const slot=el.querySelector('summary > span[aria-hidden="true"]').getBoundingClientRect();const image=el.querySelector('img');const imageBox=image?.getBoundingClientRect(); return {
+    geometry = root.evaluate("""el => { const slot=el.querySelector('summary > span[aria-hidden="true"]').getBoundingClientRect();const image=el.querySelector('img');const imageBox=image?.getBoundingClientRect(); return {
       viewport:innerWidth,document:document.documentElement.scrollWidth,client:el.clientWidth,scroll:el.scrollWidth,
       portraitWidth:slot.width,portraitHeight:slot.height,portraitLeft:slot.left,
       imageSource:image?new URL(image.currentSrc||image.src,location.href).pathname:null,
       sameOrigin:image?new URL(image.currentSrc||image.src,location.href).origin===location.origin:false,
       naturalWidth:image?.naturalWidth,naturalHeight:image?.naturalHeight,
       imageWidth:imageBox?.width,imageHeight:imageBox?.height,imageLeft:imageBox?.left,
-      targets:[...el.querySelectorAll(greeting?'summary':'button,a,summary')].map(el=>el.getBoundingClientRect().height)}; }""", greeting)
-    if greeting:
-        expect(root).to_have_attribute("data-companion-layout", "greeting")
-        expect(root).to_have_attribute("data-companion-artwork", "lottie")
-        checks.check(name + ": bounded72px same-origin greeting vector", geometry["imageSource"].startswith(GREETING) and geometry["sameOrigin"] and
-                     geometry["naturalWidth"] == 256 and geometry["naturalHeight"] == 256 and
-                     geometry["portraitHeight"] == 72 and geometry["portraitWidth"] >= 72 and
-                     geometry["imageWidth"] == 72 and geometry["imageHeight"] == 72 and
-                     abs(geometry["imageLeft"] - geometry["portraitLeft"] - (geometry["portraitWidth"] - 72) / 2) <= 1, geometry)
-    else:
-        checks.check(name + ": stable36px portrait", geometry["portraitWidth"] == 36 and geometry["portraitHeight"] == 36, geometry)
+      targets:[...el.querySelectorAll('button,a,summary')].map(el=>({name:el.textContent.trim(),height:el.getBoundingClientRect().height}))}; }""")
+    size = 24 if root.get_attribute("data-companion-layout") == "toolbar" else 36
+    checks.check(name + f": stable{size}px portrait", geometry["portraitWidth"] == size and geometry["portraitHeight"] == size, geometry)
     checks.check(name + ": no horizontal overflow", geometry["document"] <= geometry["viewport"] + 1 and geometry["scroll"] <= geometry["client"] + 1, geometry)
-    checks.check(name + ": control target floor", all(size >= (48 if coarse else 44) - 1 for size in geometry["targets"]))
+    short = [target for target in geometry["targets"] if target["height"] < (48 if coarse else 44) - 1]
+    checks.check(name + ": control target floor", not short, short)
     checks.check(name + ": no animation or Lottie runtime admitted", root.locator("[data-atlas-lottie] svg").count() == 0 and root.evaluate("el=>[el,...el.querySelectorAll('*')].every(node=>getComputedStyle(node).animationName==='none')"))
     page.screenshot(path=str(checks.output / (name + ".png")), full_page=False)
     page.add_script_tag(path=str(checks.axe))
@@ -99,18 +100,27 @@ def greeting_views(page, origin, fixture, checks, label, coarse):
     fixture.asset_failure = False
     navigate(page, origin, EMPTY_COMMAND)
     root = ready(page, "available", "Available")
-    expect(page.get_by_role("heading", name="What are we working on?", exact=True)).to_be_visible()
+    expect(page.get_by_role("heading", name="What shall we get done?", exact=True)).to_be_visible()
     expect(root.locator("code")).to_have_count(0)
     draft = page.locator('textarea[role="combobox"]')
     draft.fill("")
     page.wait_for_function("selector=>document.querySelector(selector+' img')?.naturalHeight===256", arg=ROOT)
+    # An empty conversation keeps the same header toolbar as a populated one.
+    expect(root).to_have_attribute("data-companion-layout", "toolbar")
+    expect(root).to_have_attribute("data-companion-artwork", "lottie")
+    idle = root.locator("img").evaluate("el=>{const url=new URL(el.currentSrc||el.src,location.href);return {path:url.pathname,sameOrigin:url.origin===location.origin}}")
+    checks.check(label + ": empty conversation shows the same-origin idle vector", idle["sameOrigin"] and idle["path"].startswith(IDLE_PORTRAIT), idle)
     for theme in ("light", "dark"):
         select_theme(page, theme, coarse)
-        snapshot(page, checks, f"presence-{label}-greeting-{theme}", coarse, greeting=True)
+        snapshot(page, checks, f"presence-{label}-empty-{theme}", coarse)
+    page.keyboard.press("Escape")
+    if root.locator("details").first.evaluate("el=>el.open"):
+        root.locator("summary").first.click()
     if coarse:
         page.set_viewport_size({"width": 320, "height": 844})
         page.evaluate("document.documentElement.style.fontSize='200%'")
-        snapshot(page, checks, "presence-greeting-320-text-200", True, greeting=True)
+        snapshot(page, checks, "presence-empty-320-text-200", True)
+        root.locator("summary").first.click()
         draft.click()
         draft.fill("Local unsent greeting draft. Keep this message editable while reviewing composer options.")
         draft_width = draft.evaluate("""el=>{const box=el.getBoundingClientRect();const style=getComputedStyle(el);const composer=el.closest('section[aria-labelledby="command-composer-title"]');const scrollport=composer.getBoundingClientRect();const dock=document.querySelector('nav[aria-label="Everyday workspace navigation"]').getBoundingClientRect();return {width:box.width,composerWidth:composer.clientWidth,textWidth:el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),fontSize:parseFloat(style.fontSize),lineHeight:parseFloat(style.lineHeight),visibleHeight:Math.min(box.bottom,scrollport.bottom,dock.top,innerHeight)-Math.max(box.top,scrollport.top,0),horizontalOverflow:el.scrollWidth>el.clientWidth+1}}""")
@@ -139,17 +149,17 @@ def greeting_views(page, origin, fixture, checks, label, coarse):
     fixture.preferences = preferences(visible=False)
     navigate(page, origin, EMPTY_COMMAND)
     root = ready(page, "available", "Available")
-    expect(root).to_have_attribute("data-companion-layout", "greeting")
+    expect(root).to_have_attribute("data-companion-layout", "toolbar")
     expect(root).to_have_attribute("data-companion-portrait", "hidden")
     expect(root.locator("img")).to_have_count(0)
-    checks.check(label + ": hidden character preserves the empty idle greeting and composer", draft.is_visible())
+    checks.check(label + ": hidden character preserves the empty idle conversation and composer", draft.is_visible())
 
     fixture.preferences = preferences()
     missing = []
     def missing_greeting(route):
         missing.append(route.request.url)
         route.fulfill(status=404, content_type="text/plain", body="Synthetic greeting unavailable")
-    greeting_pattern = re.compile(re.escape(origin + GREETING) + r"(light|dark)\.svg\?v=[A-Za-z0-9-]+$")
+    greeting_pattern = re.compile(re.escape(origin + IDLE_PORTRAIT) + r"(light|dark)\.svg\?v=[A-Za-z0-9-]+$")
     page.route(greeting_pattern, missing_greeting)
     try:
         navigate(page, origin, EMPTY_COMMAND)
@@ -159,17 +169,17 @@ def greeting_views(page, origin, fixture, checks, label, coarse):
         open_details(page)
         expect(root.get_by_text("Portrait unavailable.", exact=True)).to_be_visible()
         expect(draft).to_be_visible()
-        checks.check(label + ": missing greeting vector retains idle status and editable composer", bool(missing) and root.locator("img").count() == 0)
+        checks.check(label + ": missing idle vector retains idle status and editable composer", bool(missing) and root.locator("img").count() == 0)
         page.screenshot(path=str(checks.output / f"presence-{label}-greeting-unavailable.png"), full_page=False)
     finally:
         page.unroute(greeting_pattern, missing_greeting)
     navigate(page, origin, COMMAND)
     root = ready(page)
-    expect(root).to_have_attribute("data-companion-layout", "compact")
+    expect(root).to_have_attribute("data-companion-layout", "toolbar")
     expect(root).to_have_attribute("data-companion-artwork", "lottie")
     page.wait_for_function("""selector=>{const image=document.querySelector(selector+' img');return image?.naturalWidth===256 &&
       new URL(image.currentSrc||image.src,location.href).pathname.startsWith('/companion/atlas-lottie/completed-');}""", arg=ROOT)
-    checks.check(label + ": populated verified conversation returns to the compact portrait", True)
+    checks.check(label + ": populated verified conversation returns to the header portrait", True)
 
 
 def home_adoption(page, origin, fixture, checks, label):
@@ -288,7 +298,7 @@ def exercise(browser, origin, credentials, checks, coarse):
         expect(root).to_have_attribute("data-companion-portrait", "visible")
         expect(root.locator("[data-atlas-lottie] svg")).to_have_count(0)
         checks.check(label + ": hidden document admits no animation reads", not fixture.assets.clip_requests())
-        expect(root.get_by_text("Completed", exact=True)).to_be_visible()
+        expect_status(root, "Completed")
         expect(home(page)).to_be_enabled()
         page.evaluate("window.__presenceVisibility='visible';document.dispatchEvent(new Event('visibilitychange'))")
         expect(root).to_have_attribute("data-companion-portrait", "visible")
