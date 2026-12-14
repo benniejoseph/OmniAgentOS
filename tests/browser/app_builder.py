@@ -68,7 +68,7 @@ def exercise(browser, origin, credentials, checks, coarse):
         fixture.value["deployments"].insert(0, older); button(page, "Refresh snapshot").click()
         expect(root(page).get_by_label("Preview deployment record", exact=True)).to_have_value(DEPLOYMENT)
         checks.check(label + ": newer first row cannot replace exact deployment choice", True)
-        button(page, "GitHub").click()
+        button(page, "Connect repository").click()
         expect(root(page).get_by_label("Repository", exact=True)).to_have_value("12345")
         button(page, "Bind repository").click()
         expect(button(page, "Open repository in workspace")).to_be_enabled(); button(page, "Open repository in workspace").click()

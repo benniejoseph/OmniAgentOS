@@ -174,7 +174,9 @@ describe("Mission collection route", () => {
           version: "p11.4-work-item-surface:1",
           assignment: { authority: "canonical_work_item_v1", agents: [] },
           artifacts: { authority: "canonical_work_item_v1", count: 0 },
-          execution: { authority: "governed_workflow_v1", availability: "not_started" },
+          // A mission root has no executor of its own, so it cannot claim
+          // that no child work has started.
+          execution: { authority: "governed_workflow_v1", availability: "unavailable" },
           cost: { authority: "ai_usage_ledger_v1", state: "not_recorded" },
         },
       }],

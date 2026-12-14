@@ -46,8 +46,10 @@ const EXPIRES_ON = "2026-12-28";
 // required 30-day zero-request evidence is not available, so preserve explicit
 // retirement responses pending the next evidence review. This does not claim
 // the exit metrics passed; see docs/audits/2026-10-26-retired-boundary-review.md.
-const RETIRED_ROUTES_REVIEWED_ON = "2026-10-26";
-const RETIRED_ROUTES_EXPIRE_ON = "2026-11-25";
+// Reviewed again on 2026-12-14, after the 2026-11-25 expiry: the request
+// evidence is still missing. See docs/audits/2026-12-14-retired-boundary-review.md.
+const RETIRED_ROUTES_REVIEWED_ON = "2026-12-14";
+const RETIRED_ROUTES_EXPIRE_ON = "2027-01-25";
 
 export const COMPLEXITY_REGISTRY: readonly ComplexityEntry[] = Object.freeze((
   [
@@ -345,6 +347,18 @@ export const COMPLEXITY_REGISTRY: readonly ComplexityEntry[] = Object.freeze((
       reviewedOn: RETIRED_ROUTES_REVIEWED_ON,
       expiresOn: RETIRED_ROUTES_EXPIRE_ON,
       paths: ["src/app/api/system/migrations/route.ts"],
+    },
+    {
+      id: "assistant-mode-compatibility",
+      kind: "legacy",
+      owner: "orchestration",
+      summary:
+        "Native clients older than version 63 are shown legacy agent mode names in run events, and cannot queue a prompt pinned to an Assistant mode.",
+      exitMetric:
+        "No request from a native client older than version 63 in 30 days and the minimum supported native build is 63 or later; then delete the projection and the upgrade check.",
+      reviewedOn: "2026-12-14",
+      expiresOn: "2027-03-14",
+      paths: ["src/lib/mobile/assistant-mode-compatibility.ts"],
     },
   ] satisfies ComplexityEntry[]
 ).map((entry) => Object.freeze(entry)));

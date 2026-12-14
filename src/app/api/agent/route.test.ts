@@ -681,6 +681,8 @@ describe("agent intent clarification", () => {
       threadId: "thread-a",
       role: "user",
       content: "Delete the old project",
+      mode: "orchestrate",
+      actorId: context.actorId,
     });
     expect(routeMocks.appendThreadTurn).toHaveBeenNthCalledWith(2, {
       id: expect.any(String),
@@ -1465,6 +1467,7 @@ describe("agent semantic intent routing", () => {
       macContext,
       runRequest.runId,
       "local_macos",
+      undefined,
     );
     expect(routeMocks.resolveLoopV2ReadOnlyCanaryEnrollment).not.toHaveBeenCalled();
     expect(routeMocks.resolveLoopV2ModelTextEnrollment).not.toHaveBeenCalled();

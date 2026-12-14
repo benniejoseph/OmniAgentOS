@@ -40,8 +40,18 @@ def ready(page, state="completed", label="Completed"):
     expect(root).to_be_visible(timeout=30_000)
     expect(root).to_have_attribute("data-companion-preferences", "ready")
     expect(root).to_have_attribute("data-companion-state", state)
-    expect(root.get_by_text(label, exact=True)).to_be_visible()
+    expect_status(root, label)
     return root
+
+
+def expect_status(root, label):
+    status = root.get_by_text(label, exact=True)
+    if root.get_attribute("data-companion-layout") == "toolbar":
+        # The Assistant header keeps the status for assistive technology only.
+        expect(status).to_be_attached()
+        expect(root.locator("summary").first).to_contain_text(label)
+    else:
+        expect(status).to_be_visible()
 
 
 def open_details(page):
@@ -80,7 +90,8 @@ def snapshot(page, checks, name, coarse, greeting=False):
                      geometry["imageWidth"] == 72 and geometry["imageHeight"] == 72 and
                      abs(geometry["imageLeft"] - geometry["portraitLeft"] - (geometry["portraitWidth"] - 72) / 2) <= 1, geometry)
     else:
-        checks.check(name + ": stable36px portrait", geometry["portraitWidth"] == 36 and geometry["portraitHeight"] == 36, geometry)
+        size = 24 if root.get_attribute("data-companion-layout") == "toolbar" else 36
+        checks.check(name + f": stable{size}px portrait", geometry["portraitWidth"] == size and geometry["portraitHeight"] == size, geometry)
     checks.check(name + ": no horizontal overflow", geometry["document"] <= geometry["viewport"] + 1 and geometry["scroll"] <= geometry["client"] + 1, geometry)
     checks.check(name + ": control target floor", all(size >= (48 if coarse else 44) - 1 for size in geometry["targets"]))
     checks.check(name + ": no animation or Lottie runtime admitted", root.locator("[data-atlas-lottie] svg").count() == 0 and root.evaluate("el=>[el,...el.querySelectorAll('*')].every(node=>getComputedStyle(node).animationName==='none')"))
@@ -165,11 +176,11 @@ def greeting_views(page, origin, fixture, checks, label, coarse):
         page.unroute(greeting_pattern, missing_greeting)
     navigate(page, origin, COMMAND)
     root = ready(page)
-    expect(root).to_have_attribute("data-companion-layout", "compact")
+    expect(root).to_have_attribute("data-companion-layout", "toolbar")
     expect(root).to_have_attribute("data-companion-artwork", "lottie")
     page.wait_for_function("""selector=>{const image=document.querySelector(selector+' img');return image?.naturalWidth===256 &&
       new URL(image.currentSrc||image.src,location.href).pathname.startsWith('/companion/atlas-lottie/completed-');}""", arg=ROOT)
-    checks.check(label + ": populated verified conversation returns to the compact portrait", True)
+    checks.check(label + ": populated verified conversation returns to the header portrait", True)
 
 
 def home_adoption(page, origin, fixture, checks, label):
@@ -288,7 +299,7 @@ def exercise(browser, origin, credentials, checks, coarse):
         expect(root).to_have_attribute("data-companion-portrait", "visible")
         expect(root.locator("[data-atlas-lottie] svg")).to_have_count(0)
         checks.check(label + ": hidden document admits no animation reads", not fixture.assets.clip_requests())
-        expect(root.get_by_text("Completed", exact=True)).to_be_visible()
+        expect_status(root, "Completed")
         expect(home(page)).to_be_enabled()
         page.evaluate("window.__presenceVisibility='visible';document.dispatchEvent(new Event('visibilitychange'))")
         expect(root).to_have_attribute("data-companion-portrait", "visible")
