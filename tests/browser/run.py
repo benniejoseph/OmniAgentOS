@@ -490,10 +490,12 @@ def exercise_scope(browser, origin, credentials, checks):
             if label == "Canonical replacement":
                 fixture.release("old-voice")
             page.wait_for_timeout(200)
+            observed = {"oldTextVisible": old_text in page.locator("body").inner_text(), "draft": field.input_value(),
+                        "lateReads": [read["path"] for read in fixture.requests[reads_before_release:]],
+                        "document": page.evaluate("window.__assistantScopeDocument")}
             checks.check("Assistant scope: " + label + " clears prior draft and ignores late private follow-ups",
-                         old_text not in page.locator("body").inner_text()
-                         and field.input_value() == "" and len(fixture.requests) == reads_before_release
-                         and page.evaluate("window.__assistantScopeDocument") == "same-mounted-document")
+                         not observed["oldTextVisible"] and observed["draft"] == "" and not observed["lateReads"]
+                         and observed["document"] == "same-mounted-document", observed)
             session = replacement
         expect(page.get_by_role("button", name="Send follow-up", exact=True)).to_be_disabled()
         checks.check("Assistant scope: viewer cannot send and cleanup produced no effect retry",

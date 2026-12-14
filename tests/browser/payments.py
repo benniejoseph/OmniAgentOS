@@ -81,9 +81,13 @@ def wait_for_theme_colors(page, coarse):
     # Require the audited subtree's actual colors on consecutive frames;
     # axe still runs once with its full contrast check after readiness.
     theme = page.locator("html").get_attribute("data-theme")
-    palette = {"light": ["rgb(36, 35, 33)", "rgb(105, 100, 94)", "rgb(255, 255, 255)", "rgb(250, 249, 246)"],
-               "dark": ["rgb(244, 241, 234)", "rgb(184, 179, 170)", "rgb(34, 35, 37)", "rgb(25, 26, 27)"]}[theme]
-    page.wait_for_function("""async({theme,coarse,palette})=>{
+    # text, muted, sidebar, page and mobile dock colors from globals.css.
+    palette = {"light": ["rgb(30, 41, 59)", "rgb(83, 102, 110)", "rgb(238, 242, 243)", "rgb(245, 247, 248)", "rgb(255, 255, 255)"],
+               "dark": ["rgb(236, 243, 242)", "rgb(176, 193, 195)", "rgb(20, 30, 32)", "rgb(17, 23, 25)", "rgb(24, 34, 37)"]}[theme]
+    # The predicate stays synchronous: a returned promise counts as truthy and
+    # would end the wait before the colors changed.
+    page.evaluate("delete window.__themeReadyFrames")
+    page.wait_for_function("""({theme,coarse,palette})=>{
       const ready=()=>{
         const surface=document.querySelector(coarse?'nav[aria-label="Everyday workspace navigation"]':'#desktop-workspace-navigation');
         const navigation=coarse?surface:surface?.querySelector('nav[aria-label="Application navigation"]');
@@ -97,15 +101,14 @@ def wait_for_theme_colors(page, coarse):
         const support=workspace?.querySelectorAll(':scope > header > p,dt,#signer-registration-reason');
         return document.documentElement.dataset.theme===theme && surface && muted && selected && workspace &&
           getComputedStyle(document.body).color===palette[0] && getComputedStyle(selected).color===controlColor &&
-          getComputedStyle(muted).color===palette[1] && getComputedStyle(surface).backgroundColor===palette[coarse?3:2] &&
+          getComputedStyle(muted).color===palette[1] && getComputedStyle(surface).backgroundColor===palette[coarse?4:2] &&
           getComputedStyle(workspace).color===palette[0] && getComputedStyle(workspace).backgroundColor===palette[3] &&
           text.length>0 && [...text].every(el=>getComputedStyle(el).color===palette[0]) &&
           support.length>0 && [...support].every(el=>getComputedStyle(el).color===palette[1]);
       };
-      if(!ready()) return false;
-      await new Promise(resolve=>requestAnimationFrame(resolve));
-      return ready();
-    }""", arg={"theme": theme, "coarse": coarse, "palette": palette}, timeout=10_000)
+      window.__themeReadyFrames=ready()?(window.__themeReadyFrames||0)+1:0;
+      return window.__themeReadyFrames>=2;
+    }""", arg={"theme": theme, "coarse": coarse, "palette": palette}, polling="raf", timeout=10_000)
 
 
 def capture(page, checks, name, coarse, target=None, axe=True):
