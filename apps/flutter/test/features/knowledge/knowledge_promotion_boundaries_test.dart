@@ -134,9 +134,14 @@ void main() {
         if (phone) {
           await openMemoryTool(tester, 'Promote knowledge');
         } else {
-          final entry = find.text('Promotions');
-          await tester.ensureVisible(entry);
+          final more = find.byKey(const Key('macos-knowledge-more-views'));
+          await tester.ensureVisible(more);
           await tester.pumpAndSettle();
+          await tester.tap(more);
+          await tester.pumpAndSettle();
+          final entry = find.byKey(
+            const Key('macos-knowledge-view-promotions'),
+          );
           expect(entry.hitTestable(), findsOneWidget);
           await tester.tap(entry);
           await tester.pumpAndSettle();

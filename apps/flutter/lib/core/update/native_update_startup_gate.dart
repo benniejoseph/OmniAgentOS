@@ -62,7 +62,18 @@ class NativeUpdateStartupGate extends ChangeNotifier {
   }
 }
 
-final nativeUpdateStartupGate = NativeUpdateStartupGate();
+/// The process-wide gate. A provider container disposes the notifier it
+/// serves, which would leave this shared instance unusable for the next
+/// container (a new app mount or test), so the shared one only stops its timer.
+class _ProcessStartupGate extends NativeUpdateStartupGate {
+  @override
+  // ignore: must_call_super
+  void dispose() {
+    _timer?.cancel();
+  }
+}
+
+final NativeUpdateStartupGate nativeUpdateStartupGate = _ProcessStartupGate();
 
 /// A bounded handoff stops new claims before idle is acknowledged. It never
 /// changes the user's enabled preference and expires if the installer vanishes.

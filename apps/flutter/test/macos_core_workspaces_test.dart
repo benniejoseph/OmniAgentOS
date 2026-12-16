@@ -61,8 +61,8 @@ void main() {
       );
 
       final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
-      expect((scaffold.appBar! as AppBar).toolbarHeight, 56);
-      expect(find.text('Assistant'), findsOneWidget);
+      expect((scaffold.appBar! as AppBar).toolbarHeight, 46);
+      expect(find.text('New conversation'), findsOneWidget);
       expect(find.text('Use a team'), findsNothing);
       final options = find.byKey(const ValueKey('talk-composer-options'));
       expect(options.hitTestable(), findsOneWidget);
@@ -74,6 +74,8 @@ void main() {
         find.byTooltip('Conversation actions').hitTestable(),
         findsOneWidget,
       );
+      await tester.tap(find.byTooltip('Conversation actions'));
+      await tester.pumpAndSettle();
       expect(find.text('What Asael is doing'), findsOneWidget);
       expect(tester.takeException(), isNull);
       debugDefaultTargetPlatformOverride = null;
