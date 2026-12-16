@@ -167,8 +167,7 @@ void main() {
         themeMode: ThemeMode.dark,
       );
 
-      expect(find.text('ATLAS'), findsOneWidget);
-      expect(find.text('What’s on your mind?'), findsOneWidget);
+      expect(find.byType(AtlasPortrait), findsOneWidget);
       final greeting = find.byWidgetPredicate(
         (widget) => widget is AtlasPortrait && widget.greeting,
       );

@@ -1,3 +1,4 @@
+import 'package:asael/core/config/app_config.dart';
 import 'package:asael/core/platform/desktop_host_bridge.dart';
 import 'package:asael/core/update/native_update_handshake.dart';
 import 'package:asael/core/update/native_update_protocol.dart';
@@ -58,8 +59,8 @@ Map<String, Object?> _request(
   'expected': {
     'sourceRevision': improvementHex('a', 40),
     'sourceSnapshotSha256': improvementHex('b'),
-    'version': '1.40.0',
-    'build': 116,
+    'version': AppConfig.appVersion,
+    'build': AppConfig.appBuildNumber,
     'ownerSha256': owner,
     ...patch,
   },
@@ -119,6 +120,8 @@ Future<void> _mount(
 }
 
 void main() {
+  setUp(() => nativeUpdateSnapshotOverride = improvementHex('b'));
+  tearDown(() => nativeUpdateSnapshotOverride = null);
   TestWidgetsFlutterBinding.ensureInitialized();
   test('closed request rejects paths, invalid provenance and actions', () {
     final valid = _request(improvementHex('c'));

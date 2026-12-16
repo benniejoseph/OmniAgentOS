@@ -212,7 +212,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Personal recall'));
+      await tester.tap(find.byKey(const Key('macos-knowledge-more-views')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('macos-knowledge-view-recall')));
       await tester.pumpAndSettle();
       expect(find.text(consentText), findsOneWidget);
       expect(

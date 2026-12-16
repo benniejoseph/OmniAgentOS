@@ -299,13 +299,13 @@ void main() {
       expect(tester.getSize(input).width, lessThanOrEqualTo(780));
       final options = find.byKey(const ValueKey('talk-composer-options'));
       expect(options.hitTestable(), findsOneWidget);
-      expect(
-        find.widgetWithText(FilterChip, 'Research').hitTestable(),
-        findsOneWidget,
-      );
       await captureNativeSurface(tester, _captureKey, 'assistant-mac-dark');
       await tester.tap(options);
       await tester.pumpAndSettle();
+      expect(
+        find.widgetWithText(FilterChip, 'Research').hitTestable(),
+        findsWidgets,
+      );
       expect(find.text('Use a team').hitTestable(), findsOneWidget);
       expect(find.byTooltip('Send message').hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);

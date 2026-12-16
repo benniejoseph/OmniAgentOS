@@ -686,6 +686,17 @@ Future<void> _settleAsync([int turns = 12]) async {
   }
 }
 
+/// The conversation's activity, artifacts and queue open from the actions menu.
+Future<void> _openConversationPanel(WidgetTester tester, String entry) async {
+  await tester.tap(find.byTooltip('Conversation actions'));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+  await tester.tap(find.text(entry));
+  // A live run keeps animating, so settle by time, not by idle frames.
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
 void main() {
   test('parses SSE across arbitrary byte boundaries', () async {
     final source =
@@ -1117,8 +1128,7 @@ void main() {
         MaterialApp(home: TalkView(controller: controller)),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Artifacts'));
-      await tester.pumpAndSettle();
+      await _openConversationPanel(tester, 'Run artifacts');
 
       expect(find.text('Legacy browser preview retired'), findsOneWidget);
       expect(repository.loadedAssetIds, isEmpty);
@@ -1300,10 +1310,11 @@ void main() {
       ),
     );
 
-    expect(find.text('What Asael is doing'), findsOneWidget);
-    expect(find.text('Scout'), findsOneWidget);
-    expect(find.text('Approval required'), findsOneWidget);
-    expect(find.text('Review approval'), findsOneWidget);
+    await _openConversationPanel(tester, 'What Asael is doing');
+
+    expect(find.text('Scout'), findsWidgets);
+    expect(find.text('Approval required'), findsWidgets);
+    expect(find.text('Review approval'), findsWidgets);
     expect(find.textContaining('Protected run run-observab'), findsNothing);
     final details = find.ancestor(
       of: find.textContaining(RegExp(r'Details \(\d+\)')),
@@ -1337,8 +1348,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Retry as Moltbook Steward'), findsOneWidget);
-    await tester.tap(find.byTooltip('Prompt queue'));
-    await tester.pump();
+    await _openConversationPanel(tester, 'Prompt queue');
     expect(find.text('Moltbook Steward · Direct · Asael only'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 

@@ -324,7 +324,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(
-        find.text('Moltbook Steward · Options and context').hitTestable(),
+        find.text('Moltbook Steward · Settings').hitTestable(),
         findsOneWidget,
       );
       await tester.tap(find.byKey(const ValueKey('talk-composer-options')));

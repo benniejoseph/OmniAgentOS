@@ -40,10 +40,16 @@ class NativeUpdateHandshake extends StatefulWidget {
   State<NativeUpdateHandshake> createState() => _NativeUpdateHandshakeState();
 }
 
+/// Replaces the build-time source snapshot digest. Tests only: a release build
+/// receives the real digest through `--dart-define`.
+@visibleForTesting
+String? nativeUpdateSnapshotOverride;
+
 class _NativeUpdateHandshakeState extends State<NativeUpdateHandshake> {
-  static const _snapshot = String.fromEnvironment(
+  static const _builtSnapshot = String.fromEnvironment(
     'ASAEL_SOURCE_SNAPSHOT_SHA256',
   );
+  static String get _snapshot => nativeUpdateSnapshotOverride ?? _builtSnapshot;
   String? _leaseNonce, _notice;
   DateTime? _leaseEnd;
   Timer? _leaseTimer;
