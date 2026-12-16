@@ -385,6 +385,30 @@ describe("local Computer Use command binding", () => {
     expect(claimed.command?.input).not.toHaveProperty("presentScreenshot");
   });
 
+  it.each([
+    { recent: [{ "?column?": 1 }], pollAfterMs: 150 },
+    { recent: [], pollAfterMs: 600 },
+  ])("polls an empty queue every $pollAfterMs ms when recent step activity is $recent.length", async ({ recent, pollAfterMs }) => {
+    const sql = vi.fn()
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce(recent);
+    mocks.getSql.mockReturnValue(sql);
+    const claimed = await claimLocalComputerCommand(nativeSecurityContext());
+    expect(claimed).toMatchObject({ command: null, pollAfterMs });
+  });
+
+  it("falls back to the idle cadence when the activity check fails", async () => {
+    const sql = vi.fn()
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(new Error("db"));
+    mocks.getSql.mockReturnValue(sql);
+    expect(await claimLocalComputerCommand(nativeSecurityContext())).toMatchObject({ command: null, pollAfterMs: 600 });
+  });
+
   it.each([13, 58, 59])("advertises optional refusal receipts only to compatible Mac claims at v%d", async (version) => {
     const toolInput = { includeScreenshot: false };
     claimSql("observe", toolInput);

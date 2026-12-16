@@ -354,6 +354,39 @@ export async function stopLocalComputerDevice(
   });
 }
 
+/** How often a device re-checks an empty queue while its run is thinking. */
+export const LOCAL_COMPUTER_IDLE_POLL_MS = 600;
+export const LOCAL_COMPUTER_ACTIVE_POLL_MS = 150;
+const LOCAL_COMPUTER_ACTIVE_WINDOW_SECONDS = 20;
+
+/**
+ * Between two steps of a live run the next command usually arrives within a few
+ * seconds, so a device whose session just finished a command polls quickly;
+ * an idle device keeps the slow cadence and costs nothing extra.
+ */
+async function idleClaimPollAfterMs(
+  context: SecurityContext,
+  native: { deviceId: string; sessionId: string },
+) {
+  try {
+    const rows = await getSql()`
+      SELECT 1 FROM omni_local_computer_commands command
+      JOIN omni_local_computer_sessions session
+        ON session.tenant_id = command.tenant_id AND session.id = command.session_id
+      WHERE command.tenant_id = ${context.tenantId}
+        AND command.owner_actor_id = ${context.actorId}
+        AND command.device_id = ${native.deviceId}
+        AND session.mobile_session_id = ${native.sessionId}
+        AND session.state = 'active'
+        AND command.updated_at > NOW() - make_interval(secs => ${LOCAL_COMPUTER_ACTIVE_WINDOW_SECONDS})
+      LIMIT 1
+    `;
+    return rows[0] ? LOCAL_COMPUTER_ACTIVE_POLL_MS : LOCAL_COMPUTER_IDLE_POLL_MS;
+  } catch {
+    return LOCAL_COMPUTER_IDLE_POLL_MS;
+  }
+}
+
 export async function claimLocalComputerCommand(context: SecurityContext) {
   const native = exactLocalContext(context);
   requireStorage();
@@ -461,7 +494,7 @@ export async function claimLocalComputerCommand(context: SecurityContext) {
     return {
       schemaVersion: LOCAL_COMPUTER_PROTOCOL_VERSION,
       command: null,
-      pollAfterMs: 600,
+      pollAfterMs: await idleClaimPollAfterMs(context, native),
     };
   }
   const row = rows[0];
@@ -1026,6 +1059,7 @@ async function waitForLocalComputerCommand(
     abortSignal?: AbortSignal;
   },
 ) {
+  const waitStartedAt = Date.now();
   while (Date.now() < Date.parse(command.expiresAt)) {
     if (input.abortSignal?.aborted) {
       throw input.abortSignal.reason || new DOMException("Aborted", "AbortError");
@@ -1162,7 +1196,11 @@ async function waitForLocalComputerCommand(
         command.platform === "macos" ? localComputerFailureMetadata(code, nativeFailure) : undefined,
       );
     }
-    await delay(350, input.abortSignal);
+    // A step usually finishes within seconds; look often at first, then back off.
+    await delay(
+      Date.now() - waitStartedAt < 8_000 ? 120 : 350,
+      input.abortSignal,
+    );
   }
   await getSql()`
     UPDATE omni_local_computer_commands
