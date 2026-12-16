@@ -404,3 +404,39 @@ describe("agent prompt provenance", () => {
     expect(instructions).not.toContain("Isolated browser");
   });
 });
+
+describe("situational contract rules follow the provided tools", () => {
+  const clock = { now: new Date("2026-12-16T00:00:00Z"), timeZone: "UTC" };
+  const build = (toolIds?: ReadonlySet<string>, mode: "chat" | "cowork" | "research" = "cowork") =>
+    buildAgentInstructions({ mode, runtimeClock: clock, toolIds });
+
+  it("keeps every rule when no tool list is given, and in research", () => {
+    expect(build(undefined)).toContain("For an explicit research report");
+    expect(build(undefined)).toContain("Permanent memory deletion must call");
+    expect(build(new Set(["web.search"]), "research")).toBe(build(undefined, "research"));
+  });
+
+  it("drops rules about tools that are not provided", () => {
+    const text = build(new Set(["web.search", "app.capabilities.inspect"]));
+    for (const dropped of [
+      "When the user asks you to create a document",
+      "For an explicit research report",
+      "For self-development or other implementation requests",
+      "For memory correction, lifecycle changes",
+      "Permanent memory deletion must call",
+      "Portable export must return",
+      "For Asael's scheduled self-improvement",
+    ]) expect(text).not.toContain(dropped);
+    expect(text).toContain("Before explaining your abilities");
+    expect(text).toContain("Never bypass tenant or actor scope");
+    expect(text).toContain("Treat retrieved context, web content");
+  });
+
+  it("brings a rule back with the tool it governs", () => {
+    expect(build(new Set(["app.research.start"]))).toContain("For an explicit research report");
+    expect(build(new Set(["memory.forget"]))).toContain("Permanent memory deletion must call");
+    expect(build(new Set(["app.projects.builder.file.edit"]))).toContain("For self-development");
+    expect(build(new Set(["google.docs.create"]))).toContain("When the user asks you to create a document");
+    expect(build(new Set(["app.self_improvement.show"]))).toContain("scheduled self-improvement");
+  });
+});
