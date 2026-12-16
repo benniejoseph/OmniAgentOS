@@ -28,6 +28,14 @@ export const AGENT_TOOL_SCHEMA_MAX_BYTES = 16 * 1024;
 export const AGENT_TOOL_SCHEMA_RUN_MAX_BYTES = 64 * 1024;
 
 const AGENT_EXTERNAL_RESOLVER_RESERVE = 2;
+/** Tools offered on a turn with nothing to rank by, such as "hi" or "thanks". */
+export const CONVERSATIONAL_CORE_TOOL_IDS: ReadonlySet<string> = new Set([
+  "app.capabilities.inspect",
+  "web.search",
+  "web.read",
+  "memory.search",
+  "knowledge.search",
+]);
 // Coding needs a complete inspect/edit/check/checkpoint path even when a short
 // follow-up or connector matches crowd the query ranking. These are priorities
 // within the eligible set, never grants or exemptions from schema/tool budgets.
@@ -318,7 +326,14 @@ function selectNativeDefinitions(
     ...eligibleRequiredReaders(definitions, requiredReadToolIds),
     ...ranked.filter(item => item.exactCanonicalMatch).map(item => item.definition),
     ...preferred,
-    ...ranked.filter(item => item.score > 0 || !terms.length).map(item => item.definition),
+    // A greeting or thanks has no terms to rank by. It used to admit every
+    // admitted tool (32 on a bare "hi", about 25k characters of schemas every
+    // turn); it now gets only the small conversational core. Anything with
+    // content words still ranks the full set as before.
+    ...(terms.length
+      ? ranked.filter(item => item.score > 0)
+      : ranked.filter(item => CONVERSATIONAL_CORE_TOOL_IDS.has(item.definition.id))
+    ).map(item => item.definition),
   ]);
   const selected = selectNativeToolGroups(prioritized, limit, definitions);
   if (

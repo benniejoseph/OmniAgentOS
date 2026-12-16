@@ -8,6 +8,7 @@ import {
   applyToolSchemaBudget,
   capabilityFunctionName,
   composeCapabilitySearchQuery,
+  CONVERSATIONAL_CORE_TOOL_IDS,
   hasRequiredNativeToolDependencies,
   loadProgressiveAgentTools,
 } from "@/lib/capabilities/toolbox";
@@ -51,6 +52,20 @@ describe("progressive agent toolbox", () => {
     expect(result.definitions.map(tool => tool.id)).toContain(read);
     if (boundary === "allowlist") expect(result.definitions.map(tool => tool.id)).toEqual([read]);
     if (boundary === "oversized") expect(result.omittedToolIds).toContain(edit);
+  });
+
+  it.each(["hi", "ok", "yo!"])("offers only the conversational core for %j", async query => {
+    const result = await loadProgressiveAgentTools({ mode: "chat", query }, governedDependencies());
+    const ids = result.definitions.map(tool => tool.id);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(ids.every(id => CONVERSATIONAL_CORE_TOOL_IDS.has(id))).toBe(true);
+    expect(ids).not.toContain("app.projects.builder.file.edit");
+    expect(ids).not.toContain("app.memory.export");
+  });
+
+  it("still ranks the full set once the message has content words", async () => {
+    const result = await loadProgressiveAgentTools({ mode: "cowork", query: "summarise my open tasks" }, governedDependencies());
+    expect(result.definitions.length).toBeGreaterThan(CONVERSATIONAL_CORE_TOOL_IDS.size);
   });
 
   it.each(["chat", "cowork", "orchestrate"] as const)("does not prioritize Coding capabilities for %s", async mode => {
