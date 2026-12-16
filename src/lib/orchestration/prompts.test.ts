@@ -382,6 +382,7 @@ describe("agent prompt provenance", () => {
       "Use local.macos.open_url only when the user asked to open or navigate to an http(s) page",
     );
     expect(instructions).toContain("fresh post-action observation");
+    expect(instructions).toContain("Activating an app returns no observation: call local.macos.observe after local.macos.activate_app");
     expect(instructions).toContain("present one exact critical action for approval");
     expect(instructions).toContain("An explicit user instruction to wait for approval takes priority");
     expect(instructions).toContain("unknown effect is missing evidence, not an approval request");
