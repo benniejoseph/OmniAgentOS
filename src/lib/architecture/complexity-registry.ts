@@ -40,8 +40,14 @@ export type ComplexityEntry = Readonly<{
 /** The longest an entry may go between its review and its expiry. */
 export const COMPLEXITY_REVIEW_WINDOW_DAYS = 180;
 
-const REVIEWED_ON = "2026-09-29";
-const EXPIRES_ON = "2026-12-28";
+// Reviewed again on 2026-12-16 against production. Both owner accounts are on
+// the current paths, but the data is too small (6 recorded agent runs) to
+// produce the exit evidence these entries ask for. The decision to delete
+// these paths belongs to the removal plan in
+// artifacts/reviews/2026-12-14-architecture-review.md; until then the entries
+// stay, with a short window so the question comes back.
+const REVIEWED_ON = "2026-12-16";
+const EXPIRES_ON = "2027-03-16";
 // Reviewed against current callers/continuation guards on 2026-10-26. The
 // required 30-day zero-request evidence is not available, so preserve explicit
 // retirement responses pending the next evidence review. This does not claim

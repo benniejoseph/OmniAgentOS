@@ -887,6 +887,16 @@ function OwnedAgentRunsWorkspace({
   const runPermission = permissionMessage(session, sessionStatus, "run.agent");
   const voicePermission = permissionMessage(session, sessionStatus, "write.memory");
   const personalContextActive = personalContextConsent?.state === "active";
+  // Once the owner has turned on Personal automatic context, new conversations
+  // start there instead of "Conversation only", so saved memory is used by
+  // default. A scope the owner picked, a draft or a saved thread is left alone.
+  const scopeChosenRef = useRef(Boolean(initialContextScope || restoredDraft?.contextScope));
+  useEffect(() => {
+    if (personalContextActive && !scopeChosenRef.current && !threadId && contextScope === "session") {
+      scopeChosenRef.current = true;
+      setContextScope("personal");
+    }
+  }, [personalContextActive, threadId, contextScope]);
   const workflowPermission = permissionMessage(session, sessionStatus, "manage.workflow");
   const workflowActionPermission = workflowPermission;
   const activeWorkflowId = stringPath(workflowRun, "run.id", "");
@@ -1714,6 +1724,7 @@ function OwnedAgentRunsWorkspace({
       setError("Open Command from a Mission before using Mission context.");
       return;
     }
+    scopeChosenRef.current = true;
     contextControllerRef.current?.abort();
     contextVersionRef.current += 1;
     setContextScope(nextScope);

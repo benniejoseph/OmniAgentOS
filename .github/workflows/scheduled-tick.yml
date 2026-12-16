@@ -1,0 +1,39 @@
+name: Scheduled tick
+
+# Vercel Hobby allows one cron a day, and no always-on worker is running, so
+# reminders, connected-source sync and queued work would wait up to 24 hours.
+# This calls the same authenticated cron route more often. An idle tick took
+# about 3.3 seconds in production, so every 30 minutes (48 a day) is the
+# cheapest rate that still feels timely. It does nothing until the
+# OMNIAGENT_TICK_SECRET repository secret (the value of CRON_SECRET) exists.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: scheduled-tick
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    name: tick
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      TICK_SECRET: ${{ secrets.OMNIAGENT_TICK_SECRET }}
+    steps:
+      - name: Call the production tick
+        if: ${{ env.TICK_SECRET != '' }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 300 \
+            --header "Authorization: Bearer ${TICK_SECRET}" \
+            "https://asael.bennierichard.com/api/workflows/tick" \
+            --output /dev/null
+      - name: Skip without the secret
+        if: ${{ env.TICK_SECRET == '' }}
+        run: echo "OMNIAGENT_TICK_SECRET is not set; nothing to call."

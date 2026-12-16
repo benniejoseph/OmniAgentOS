@@ -1,5 +1,7 @@
 name: Native
 
+# Re-enabled on 2026-12-16 after being switched off since October.
+
 on:
   push:
     branches: [main]
