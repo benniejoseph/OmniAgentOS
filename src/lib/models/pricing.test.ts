@@ -249,3 +249,47 @@ describe("model pricing", () => {
     expect(resolveModelPrice("openai", "tiered-2026-09-04")?.price).toEqual({ input: 10, output: 50 });
   });
 });
+
+describe("Gemini pricing from the provider's schedule", () => {
+  const usage = { inputTokens: 1_000_000, cachedInputTokens: 0, outputTokens: 1_000_000, totalTokens: 2_000_000 };
+  const schedule = {
+    "gemini-3.8-flash": [
+      { input: 0.75, cachedInput: 0.075, output: 3.75, webSearch: 0.014 },
+      { from: "2027-01-01", input: 1.5, cachedInput: 0.15, output: 7.5, webSearch: 0.014 },
+    ],
+  };
+
+  afterEach(() => vi.useRealTimers());
+
+  it("applies the rate in effect on the day of the call", () => {
+    vi.stubEnv("GEMINI_MODEL_PRICING_JSON", JSON.stringify(schedule));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-31T23:59:59Z"));
+    expect(estimateModelCostUsd("google", "gemini-3.8-flash", usage)).toBe(4.5);
+    vi.setSystemTime(new Date("2027-01-01T00:00:00Z"));
+    expect(estimateModelCostUsd("google", "gemini-3.8-flash", usage)).toBe(9);
+  });
+
+  it("changes the recorded pricing version when the rate changes", () => {
+    vi.stubEnv("GEMINI_MODEL_PRICING_JSON", JSON.stringify(schedule));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-31T00:00:00Z"));
+    const before = modelPricingProvenance("google", "gemini-3.8-flash").pricingVersion;
+    vi.setSystemTime(new Date("2027-01-02T00:00:00Z"));
+    expect(modelPricingProvenance("google", "gemini-3.8-flash").pricingVersion).not.toBe(before);
+  });
+
+  it("rejects the model instead of guessing when a date is unreadable", () => {
+    vi.stubEnv("GEMINI_MODEL_PRICING_JSON", JSON.stringify({
+      "gemini-3.8-flash": [{ input: 1, output: 1 }, { from: "next year", input: 2, output: 2 }],
+    }));
+    expect(estimateModelCostUsd("google", "gemini-3.8-flash", usage)).toBeUndefined();
+  });
+
+  it("prices a Google search by its tokens plus each query", () => {
+    vi.stubEnv("GEMINI_MODEL_PRICING_JSON", JSON.stringify({ "gemini-3.5-flash-lite": { input: 0.3, output: 2.5, webSearch: 0.014 } }));
+    const small = { inputTokens: 1_000, cachedInputTokens: 0, outputTokens: 200, totalTokens: 1_200 };
+    expect(estimateWebSearchCostUsd("gemini-3.5-flash-lite", small, 2, "google")).toBe(0.0288);
+    expect(estimateWebSearchCostUsd("gemini-3.5-flash-lite", small, 2)).toBeUndefined();
+  });
+});
