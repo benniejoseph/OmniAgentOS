@@ -1,4 +1,5 @@
 import { captureTitle } from "@/lib/capture/files";
+import { scheduleBackgroundOperationDrain } from "@/lib/operations/background-drain";
 import {
   listCaptureAssets,
   saveCaptureAsset,
@@ -157,6 +158,7 @@ async function POSTHandler(request: Request) {
           clearExtractionReceipt: true,
         });
       }
+      scheduleBackgroundOperationDrain(context.tenantId);
       return Response.json({
         job: projectOperationJobStatus(job),
         asset,
@@ -199,6 +201,7 @@ async function POSTHandler(request: Request) {
       idempotencyKey,
       request: { ...document, tags },
     });
+    scheduleBackgroundOperationDrain(context.tenantId);
     return Response.json({
       job: projectOperationJobStatus(job),
       capture: { title: document.title, source: document.source, tags },

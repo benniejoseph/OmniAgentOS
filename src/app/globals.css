@@ -180,6 +180,7 @@ textarea::placeholder {
 }
 
 .action-button,
+.secondary-button,
 .action-link,
 .primary-button {
   display: inline-flex;
@@ -200,6 +201,7 @@ textarea::placeholder {
 }
 
 .action-button,
+.secondary-button,
 .action-link {
   border: 1px solid var(--line-strong);
   background: var(--surface);
@@ -213,11 +215,13 @@ textarea::placeholder {
 }
 
 .action-button:hover:not(:disabled):not([aria-disabled="true"]),
+.secondary-button:hover:not(:disabled):not([aria-disabled="true"]),
 .action-link:hover:not([aria-disabled="true"]) {
   background: var(--surface-raised);
 }
 
 .action-button:active:not(:disabled):not([aria-disabled="true"]),
+.secondary-button:active:not(:disabled):not([aria-disabled="true"]),
 .action-link:active:not([aria-disabled="true"]) {
   background: var(--surface-overlay);
 }
@@ -244,7 +248,9 @@ textarea::placeholder {
 }
 
 .action-button:disabled,
+.secondary-button:disabled,
 .action-button[aria-disabled="true"],
+.secondary-button[aria-disabled="true"],
 .action-link[aria-disabled="true"],
 .primary-button:disabled,
 .primary-button[aria-disabled="true"] {
@@ -256,6 +262,7 @@ textarea::placeholder {
 }
 
 .action-button:focus-visible,
+.secondary-button:focus-visible,
 .action-link:focus-visible,
 .primary-button:focus-visible,
 a:focus-visible,

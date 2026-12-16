@@ -43,10 +43,12 @@ class _Process implements ProcessSessionProtection {
     String? scope,
     bool? biometricEnabled,
   }) async {
-    if (expected.epoch != value.epoch || expected.scope != value.scope)
+    if (expected.epoch != value.epoch || expected.scope != value.scope) {
       throw StateError('stale');
-    if (value.ended && (action == 'unlock' || action == 'bind'))
+    }
+    if (value.ended && (action == 'unlock' || action == 'bind')) {
       throw StateError('ended');
+    }
     value = ProcessSessionSnapshot(
       epoch: value.epoch + 1,
       sessionEpoch:

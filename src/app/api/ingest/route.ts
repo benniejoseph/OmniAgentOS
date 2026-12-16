@@ -1,3 +1,4 @@
+import { scheduleBackgroundOperationDrain } from "@/lib/operations/background-drain";
 import { randomUUID } from "node:crypto";
 import { withDatabaseRequestScope } from "@/lib/db/client";
 import { jsonBodyErrorResponse, parseJsonBody } from "@/lib/http/body";
@@ -68,6 +69,7 @@ async function POSTHandler(request: Request) {
     }
     return serverErrorResponse(error, { message: "Ingestion queue failed.", request });
   }
+  scheduleBackgroundOperationDrain(context.tenantId);
   return Response.json(
     {
       job: projectOperationJobStatus(job),

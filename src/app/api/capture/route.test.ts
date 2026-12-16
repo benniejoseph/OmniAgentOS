@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const routeMocks = vi.hoisted(() => ({
+  scheduleBackgroundOperationDrain: vi.fn(),
   authorizeRequest: vi.fn(),
   canonicalRequestActorBindingFromSecurityContext: vi.fn(),
   captureExecutionScopeFromSecurityContext: vi.fn(),
@@ -44,6 +45,9 @@ vi.mock("@/lib/capture/files", () => ({
   captureTitle: (filename: string) => filename.replace(/\.[^.]+$/, ""),
 }));
 
+vi.mock("@/lib/operations/background-drain", () => ({
+  scheduleBackgroundOperationDrain: routeMocks.scheduleBackgroundOperationDrain,
+}));
 vi.mock("@/lib/operations/background-jobs", () => ({
   BackgroundJobIdempotencyConflictError:
     class BackgroundJobIdempotencyConflictError extends Error {},
@@ -263,6 +267,7 @@ describe("request-bound Capture asset collection route", () => {
     }));
 
     expect(response.status).toBe(202);
+    expect(routeMocks.scheduleBackgroundOperationDrain).toHaveBeenCalledWith("tenant-a");
     expect(routeMocks.enqueueKnowledgeIngestJob).toHaveBeenCalledWith(
       expect.objectContaining({
         request: {
