@@ -165,7 +165,10 @@ export function createSemanticIntentResolver(
     // semantic classification even though the governed executor remains the
     // final authority for every effect.
     if (
-      input.mode === "orchestrate" &&
+      // Cowork is the current name for orchestrate; Chat (and its older name,
+      // learn) is always direct. All of them answer a greeting the same way.
+      (input.mode === "orchestrate" || input.mode === "cowork" ||
+        input.mode === "chat" || input.mode === "learn") &&
       input.baseline.route === "direct" &&
       input.baseline.score === 0 &&
       !input.baseline.requiresApproval &&

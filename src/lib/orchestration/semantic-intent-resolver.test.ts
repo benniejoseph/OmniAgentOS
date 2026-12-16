@@ -209,6 +209,28 @@ describe("semantic intent resolver", () => {
     });
   });
 
+  it.each(["orchestrate", "cowork", "chat", "learn"] as const)(
+    "answers a greeting in %s mode without a model turn",
+    async (mode) => {
+      const deps = dependencies();
+      const resolution = await createSemanticIntentResolver(deps)({
+        ...input("hi"),
+        mode,
+      });
+      expect(resolution.receipt.source).toBe("deterministic_invariant");
+      expect(deps.generateModelText).not.toHaveBeenCalled();
+    },
+  );
+
+  it("still resolves an action request in Cowork with the model", async () => {
+    const deps = dependencies();
+    await createSemanticIntentResolver(deps)({
+      ...input("Put lunch on my calendar tomorrow."),
+      mode: "cowork",
+    });
+    expect(deps.generateModelText).toHaveBeenCalledTimes(1);
+  });
+
   it("does not call the model for deterministic clarification", async () => {
     const deps = dependencies();
     const resolution = await createSemanticIntentResolver(deps)(
