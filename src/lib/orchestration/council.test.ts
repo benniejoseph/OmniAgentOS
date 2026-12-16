@@ -614,3 +614,22 @@ function modelResult(summary: string) {
     attempts: [],
   };
 }
+
+describe("council review evidence gate", () => {
+  const none = { toolObservationCount: 0, citationSourceCount: 0, liveWebContext: "", retrievedContext: "", contributionCount: 0 };
+  it("skips the review when nothing could be checked", async () => {
+    const { councilReviewHasEvidence } = await import("./council");
+    expect(councilReviewHasEvidence(none)).toBe(false);
+    expect(councilReviewHasEvidence({ ...none, liveWebContext: "  \n" })).toBe(false);
+  });
+  it.each([
+    { toolObservationCount: 1 },
+    { citationSourceCount: 2 },
+    { contributionCount: 1 },
+    { liveWebContext: "web evidence" },
+    { retrievedContext: "memory excerpt" },
+  ])("reviews when there is evidence: %o", async (patch) => {
+    const { councilReviewHasEvidence } = await import("./council");
+    expect(councilReviewHasEvidence({ ...none, ...patch })).toBe(true);
+  });
+});

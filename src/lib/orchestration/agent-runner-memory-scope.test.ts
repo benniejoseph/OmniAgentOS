@@ -194,6 +194,7 @@ vi.mock("@/lib/memory/personal-context-access", async (importOriginal) => ({
 }));
 
 vi.mock("@/lib/orchestration/council", () => ({
+  councilReviewHasEvidence: () => true,
   formatCouncilContributions: () => "",
   reviewCouncilResponse: mocks.reviewCouncilResponse,
   reviseCouncilResponse: mocks.reviseCouncilResponse,
