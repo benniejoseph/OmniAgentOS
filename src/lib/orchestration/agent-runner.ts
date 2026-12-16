@@ -126,6 +126,7 @@ import {
 } from "@/lib/orchestration/computer-use-routing";
 import { runtimeModelRoutingPolicySha256 } from "@/lib/settings/runtime-model-routing-pin";
 import {
+  councilReviewHasEvidence,
   formatCouncilContributions,
   reviewCouncilResponse,
   reviseCouncilResponse,
@@ -3434,7 +3435,14 @@ async function* runAgentUntilStopped(
       await flushDeltas();
     }
 
-    if (!workflowHandoff && councilActive && councilAgentIds.includes("sentinel") && response.trim()) {
+    if (!workflowHandoff && councilActive && councilAgentIds.includes("sentinel") && response.trim() &&
+      councilReviewHasEvidence({
+        toolObservationCount: reviewToolObservations.length,
+        citationSourceCount: citationSources.length,
+        liveWebContext,
+        retrievedContext: retrieval.contextBlock,
+        contributionCount: councilContributions.length,
+      })) {
       try {
         const observedEvidence: RunReviewEvidence = {
           conversation: safeMessages,

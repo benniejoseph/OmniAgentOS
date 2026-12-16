@@ -566,6 +566,27 @@ export async function runCouncilRound(input: {
   return Promise.all(memberIds.map(runMember));
 }
 
+/**
+ * Sentinel's review costs a model call (about 11 s measured) after the answer
+ * has already streamed, and it can only check claims against something: tool
+ * results, sources, retrieved context or another specialist's contribution.
+ * An answer built on none of those has nothing to be verified against, so the
+ * review is skipped rather than spent on the model's own reasoning.
+ */
+export function councilReviewHasEvidence(input: {
+  toolObservationCount: number;
+  citationSourceCount: number;
+  liveWebContext: string;
+  retrievedContext: string;
+  contributionCount: number;
+}) {
+  return input.toolObservationCount > 0 ||
+    input.citationSourceCount > 0 ||
+    input.contributionCount > 0 ||
+    input.liveWebContext.trim().length > 0 ||
+    input.retrievedContext.trim().length > 0;
+}
+
 export async function reviewCouncilResponse(input: {
   goal: string;
   response: string;
