@@ -1707,6 +1707,7 @@ async function* runAgentUntilStopped(
           : undefined,
       computerUse: computerUseTarget,
       localComputerWorkspaces: request.localComputerWorkspaces,
+      toolIds: new Set(toolbox.tools.map(entry => entry.definition.id)),
     });
 
     // Research is a run mode, not a new immutable Agent or Skill identity.
