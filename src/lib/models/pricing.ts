@@ -58,16 +58,21 @@ export function estimateProviderCost(
     : { costKnown: true as const, estimatedCostUsd };
 }
 
-/** The cost of an OpenAI web search call: its tokens plus a fee for each query. */
+/**
+ * The cost of a web search call: its tokens plus a fee for each query. Google
+ * bills searches past a monthly free allowance shared by its newer models;
+ * counting every query at the listed rate can only overstate, never hide, spend.
+ */
 export function estimateWebSearchCostUsd(
   model: string,
   usage: ModelUsage,
   searchQueryCount: number,
+  provider: "openai" | "google" = "openai",
 ) {
-  const resolved = resolveModelPrice("openai", model);
+  const resolved = resolveModelPrice(provider, model);
   if (resolved?.price.webSearch === undefined) return undefined;
   return roundUsd(
-    tokenCostUsd("openai", model, resolved.price, usage) +
+    tokenCostUsd(provider, model, resolved.price, usage) +
     Math.max(0, Math.round(searchQueryCount)) * resolved.price.webSearch,
   );
 }
@@ -107,7 +112,7 @@ function defaultCacheWritePrice(provider: string, model: string, price: TokenPri
   return claude ? price.input * 1.25 : price.input;
 }
 
-function configuredPrices(provider: string) {
+function configuredPrices(provider: string, now = new Date()) {
   const prices = new Map<string, ModelPrice | undefined>();
   let parsed: unknown;
   try {
@@ -119,9 +124,32 @@ function configuredPrices(provider: string) {
   for (const [model, value] of Object.entries(parsed)) {
     // Keep an invalid exact entry so a dated model cannot inherit a cheaper
     // base rate after its own configuration was rejected.
-    prices.set(model, modelPrice(value));
+    prices.set(model, modelPrice(Array.isArray(value) ? priceInEffect(value, now) : value));
   }
   return prices;
+}
+
+/**
+ * A model whose provider has announced a price change lists its rates as an
+ * array; each entry may carry `from` (a UTC date, YYYY-MM-DD) and the latest
+ * entry already in effect applies. An entry with an unreadable date, or none in
+ * effect, rejects the model rather than guessing a rate.
+ */
+function priceInEffect(entries: readonly unknown[], now: Date) {
+  let chosen: { from: number; value: unknown } | undefined;
+  for (const entry of entries) {
+    const from = entry && typeof entry === "object"
+      ? (entry as Record<string, unknown>).from
+      : undefined;
+    let start = Number.NEGATIVE_INFINITY;
+    if (from !== undefined) {
+      if (typeof from !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(from)) return undefined;
+      start = Date.parse(`${from}T00:00:00Z`);
+      if (!Number.isFinite(start)) return undefined;
+    }
+    if (start <= now.getTime() && (!chosen || start >= chosen.from)) chosen = { from: start, value: entry };
+  }
+  return chosen?.value;
 }
 
 function modelPrice(value: unknown): ModelPrice | undefined {

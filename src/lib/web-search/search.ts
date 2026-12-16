@@ -347,6 +347,7 @@ async function runGeminiWebSearch({ query, allowedDomains, maxSources, abortSign
       await recordAiUsageSafely({
         ...metered, status: "completed", provider: "google", model: result.model,
         usage: { ...result.usage, searchQueryCount: result.searchQueryCount },
+        estimatedCostUsd: estimateWebSearchCostUsd(result.model, result.usage, result.searchQueryCount, "google"),
         providerCallCount: 1, attemptCount: 1, failedAttemptCount: 0,
         latencyMs: Date.now() - startedAt, providerRequestId: result.responseId,
       });
