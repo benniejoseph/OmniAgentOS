@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   getDevice: vi.fn(),
   updateDevice: vi.fn(),
   claimCommand: vi.fn(),
+  hasQueued: vi.fn(),
   completeCommand: vi.fn(),
   stopDevice: vi.fn(),
 }));
@@ -29,6 +30,7 @@ vi.mock("@/lib/local-computer/store", () => ({
   getLocalComputerDevice: mocks.getDevice,
   updateLocalComputerDevice: mocks.updateDevice,
   claimLocalComputerCommand: mocks.claimCommand,
+  hasQueuedLocalComputerCommand: mocks.hasQueued,
   completeLocalComputerCommand: mocks.completeCommand,
   stopLocalComputerDevice: mocks.stopDevice,
 }));
@@ -83,6 +85,7 @@ beforeEach(() => {
   mocks.authorizeRequest.mockReset().mockResolvedValue(context);
   mocks.getDevice.mockReset().mockResolvedValue(device);
   mocks.updateDevice.mockReset().mockResolvedValue(device);
+  mocks.hasQueued.mockReset().mockResolvedValue(false);
   mocks.claimCommand.mockReset().mockResolvedValue({
     schemaVersion: 1,
     command: null,
@@ -210,6 +213,50 @@ describe("local macOS Computer Use native routes", () => {
     });
   });
 
+  it("claims a command queued mid-poll within 150 ms, not at the next 1.25 s sweep", async () => {
+    vi.useFakeTimers();
+    try {
+      const claimed = {
+        schemaVersion: 1,
+        command: {
+          schemaVersion: 1, id: commandId, runId, executionId, action: "observe",
+          input: { includeScreenshot: true }, presentScreenshot: true,
+          claimToken: "claim-token-that-is-long-enough-123456", claimGeneration: 1,
+          expiresAt: "2026-09-17T08:00:30.000Z",
+        },
+        pollAfterMs: 0,
+      };
+      mocks.claimCommand
+        .mockResolvedValueOnce({ schemaVersion: 1, command: null, pollAfterMs: 150 })
+        .mockResolvedValueOnce(claimed);
+      mocks.hasQueued.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+      const responsePromise = claimCommand(request("/commands/claim", "POST", { schemaVersion: 1, waitSeconds: 15 }));
+      await vi.advanceTimersByTimeAsync(300);
+      const response = await responsePromise;
+      expect(response.status).toBe(200);
+      expect(mocks.claimCommand).toHaveBeenCalledTimes(2);
+      expect(mocks.hasQueued).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not busy-loop on a queued command the full claim declines", async () => {
+    vi.useFakeTimers();
+    try {
+      mocks.claimCommand.mockResolvedValue({ schemaVersion: 1, command: null, pollAfterMs: 150 });
+      mocks.hasQueued.mockResolvedValue(true);
+      const responsePromise = claimCommand(request("/commands/claim", "POST", { schemaVersion: 1, waitSeconds: 3 }));
+      await vi.advanceTimersByTimeAsync(3_100);
+      await responsePromise;
+      // One probe wakes the first retry; after that the declined row is not
+      // re-probed until a sweep, so claims stay well below the 20 a 150 ms loop would make.
+      expect(mocks.claimCommand.mock.calls.length).toBeLessThanOrEqual(8);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("long-polls under one authorization instead of auditing a tight idle loop", async () => {
     vi.useFakeTimers();
     try {
@@ -240,7 +287,7 @@ describe("local macOS Computer Use native routes", () => {
         "POST",
         { schemaVersion: 1, waitSeconds: 15 },
       ));
-      await vi.advanceTimersByTimeAsync(1_250);
+      await vi.advanceTimersByTimeAsync(1_500);
       const response = await responsePromise;
 
       expect(response.status).toBe(200);

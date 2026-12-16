@@ -387,6 +387,25 @@ async function idleClaimPollAfterMs(
   }
 }
 
+/**
+ * A cheap, read-only check used between full claim attempts while a device
+ * long-polls: is anything queued for this device? A false positive only costs
+ * one extra full claim; a false negative is bounded by the full-claim cadence.
+ */
+export async function hasQueuedLocalComputerCommand(context: SecurityContext) {
+  const native = exactLocalContext(context);
+  requireStorage();
+  const rows = await getSql()`
+    SELECT 1 FROM omni_local_computer_commands command
+    WHERE command.tenant_id = ${context.tenantId}
+      AND command.owner_actor_id = ${context.actorId}
+      AND command.device_id = ${native.deviceId}
+      AND command.state = 'queued'
+    LIMIT 1
+  `;
+  return Boolean(rows[0]);
+}
+
 export async function claimLocalComputerCommand(context: SecurityContext) {
   const native = exactLocalContext(context);
   requireStorage();
